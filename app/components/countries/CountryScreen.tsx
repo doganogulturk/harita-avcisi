@@ -37,7 +37,7 @@ function CountryPuzzle({ id, onBack }: { id: CountrySetId; onBack: () => void })
   const pieces = useMemo(() => countriesOf(id), [id]);
   const text = useMemo(() => ({ ...countries, count: countries.countryCount }), [countries]);
   const transformMap = useCallback((svg: string) => countryMapMarkup(svg, id), [id]);
-  return <MapPuzzle mapUrl={WORLD_MAP_URL} onBack={onBack} pieces={pieces} text={text} title={setName(id)} transformMap={transformMap} />;
+  return <MapPuzzle mapUrl={WORLD_MAP_URL} olcum={{ tur: "ulkeler", kume: id }} onBack={onBack} pieces={pieces} text={text} title={setName(id)} transformMap={transformMap} />;
 }
 
 /** Kıtanın etiket rengi; kart silüetinde kıta beyaz, dünyanın geri kalanı soluk. */

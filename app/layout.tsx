@@ -6,6 +6,7 @@ import { KeyboardFocus } from "./components/KeyboardFocus";
 import { LocaleRoot } from "./components/LocaleRoot";
 import { NativeBackButton } from "./components/NativeBackButton";
 import { NativeSystemBars } from "./components/NativeSystemBars";
+import { Olcum } from "./components/Olcum";
 import { WebAnalytics } from "./components/WebAnalytics";
 import { SITE_URL } from "@/lib/site";
 
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <KeyboardFocus />
         <NativeBackButton />
         <NativeSystemBars />
+        <Olcum />
         <WebAnalytics />
       </body>
     </html>

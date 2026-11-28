@@ -3,8 +3,10 @@
 <!--
   Apple gizlilik bildirimi. Gizlilik Politikası'yla (app/gizlilik) ve App Store Connect'teki "App Privacy"
   yanıtlarıyla aynı olmalı: Google ya da misafir girişinde ad, Google girişinde e-posta, hesap kimliği ve oyun
-  sonuçları; hepsi hesaba bağlı, yalnızca oyunun çalışması için, izleme yok. Uygulamanın kendi kodu gerekçe
-  isteyen bir API (UserDefaults gibi) kullanmıyor; Capacitor'ın kendi bildirimi kendi paketinde.
+  sonuçları hesaba bağlı, yalnızca oyunun çalışması için. Kullanım istatistikleri (lib/olcum.ts, 1.7.0): ürün
+  etkileşimi ve rastgele cihaz kimliği, hesaba bağlı değil, yalnızca analiz için. İzleme yok.
+  UserDefaults: cihaz kimliği @capacitor/preferences ile uygulamanın kendi deposunda tutulur (CA92.1; eklentinin
+  kendi bildirimi yok). Capacitor'ın kendi bildirimi kendi paketinde.
 -->
 <plist version="1.0">
 <dict>
@@ -13,7 +15,16 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
@@ -62,6 +73,30 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 	</array>

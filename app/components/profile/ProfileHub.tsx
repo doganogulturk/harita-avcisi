@@ -15,6 +15,7 @@ import { flagUrl } from "@/lib/game";
 import { usePlayer } from "@/lib/hooks/usePlayer";
 import { useProfile } from "@/lib/hooks/useProfile";
 import { localeTag, messages, setLocale, useLocale } from "@/lib/i18n";
+import { setOlcumAcik, useOlcumAcik } from "@/lib/olcum";
 import { setSoundEnabled, useSoundEnabled } from "@/lib/sound";
 import { getSupabaseClient } from "@/lib/supabase";
 import { CURRENT_VERSION } from "@/lib/versions";
@@ -66,6 +67,7 @@ export function ProfileHub() {
   const badges = useBadges(player);
   const locale = useLocale();
   const isSoundOn = useSoundEnabled();
+  const isUsageStatsOn = useOlcumAcik();
   const isHapticsOn = useHapticsEnabled();
   const isHapticsSupported = useHapticsSupported();
   const router = useRouter();
@@ -183,6 +185,11 @@ export function ProfileHub() {
                 <Switch isOn={isHapticsOn} />
               </button>
             )}
+            {/* Ölçüm (lib/olcum.ts): kapatılınca bu cihazdan hiçbir olay gönderilmez, bekleyenler silinir. */}
+            <button aria-pressed={isUsageStatsOn} className={`${ROW} border-t border-slate-100`} onClick={() => setOlcumAcik(!isUsageStatsOn)} type="button">
+              <RowText note={text.usageStatsNote} title={text.usageStats} />
+              <Switch isOn={isUsageStatsOn} />
+            </button>
           </section>
 
           <nav className={`${PROFILE_CARD} p-0! overflow-hidden`}>

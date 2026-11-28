@@ -31,5 +31,5 @@ function DistrictPuzzle({ plate, onBack }: { plate: number; onBack: () => void }
   const province = DISTRICT_PROVINCES.find((candidate) => candidate.plate === plate);
   const pieces = useMemo(() => districtsOf(plate), [plate]);
   const text = useMemo(() => ({ ...districts, other: districts.otherProvince, count: districts.districtCount }), [districts]);
-  return <MapPuzzle mapUrl={districtMapUrl(plate)} onBack={onBack} pieces={pieces} text={text} title={province?.name ?? ""} />;
+  return <MapPuzzle mapUrl={districtMapUrl(plate)} olcum={{ tur: "ilceler", il: plate }} onBack={onBack} pieces={pieces} text={text} title={province?.name ?? ""} />;
 }

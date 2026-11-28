@@ -316,7 +316,7 @@ export function ResultScreen({
               {/* Aynı turu tekrar oynamak ve skoru paylaşmak yan yana; ikisi de tur biter bitmez yapılan işler. */}
               <div className="grid grid-cols-2 gap-2">
                 <PrimaryButton isCompact label={text.playAgain} onClick={() => onPlay(choice)} />
-                <ShareScoreButton isCompact text={shareText} />
+                <ShareScoreButton from="sonuc" isCompact text={shareText} />
               </div>
               <ResultLinks chooseLabel={text.chooseRound} onChooseAnother={onChooseAnother} onHome={onHome} />
             </div>
@@ -485,7 +485,7 @@ function DailyResult({ player, choice, score, questionCount, bestStreak, duratio
           <NewBadges isSaved={saveResult === "saved"} />
 
           <div className="flex flex-col gap-3 pt-2 short:pt-0 lg:mt-auto">
-            <ShareScoreButton text={dailyShareText(boardId, answers, score, durationMs)} />
+            <ShareScoreButton from="gunluk" text={dailyShareText(boardId, answers, score, durationMs)} />
             <button className={`${RESULT_LINK_CLASS} text-cyan-700 hover:text-cyan-800`} onClick={onHome} type="button">
               {text.otherChallenges}
             </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnswerChoices } from "./components/AnswerChoices";
 import { GameMap, nextQuestionCountdown, streakCelebration, wrongPickNotice } from "./components/GameMap";
 import { GameTopBar } from "./components/GameTopBar";
@@ -23,6 +23,8 @@ import { signInAsGuest as signInAsGuestSession, startGoogleSignIn } from "@/lib/
 import { startDailyRound } from "@/lib/daily";
 import { questionForLocation } from "@/lib/duel";
 import { messages } from "@/lib/i18n";
+import { kaydet } from "@/lib/olcum";
+import { turOzellikleri } from "@/lib/olcum-olaylar";
 import { getSupabaseClient } from "@/lib/supabase";
 import { shuffle } from "@/lib/shuffle";
 import { provinces } from "@/lib/turkish-plates";
@@ -183,6 +185,20 @@ export default function Home() {
 
   const supabaseConfigured = getSupabaseClient() !== null;
 
+  // Ölçüm: sonuç ekranı açılınca tur bir kez "bitti" sayılır (antrenmanda oyuncunun "Bitir"iyle).
+  const reportedRound = useRef<number | null>(null);
+  useEffect(() => {
+    if (phase !== "finished" || reportedRound.current === roundId) return;
+    reportedRound.current = roundId;
+    kaydet("tur_bitti", {
+      ...turOzellikleri(choice),
+      dogru: score,
+      soru: answers.length,
+      sure_ms: completionDurationMs,
+      sure_doldu: !isPractice && answers.length < questions.length,
+    });
+  }, [answers.length, choice, completionDurationMs, isPractice, phase, questions.length, roundId, score]);
+
   // Her iki harita da baştan indirilir; giriş ekranındaki her "Oyna" anında başlayabilsin.
   useEffect(() => {
     let isActive = true;
@@ -266,6 +282,9 @@ export default function Home() {
   }
 
   function launchRound(nextChoice: PlayChoice, nextQuestions: Question[], serverRoundId: string | null) {
+    // Oyun sırasında üst bardan başka tur seçildiyse süren tur yarıda bırakılmış sayılır.
+    reportAbandoned();
+    kaydet("tur_basladi", turOzellikleri(nextChoice));
     setChoice(nextChoice);
     round.start(nextQuestions);
     setServerRound(isSavedChoice(nextChoice) ? Promise.resolve(serverRoundId) : null);
@@ -291,7 +310,13 @@ export default function Home() {
   // Ana menü açıldığında doğrudan bir oyunun ayar ekranıyla başlasın mı (sonuçtaki "Başka tur seç").
   const [introStartGame, setIntroStartGame] = useState<IntroGame | null>(null);
 
+  /** Ölçüm: oynanırken ana ekrana ya da başka bir tura geçilen tur. */
+  function reportAbandoned() {
+    if (round.status === "playing") kaydet("tur_birakildi", { ...turOzellikleri(choice), soru: answers.length });
+  }
+
   function goHome() {
+    reportAbandoned();
     setIntroStartGame(null);
     round.reset();
     setAuthError(null);

@@ -8,6 +8,8 @@ import { type GameMode, type Player } from "@/lib/game";
 import { useIsOnline } from "@/lib/hooks/useIsOnline";
 import { messages } from "@/lib/i18n";
 import { createRoom } from "@/lib/hooks/useRoom";
+import { kaydet } from "@/lib/olcum";
+import { modOzellikleri } from "@/lib/olcum-olaylar";
 import { ROOM_DURATIONS, ROOM_NAME_MAX, ROOM_PLAYER_PRESETS, ROOM_ROUND_COUNTS, roomPath, type RoomSettings } from "@/lib/room";
 import { boardIdOf, previewPromptFor } from "./DuelSetup";
 import { formatMinutes, gameInfo } from "./games";
@@ -66,6 +68,7 @@ export function RoomSetup({ map, player, supabaseConfigured, onMapChange, onBack
       setIsAuthStep(false);
       return;
     }
+    kaydet("oda_kuruldu", { ...modOzellikleri(map, variant), tur_sayisi: options.roundCount });
     router.push(roomPath(result.code));
   };
 

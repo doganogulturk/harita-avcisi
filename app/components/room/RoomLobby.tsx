@@ -75,7 +75,7 @@ export function RoomLobby({ state, playerId, actionError, onStart }: RoomLobbyPr
         <p className="text-center text-xs text-slate-500">
           {room.rules}
         </p>
-        <ShareCode code={state.code} label={room.code} path={roomPath(state.code)} shareText={room.shareText} />
+        <ShareCode from="oda" code={state.code} label={room.code} path={roomPath(state.code)} shareText={room.shareText} />
       </div>
     </div>
   );

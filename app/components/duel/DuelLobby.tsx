@@ -86,7 +86,7 @@ export function DuelLobby({ state, onReady }: { state: DuelState; onReady: (read
           </button>
         )}
         <p className="text-center text-xs text-slate-500">{messages().duel.lobbyNote}</p>
-        <ShareCode code={state.code} label={messages().duel.code} path={duelPath(state.code)} shareText={messages().duel.shareText} />
+        <ShareCode from="duello" code={state.code} label={messages().duel.code} path={duelPath(state.code)} shareText={messages().duel.shareText} />
       </div>
     </div>
   );

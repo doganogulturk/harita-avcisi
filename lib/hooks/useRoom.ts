@@ -5,6 +5,8 @@ import { serverMessage } from "@/lib/i18n/server-messages";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { type Player } from "@/lib/game";
+import { kaydet } from "@/lib/olcum";
+import { modOzellikleri } from "@/lib/olcum-olaylar";
 import { type RoomSettings, type RoomState } from "@/lib/room";
 
 /** Lobide katılanlar, oyunda sıralama bu sıklıkla yenilenir; bitmiş oda seyrek sorulur. */
@@ -58,6 +60,11 @@ export function useRoom(code: string, player: Player | null) {
       if (error) {
         if (!hasJoined) return setFatalError(serverMessage(error.message) || messages().errors.roomConnectFailed);
       } else {
+        // Ölçüm: lobideki odaya katılan (kurucu sayılmaz; lobideyken sayfayı yeniden açan bir kez daha sayılabilir).
+        const room = data as RoomState | null;
+        if (!hasJoined && room && room.status === "lobby" && room.is_member && room.host_id !== playerId) {
+          kaydet("oda_katildi", modOzellikleri(room.game_mode, room.variant));
+        }
         hasJoined = true;
         apply(data as RoomState);
       }

@@ -6,6 +6,8 @@ import { SignInPanel } from "../SignInPanel";
 import { DUEL_RULES, duelChoice, duelPath, variantFor, type DuelRule } from "@/lib/duel";
 import { BOARDS, type BoardId, type BoardVariant, type GameMode, type Player, type QuestionPrompt } from "@/lib/game";
 import { createDuel } from "@/lib/hooks/useDuel";
+import { kaydet } from "@/lib/olcum";
+import { modOzellikleri } from "@/lib/olcum-olaylar";
 import { useIsOnline } from "@/lib/hooks/useIsOnline";
 import { messages } from "@/lib/i18n";
 import { setDuelSettingsKey, useDuelSettingsKey } from "@/lib/intro-preferences";
@@ -57,6 +59,7 @@ export function DuelSetup({ map, player, supabaseConfigured, onMapChange, onBack
       setIsAuthStep(false);
       return;
     }
+    kaydet("duello_kuruldu", { ...modOzellikleri(map, variant), kural: rule });
     router.push(duelPath(result.code));
   };
 

@@ -150,17 +150,23 @@ geography,quiz,countries,flags,capitals,turkey,provinces,world,trivia,atlas,duel
 ## App Privacy formu
 
 Uygulamadaki gizlilik bildirimiyle (ios/App/App/PrivacyInfo.xcprivacy) aynı olmalı. "İzleme için veri toplanıyor mu?"
-→ **Hayır**. Toplanan veriler, hepsi **kullanıcıya bağlı**, **izleme yok**, amaç yalnızca **Uygulama İşlevselliği**:
+→ **Hayır**. **İzleme yok.**
 
-| Grup | Veri türü | Ne |
-|---|---|---|
-| İletişim Bilgileri | Ad | Google ya da Apple'dan gelen ad, misafirin yazdığı ad |
-| İletişim Bilgileri | E-posta Adresi | Google ya da Apple girişinde |
-| Tanımlayıcılar | Kullanıcı Kimliği | Hesap kimliği |
-| Kullanıcı İçeriği | Oyun İçeriği | Tur sonuçları ve cevaplar, düello ve oda kayıtları |
+| Grup | Veri türü | Ne | Kullanıcıya bağlı | Amaç |
+|---|---|---|---|---|
+| İletişim Bilgileri | Ad | Google ya da Apple'dan gelen ad, misafirin yazdığı ad | Evet | Uygulama İşlevselliği |
+| İletişim Bilgileri | E-posta Adresi | Google ya da Apple girişinde | Evet | Uygulama İşlevselliği |
+| Tanımlayıcılar | Kullanıcı Kimliği | Hesap kimliği | Evet | Uygulama İşlevselliği |
+| Kullanıcı İçeriği | Oyun İçeriği | Tur sonuçları ve cevaplar, düello ve oda kayıtları | Evet | Uygulama İşlevselliği |
+| Kullanım Verileri | Ürün Etkileşimi | Kullanım istatistikleri (1.7.0, docs/OLCUM.md): açılış, tur, düello, paylaşım olayları | **Hayır** | Analiz |
+| Tanımlayıcılar | Cihaz Kimliği | Kullanım istatistiklerinin rastgele cihaz kimliği (reklam kimliği değil) | **Hayır** | Analiz |
+
+Kullanım istatistikleri 1.7.0 ile gelir: etiket, 1.7.0 incelemeye gönderilmeden **önce** güncellenir (etiket sürümden
+bağımsızdır ve hemen yayına girer). "Bağlı değil" doğru, çünkü olaylara hesap kimliği yazılmaz ve cihaz kimliği hesapla
+eşlenmez; bunu değiştiren bir iş yapılırsa etiket de "bağlı" olur.
 
 Seçilmeyecekler: Fotoğraflar (Google profil fotoğrafının yalnızca adresi tutulur, cihazdaki fotoğraflara
-erişilmez), Konum, Tanılama (uygulamada analitik ya da çökme raporlama yok), Kullanım Verileri.
+erişilmez), Konum, Tanılama (çökme raporlama yok), Kullanım Verileri altındaki Reklam Verileri ve Diğer.
 
 ## Yaş derecelendirmesi
 

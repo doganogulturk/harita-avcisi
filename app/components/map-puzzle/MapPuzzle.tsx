@@ -7,6 +7,8 @@ import { formatTime } from "@/lib/game";
 import { vibrate } from "@/lib/haptics";
 import { useMapZoom } from "@/lib/hooks/useMapZoom";
 import { messages } from "@/lib/i18n";
+import { kaydet } from "@/lib/olcum";
+import { type BulmacaOzellikleri } from "@/lib/olcum-olaylar";
 import { MAP_PENALTY_SECONDS, mapPuzzleScore } from "@/lib/map-puzzle";
 import { playSound, primeSound } from "@/lib/sound";
 
@@ -93,6 +95,8 @@ type MapPuzzleProps = {
   pieces: MapPiece[];
   text: MapPuzzleText;
   onBack: () => void;
+  /** Ölçümde bu bulmaca (lib/olcum.ts). */
+  olcum: BulmacaOzellikleri;
 };
 
 /**
@@ -101,7 +105,7 @@ type MapPuzzleProps = {
  * düşer. Yanlış eşleşme süreye ceza ekler. Bütün parçalar yerleşince süre, hata ve yıldızlarla sonuç çıkar. Tur
  * kaydedilmez.
  */
-export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack }: MapPuzzleProps) {
+export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, olcum }: MapPuzzleProps) {
   const common = messages().mapPuzzle;
   const nameById = useMemo(() => new Map(pieces.map((piece) => [piece.id, piece.name])), [pieces]);
   const { markup: source, error } = useMapMarkup(mapUrl);
@@ -126,6 +130,18 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack }:
   useEffect(() => {
     primeSound();
   }, []);
+
+  // Ölçüm: bulmaca ilk dokunuşta başlamış, bütün parçalar yerleşince bitmiş sayılır.
+  const olcumRef = useRef(olcum);
+  const reportedFinish = useRef<number | null>(null);
+  useEffect(() => {
+    if (startedAt !== null) kaydet("bulmaca_basladi", olcumRef.current);
+  }, [startedAt]);
+  useEffect(() => {
+    if (finishedAt === null || startedAt === null || reportedFinish.current === finishedAt) return;
+    reportedFinish.current = finishedAt;
+    kaydet("bulmaca_bitti", { ...olcumRef.current, sure_ms: finishedAt - startedAt, hata: mistakes });
+  }, [finishedAt, mistakes, startedAt]);
 
   // Süre ilk dokunuşta başlar, harita tamamlanınca durur.
   useEffect(() => {

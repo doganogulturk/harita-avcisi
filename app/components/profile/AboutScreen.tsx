@@ -3,7 +3,9 @@
 import { LEGAL_PAGES, CONTACT_EMAIL, DATA_CONTROLLER } from "../legal/LegalPage";
 import { Logo } from "../Logo";
 import { BackLink, LegalFooter, PROFILE_CARD, PROFILE_EYEBROW } from "./PageParts";
+import { useRef, useState } from "react";
 import { messages, useLocale } from "@/lib/i18n";
+import { gelistiriciIsaretiniDegistir } from "@/lib/olcum";
 import { CURRENT_VERSION, VERSIONS } from "@/lib/versions";
 
 /**
@@ -12,6 +14,7 @@ import { CURRENT_VERSION, VERSIONS } from "@/lib/versions";
 export function AboutScreen() {
   const locale = useLocale();
   const text = messages().about;
+  const developerNotice = useDeveloperTaps();
   return (
     <main className="safe-area flex h-[100dvh] flex-col bg-slate-50 text-slate-900">
       <header className="flex shrink-0 items-center gap-3 px-4 pt-3 lg:px-8 lg:pt-5">
@@ -25,7 +28,15 @@ export function AboutScreen() {
             <div className="rounded-2xl bg-[#0b3a5b] px-4 py-3">
               <Logo isHeading={false} onDark />
             </div>
-            <p className="text-sm font-bold text-cyan-700">{text.version(CURRENT_VERSION)}</p>
+            {/* Sürüme yedi dokunuş bu cihazı geliştirici olarak işaretler: kendi denemelerin istatistiklere girmez (lib/olcum.ts). */}
+            <p className="select-none text-sm font-bold text-cyan-700" onClick={developerNotice.tap}>
+              {text.version(CURRENT_VERSION)}
+            </p>
+            {developerNotice.isOn !== null && (
+              <p aria-live="polite" className="text-xs text-slate-500">
+                {text.developerDevice(developerNotice.isOn)}
+              </p>
+            )}
             <p className="text-sm text-slate-600">{text.description}</p>
             <p className="text-sm text-slate-600">
               <span className="font-bold text-slate-900">{text.developer(DATA_CONTROLLER)}</span> {text.contact}{" "}
@@ -61,4 +72,19 @@ export function AboutScreen() {
       </div>
     </main>
   );
+}
+
+/** Sürüm satırına art arda yedi dokunuş (aralarında 1,5 saniyeden az) geliştirici işaretini açar ya da kapatır. */
+function useDeveloperTaps() {
+  const taps = useRef<number[]>([]);
+  const [isOn, setIsOn] = useState<boolean | null>(null);
+  function tap() {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((at) => now - at < 1500 * 7), now].slice(-7);
+    const recent = taps.current;
+    if (recent.length < 7 || recent.some((at, index) => index > 0 && at - recent[index - 1] > 1500)) return;
+    taps.current = [];
+    setIsOn(gelistiriciIsaretiniDegistir());
+  }
+  return { tap, isOn };
 }

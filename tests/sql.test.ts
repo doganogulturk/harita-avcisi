@@ -300,3 +300,107 @@ describe("zayıf yerler", () => {
     expect(await rejects(`select ${S}.my_weak_spots('mars', 'normal', 5)`)).toContain("Geçersiz mod");
   });
 });
+
+describe("ölçüm", () => {
+  const CIHAZ = "aaaaaaaa-0000-4000-8000-000000000001";
+  const OTURUM = "bbbbbbbb-0000-4000-8000-000000000001";
+  const olay = (fields: Record<string, unknown> = {}) => ({
+    cihaz_id: CIHAZ,
+    oturum_id: OTURUM,
+    olay: "tur_basladi",
+    ozellikler: { tur: "oyna", harita: "turkiye", gosterim: "ad", bicim: "harita" },
+    platform: "ios",
+    cihaz_tipi: "telefon",
+    surum: "1.7.0",
+    dil: "tr",
+    gelistirici: false,
+    zaman: new Date().toISOString(),
+    ...fields,
+  });
+  const ekle = (olaylar: unknown[]) => db.query<{ n: number }>(`select ${S}.olaylari_ekle($1) as n`, [JSON.stringify(olaylar)]);
+
+  it("olaylar eklenir; cihaz ve günü bir kez sayılır, oturum açılışlardan sayılır", async () => {
+    const { rows: [{ n }] } = await ekle([olay({ olay: "uygulama_acildi", ozellikler: { giris: "girissiz" } }), olay(), olay({ olay: "tur_bitti" })]);
+    expect(n).toBe(3);
+    await ekle([olay({ olay: "uygulama_acildi", oturum_id: "bbbbbbbb-0000-4000-8000-000000000002", ozellikler: { giris: "girissiz" } })]);
+    const [cihaz] = await rows(`select ilk_platform, ilk_surum, gelistirici, ilk_gun = son_gun as ayni from ${S}.cihazlar where cihaz_id = $1`, [CIHAZ]);
+    expect(cihaz).toEqual({ ilk_platform: "ios", ilk_surum: "1.7.0", gelistirici: false, ayni: true });
+    const gunler = await rows(`select oturum_sayisi, olay_sayisi from ${S}.cihaz_gun where cihaz_id = $1`, [CIHAZ]);
+    expect(gunler).toEqual([{ oturum_sayisi: 2, olay_sayisi: 4 }]);
+  });
+
+  it("bilinmeyen olay, platform ya da büyük özellik bütün partiyi reddeder", async () => {
+    const sayi = async () => (await rows<{ n: number }>(`select count(*)::int as n from ${S}.olaylar`))[0].n;
+    const once = await sayi();
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([olay(), olay({ olay: "reklam_izlendi" })])])).toContain("check");
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([olay({ platform: "windows" })])])).toContain("check");
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([olay({ ozellikler: { x: "a".repeat(2000) } })])])).toContain("check");
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([])])).toBe("Olaylar 1 ile 50 arasında bir dizi olmalı.");
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify(Array.from({ length: 51 }, () => olay()))])).toBe("Olaylar 1 ile 50 arasında bir dizi olmalı.");
+    expect(await sayi()).toBe(once);
+  });
+
+  it("cihaz başına günlük sınır aşılamaz", async () => {
+    const cihaz = "aaaaaaaa-0000-4000-8000-000000000002";
+    await db.query(`insert into ${S}.cihaz_gun (cihaz_id, gun, platform, olay_sayisi) values ($1, (now() at time zone 'Europe/Istanbul')::date, 'web', 999)`, [cihaz]);
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([olay({ cihaz_id: cihaz }), olay({ cihaz_id: cihaz })])])).toBe("Günlük olay sınırı aşıldı.");
+    expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([olay({ cihaz_id: cihaz })])])).toBeNull();
+  });
+
+  it("dün bekleyen olay dünün gününe yazılır; saçma cihaz saati sunucu saatine çekilir", async () => {
+    const cihaz = "aaaaaaaa-0000-4000-8000-000000000003";
+    const dun = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    await ekle([olay({ cihaz_id: cihaz, zaman: dun }), olay({ cihaz_id: cihaz, zaman: "2001-01-01T00:00:00Z" })]);
+    const gunler = await rows<{ fark: number }>(
+      `select (now() at time zone 'Europe/Istanbul')::date - gun as fark from ${S}.olaylar where cihaz_id = $1 order by gun`,
+      [cihaz],
+    );
+    expect(gunler.map((g) => g.fark).sort()).toEqual([0, 1]);
+    const [cihazSatiri] = await rows<{ fark: number }>(`select son_gun - ilk_gun as fark from ${S}.cihazlar where cihaz_id = $1`, [cihaz]);
+    expect(cihazSatiri.fark).toBe(1);
+  });
+
+  it("tarayıcı tabloları okuyamaz, yalnızca ekleyebilir; yardımcılar kapalı", async () => {
+    await db.exec("set role anon");
+    try {
+      expect(await rejects(`select * from ${S}.olaylar`)).toContain("permission denied");
+      expect(await rejects(`select * from ${S}.cihazlar`)).toContain("permission denied");
+      expect(await rejects(`select ${S}.olcum_gece()`)).toContain("permission denied");
+      expect(await rejects(`select ${S}.olaylari_ekle($1)`, [JSON.stringify([olay({ cihaz_id: "aaaaaaaa-0000-4000-8000-000000000004" })])])).toBeNull();
+    } finally {
+      await db.exec("reset role");
+    }
+  });
+
+  it("gece işi son günleri özetler (geliştirici hariç) ve 90 günden eski olayları siler", async () => {
+    const cihaz = "aaaaaaaa-0000-4000-8000-000000000005";
+    const dun = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    await ekle([
+      olay({ cihaz_id: cihaz, zaman: dun, olay: "paylasildi", ozellikler: { nereden: "sonuc" } }),
+      olay({ cihaz_id: cihaz, zaman: dun, olay: "paylasildi", ozellikler: { nereden: "sonuc" }, oturum_id: "bbbbbbbb-0000-4000-8000-000000000009" }),
+      olay({ cihaz_id: "aaaaaaaa-0000-4000-8000-000000000006", zaman: dun, olay: "paylasildi", ozellikler: { nereden: "sonuc" }, gelistirici: true }),
+    ]);
+    await db.query(
+      `insert into ${S}.olaylar (cihaz_id, oturum_id, olay, platform, cihaz_tipi, surum, dil, zaman, gun)
+       values ($1, $2, 'tur_basladi', 'web', 'masaustu', '1.7.0', 'tr', now(), (now() at time zone 'Europe/Istanbul')::date - 91)`,
+      [cihaz, OTURUM],
+    );
+    await db.exec(`select ${S}.olcum_gece()`);
+    await db.exec(`select ${S}.olcum_gece()`);
+    const ozet = await rows(
+      `select ayrinti, olay_sayisi, cihaz_sayisi, oturum_sayisi from ${S}.olay_gunluk where olay = 'paylasildi'`,
+    );
+    expect(ozet).toEqual([{ ayrinti: "sonuc", olay_sayisi: 2, cihaz_sayisi: 1, oturum_sayisi: 2 }]);
+    const [{ eski }] = await rows<{ eski: number }>(
+      `select count(*)::int as eski from ${S}.olaylar where gun < (now() at time zone 'Europe/Istanbul')::date - 90`,
+    );
+    expect(eski).toBe(0);
+  });
+
+  it("tur olaylarının özeti tur/harita/gösterim/biçim olarak ayrılır", async () => {
+    const [{ a }] = await rows<{ a: string }>(
+      `select ${S}.olcum_ayrinti('tur_bitti', '{"tur":"gunluk","harita":"dunya","gosterim":"bayrak","bicim":"harita","dogru":7}') as a`,
+    );
+    expect(a).toBe("gunluk/dunya/bayrak/harita");
+  });
+});

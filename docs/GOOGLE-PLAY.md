@@ -266,5 +266,11 @@ Telefon için en az 2, en fazla 8 görüntü (9:16 ya da 16:9, kenar 320–3840 
 - **Hesap silme adresi** (Uygulama içeriği → Veri güvenliği / Hesap silme): `https://haritaavcisi.com/hesap-silme`.
   Sayfa iki dilde ve adımları yeni hesap menüsüne göre anlatıyor (profil resmi → Hesap silme → Hesabımı sil).
 - **Gizlilik politikası adresi:** `https://haritaavcisi.com/gizlilik`.
-- **Veri güvenliği formu:** bu sürümde toplanan veriler değişmedi (dil tercihi yalnızca cihazda saklanır); form
-  güncellenmesi gerekmez.
+- **Veri güvenliği formu:** 1.7.0'dan itibaren kullanım istatistikleri (docs/OLCUM.md) eklenir; form 1.7.0 incelemeye
+  gönderilirken güncellenir. Mevcut yanıtlara ek olarak:
+  - **Uygulama etkinliği → Uygulama etkileşimleri:** Toplanır, paylaşılmaz, geçici işlenmez; isteğe bağlı (kullanıcı
+    Profil → Ayarlar'dan kapatabilir); amaç **Analiz**.
+  - **Cihaz veya diğer kimlikler:** Toplanır (uygulamanın ürettiği rastgele kimlik, reklam kimliği değil), paylaşılmaz,
+    isteğe bağlı, amaç **Analiz**.
+  - Veriler aktarım sırasında şifrelenir: **Evet**. Kullanıcılar verilerinin silinmesini isteyebilir: **Evet**
+    (e-postayla; ham olaylar 90 günde kendiliğinden silinir).

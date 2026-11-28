@@ -53,6 +53,14 @@ const TURKISH = (
             tarayıcı ve işletim sistemi
           </td>
         </tr>
+        <tr>
+          <td>Kullanım istatistikleri</td>
+          <td>
+            Rastgele üretilen cihaz ve oturum kimliği; oyun içi olaylar (uygulamanın açılması, turun başlaması, bitmesi ya
+            da bırakılması, oyun, mod, doğru sayısı ve süre, düello ve oda kurma ya da katılma, paylaşım, giriş); platform,
+            cihaz türü, uygulama sürümü ve dil
+          </td>
+        </tr>
       </tbody>
     </table>
 
@@ -82,6 +90,10 @@ const TURKISH = (
           <td>(f) Veri sorumlusunun meşru menfaati</td>
         </tr>
         <tr>
+          <td>Oyunun hangi bölümlerinin ne kadar kullanıldığının ölçülmesi ve oyunun iyileştirilmesi (kullanım istatistikleri)</td>
+          <td>(f) Veri sorumlusunun meşru menfaati</td>
+        </tr>
+        <tr>
           <td>Yetkili kurum ve kuruluşların talepleri ile hukuki yükümlülüklerin yerine getirilmesi</td>
           <td>(ç) Veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi</td>
         </tr>
@@ -94,8 +106,14 @@ const TURKISH = (
     </p>
     <p>
       Ziyaret istatistikleri Vercel Web Analytics ile toplanır. Bu hizmet çerez kullanmaz, ziyaretçiyi tanımlamaz ve
-      siteler arasında takip etmez; yalnızca anonim sayfa görüntüleme sayıları üretir. iOS ve Android uygulamalarında
-      analitik hizmeti çalışmaz.
+      siteler arasında takip etmez; yalnızca anonim sayfa görüntüleme sayıları üretir.
+    </p>
+    <p>
+      Kullanım istatistikleri web sitesinde ve mobil uygulamalarda, cihazda rastgele üretilen bir kimlikle toplanır ve
+      yalnızca Harita Avcısı&apos;nın kendi veritabanında (Supabase) tutulur. Bu kimlik hesaba, ada ya da e-posta
+      adresine bağlanmaz; ad, düello ve oda kodları ve verilen cevaplar toplanmaz. Üçüncü taraf analitik ya da reklam
+      hizmeti kullanılmaz. Kullanım istatistikleri Profil → Ayarlar → Kullanım istatistikleri&apos;nden kapatılabilir;
+      kapatılınca o cihazdan veri toplanmaz.
     </p>
 
     <h2>4. Toplama yöntemi</h2>
@@ -121,6 +139,8 @@ const TURKISH = (
     <p>
       Kişisel veriler hesap silinene kadar saklanır. Hesap uygulama içinden silindiğinde hesap bilgileri ve oyun
       verileri derhâl ve kalıcı olarak silinir. Başlatılıp tamamlanmayan yarış turları bir gün içinde silinir.
+      Kullanım istatistiklerinin tek tek olayları 90 gün sonra silinir; yalnızca günlük toplam sayılar ve cihaz
+      kimliğinin etkin olduğu günler saklanmaya devam eder.
       Hizmet sağlayıcıların sunucu kayıtları kendi saklama sürelerine tabidir.
     </p>
 
@@ -201,6 +221,14 @@ const ENGLISH = (
             operating system
           </td>
         </tr>
+        <tr>
+          <td>Usage statistics</td>
+          <td>
+            Randomly generated device and session identifiers; in-game events (app opened, round started, finished or
+            abandoned, game, mode, number of correct answers and time, creating or joining a duel or room, sharing,
+            signing in); platform, device type, app version and language
+          </td>
+        </tr>
       </tbody>
     </table>
 
@@ -230,6 +258,10 @@ const ENGLISH = (
           <td>(f) Legitimate interest of the data controller</td>
         </tr>
         <tr>
+          <td>Measuring which parts of the game are used and improving the game (usage statistics)</td>
+          <td>(f) Legitimate interest of the data controller</td>
+        </tr>
+        <tr>
           <td>Responding to requests from authorized authorities and fulfilling legal obligations</td>
           <td>(ç) Necessary for the data controller to fulfil a legal obligation</td>
         </tr>
@@ -241,8 +273,14 @@ const ENGLISH = (
     </p>
     <p>
       Visit statistics are collected with Vercel Web Analytics. This service uses no cookies, doesn&apos;t identify
-      visitors and doesn&apos;t track them across sites; it only produces anonymous page view counts. No analytics
-      service runs in the iOS and Android apps.
+      visitors and doesn&apos;t track them across sites; it only produces anonymous page view counts.
+    </p>
+    <p>
+      Usage statistics are collected on the website and in the mobile apps with an identifier generated randomly on the
+      device, and are kept only in Harita Avcısı&apos;s own database (Supabase). This identifier is not linked to the
+      account, name or email address; names, duel and room codes and answers are not collected. No third-party analytics
+      or advertising service is used. Usage statistics can be turned off under Profile → Settings → Usage statistics;
+      once off, no data is collected from that device.
     </p>
 
     <h2>4. Method of collection</h2>
@@ -269,7 +307,9 @@ const ENGLISH = (
     <p>
       Personal data is kept until the account is deleted. When the account is deleted from within the app, account
       information and game data are deleted immediately and permanently. Races that were started but not completed are
-      deleted within a day. Service providers&apos; server logs are subject to their own retention periods.
+      deleted within a day. Individual usage statistics events are deleted after 90 days; only daily totals and the days
+      on which a device identifier was active are kept. Service providers&apos; server logs are subject to their own
+      retention periods.
     </p>
 
     <h2>7. Your rights under KVKK Art. 11</h2>
@@ -303,8 +343,8 @@ const ENGLISH = (
 export default function KvkkPage() {
   return (
     <LegalPage
-      en={{ title: "KVKK Information Notice", updated: "30 October 2026", body: ENGLISH, isCourtesyTranslation: true }}
-      tr={{ title: "KVKK Aydınlatma Metni", updated: "30 Ekim 2026", body: TURKISH }}
+      en={{ title: "KVKK Information Notice", updated: "28 November 2026", body: ENGLISH, isCourtesyTranslation: true }}
+      tr={{ title: "KVKK Aydınlatma Metni", updated: "28 Kasım 2026", body: TURKISH }}
     />
   );
 }

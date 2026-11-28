@@ -125,7 +125,7 @@ export function DailySheet({ status, playerId, notice, onPlay, onClose }: DailyS
                 </p>
               </div>
               <div className="w-28 shrink-0">
-                <ShareScoreButton isCompact text={dailyShareText(detail, mine.answers, mine.score, mine.duration_ms)} />
+                <ShareScoreButton from="gunluk" isCompact text={dailyShareText(detail, mine.answers, mine.score, mine.duration_ms)} />
               </div>
             </div>
           )}

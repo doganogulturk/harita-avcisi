@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { messages } from "@/lib/i18n";
+import { kaydet } from "@/lib/olcum";
+import { type PaylasimYeri } from "@/lib/olcum-olaylar";
 import { shareLink, useCanShare } from "@/lib/share";
 import { shareUrl } from "@/lib/site";
 
@@ -9,15 +11,16 @@ import { shareUrl } from "@/lib/site";
  * Sonuç ekranındaki "Skorumu paylaş": telefonda ve mobil uygulamada sistemin paylaşma menüsünü açar (WhatsApp,
  * LinkedIn, X...), menü yoksa (çoğu masaüstü tarayıcı) metni ve site bağlantısını panoya kopyalar. Bağlantı paylaşıldığında
  * sitenin önizleme kartı (app/opengraph-image.png) görünür. `isCompact`: başka bir tuşun yanında yarım genişlikte
- * durur, yazı kısalır ("Paylaş" / "Kopyala").
+ * durur, yazı kısalır ("Paylaş" / "Kopyala"). `from`: ölçümde paylaşımın yapıldığı ekran.
  */
-export function ShareScoreButton({ text, isCompact = false }: { text: string; isCompact?: boolean }) {
+export function ShareScoreButton({ text, from, isCompact = false }: { text: string; from: PaylasimYeri; isCompact?: boolean }) {
   const [isCopied, setIsCopied] = useState(false);
   const canShare = useCanShare();
   const share = messages().share;
 
   const shareScore = async () => {
     const url = shareUrl("/");
+    kaydet("paylasildi", { nereden: from, yol: canShare ? "menu" : "kopya" });
     if (canShare) return shareLink({ text, url });
     try {
       await navigator.clipboard.writeText(`${text} ${url}`);

@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { type DuelSettings, type DuelState } from "@/lib/duel";
 import { type Player } from "@/lib/game";
+import { kaydet } from "@/lib/olcum";
+import { modOzellikleri } from "@/lib/olcum-olaylar";
 
 /** Oyun sırasında durum sık sorulur: rakibin kaptığı soru en geç bu kadar sonra görünür. */
 const PLAYING_POLL_MS = 500;
@@ -26,9 +28,18 @@ export function useDuel(code: string, player: Player | null) {
   const clockOffsetMs = useRef(0);
   const playerId = player?.id;
 
+  // Ölçüm: oynanırken izlenen düello bitince bir kez sayılır (bitmiş bir düelloyu açmak sayılmaz).
+  const lastStatus = useRef<DuelState["status"] | null>(null);
+
   const apply = useCallback((next: DuelState | null) => {
     if (!next) return;
     clockOffsetMs.current = Date.parse(next.server_now) - Date.now();
+    if (lastStatus.current === "playing" && next.status === "finished" && next.me) {
+      const mine = next.me === "host" ? next.host.id : next.guest?.id;
+      const sonuc = next.winner_id === null ? "berabere" : next.winner_id === mine ? "kazandi" : "kaybetti";
+      kaydet("duello_bitti", { ...modOzellikleri(next.game_mode, next.variant), sonuc });
+    }
+    lastStatus.current = next.status;
     setState(next);
   }, []);
 
@@ -50,6 +61,10 @@ export function useDuel(code: string, player: Player | null) {
         setConnectionError(messages().errors.duelConnection);
       } else {
         setConnectionError(null);
+        // Ölçüm: davet koduyla gelen rakip (ev sahibi de ilk yoklamada join_duel çağırır, o sayılmaz).
+        if (isFirst && (data as DuelState | null)?.me === "guest" && (data as DuelState).status === "lobby") {
+          kaydet("duello_katildi", modOzellikleri((data as DuelState).game_mode, (data as DuelState).variant));
+        }
         apply(data as DuelState);
       }
       const status = (data as DuelState | null)?.status;

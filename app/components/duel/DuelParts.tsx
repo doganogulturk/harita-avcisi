@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { DUEL_MODES, DUEL_RULES, type DuelRule, type DuelSettings } from "@/lib/duel";
 import { flagUrl, type BoardVariant, type GameMode } from "@/lib/game";
+import { kaydet } from "@/lib/olcum";
+import { type PaylasimYeri } from "@/lib/olcum-olaylar";
 import { shareLink, useCanShare } from "@/lib/share";
 import { shareUrl } from "@/lib/site";
 
@@ -147,12 +149,13 @@ export function DuelSettingsPicker({ value, onChange }: { value: DuelSettings; o
 }
 
 /** Paylaşma satırı: kod, bağlantıyı kopyalama ve (telefonda ve mobil uygulamada) paylaşma menüsü. */
-export function ShareCode({ code, path, label, shareText }: { code: string; path: string; label: string; shareText: string }) {
+export function ShareCode({ code, path, label, shareText, from }: { code: string; path: string; label: string; shareText: string; from: PaylasimYeri }) {
   const [isCopied, setIsCopied] = useState(false);
   const url = shareUrl(path);
   const canShare = useCanShare();
 
   const copy = async () => {
+    kaydet("paylasildi", { nereden: from, yol: "kopya" });
     try {
       await navigator.clipboard.writeText(url);
       setIsCopied(true);
@@ -172,7 +175,10 @@ export function ShareCode({ code, path, label, shareText }: { code: string; path
       {canShare && (
         <button
           className="font-semibold text-cyan-700 underline-offset-4 hover:underline"
-          onClick={() => void shareLink({ text: shareText, url })}
+          onClick={() => {
+            kaydet("paylasildi", { nereden: from, yol: "menu" });
+            void shareLink({ text: shareText, url });
+          }}
           type="button"
         >
           {messages().duel.share}

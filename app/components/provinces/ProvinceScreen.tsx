@@ -36,7 +36,7 @@ function ProvincePuzzle({ id, onBack }: { id: ProvinceSetId; onBack: () => void 
   const { provinces } = messages();
   const pieces = useMemo(() => provincesOf(id), [id]);
   const text = useMemo(() => ({ ...provinces, count: provinces.provinceCount }), [provinces]);
-  return <MapPuzzle mapUrl={provinceMapUrl(id)} onBack={onBack} pieces={pieces} text={text} title={setName(id)} />;
+  return <MapPuzzle mapUrl={provinceMapUrl(id)} olcum={{ tur: "iller", kume: id }} onBack={onBack} pieces={pieces} text={text} title={setName(id)} />;
 }
 
 type RegionShapes = { viewBox: string; outline: string; regions: Record<string, string> };
