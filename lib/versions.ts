@@ -14,6 +14,22 @@ export type Version = {
  */
 export const VERSIONS: Version[] = [
   {
+    version: "1.7.0",
+    date: { tr: "Aralık 2026", en: "December 2026" },
+    notes: {
+      tr: [
+        "Yeni simge: nişangah artık koyu zeminde.",
+        "Profil, istatistikler ve Hakkında sayfaları ana ekran gibi koyu.",
+        "Uygulama açılırken beyaz ekran görünmüyor.",
+      ],
+      en: [
+        "New icon: the crosshair now sits on a dark background.",
+        "Profile, statistics and About pages are now dark like the home screen.",
+        "No more white flash while the app opens.",
+      ],
+    },
+  },
+  {
     version: "1.6.0",
     date: { tr: "Kasım 2026", en: "November 2026" },
     notes: {

@@ -56,6 +56,16 @@ Giriş yapan oyuncunun turunun soruları sunucuda seçilir, skor ve süre sunucu
 • Reklam yok, izleme yok
 ```
 
+**Sürüm notları (1.7.0)** — 10 (1.7.0) hazır (`release/harita-avcisi-1.7.0-10.aab`), **1.6.0 onaylanınca** Alpha'ya
+yüklenecek; aynı gün veri güvenliği formu güncellenir ("Diğer bölümler"). Daha önce yüklenirse incelemedeki 1.6.0'ın
+yerine geçer.
+
+```
+• Yeni simge: nişangah artık koyu zeminde
+• Profil, istatistikler ve Hakkında sayfaları ana ekran gibi koyu
+• Uygulama açılırken beyaz ekran görünmüyor
+```
+
 **Sürüm notları (1.6.0)** — 1.5.0 Play'e yüklenmedi; bu notlar 1.4.0'dan bu yana gelenleri toplar (sınır 500 karakter). 9 (1.6.0) 28 Kasım 2026'da kapalı test Alpha'ya yüklendi (%100) ve incelemeye gönderildi.
 
 ```
@@ -175,6 +185,14 @@ For signed-in players, round questions are picked on the server, and scores and 
 • Play in portrait or landscape; in landscape the map is twice as big
 • Sign in with Google or as a guest; Play and Practice need no account
 • No ads, no tracking
+```
+
+**Release notes (1.7.0)**
+
+```
+• New icon: the crosshair now sits on a dark background
+• Profile, statistics and About pages are now dark like the home screen
+• No more white flash while the app opens
 ```
 
 **Release notes (1.6.0)**

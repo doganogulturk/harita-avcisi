@@ -199,6 +199,33 @@ Derlenmiş site (out/) yerelde sunularak Chrome'da (puppeteer-core) çekildi. S�
 yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına bir şey yazılmadı. App Store Connect'te
 "iPhone" ve "iPad 13" display" bölümlerine, Türkçe ve İngilizce sayfalara ayrı ayrı yüklenir.
 
+## Sürüm 1.7.0 (yapı 8)
+
+Yeni simge (renkler ters: koyu camgöbeği zemin, açık nişangah), koyu açılış ekranı, koyu Profil / İstatistikler /
+Hakkında ve yasal sayfalar. Kullanım istatistikleri (docs/OLCUM.md) de bu sürümde; notlarda yazmaz, gizlilik
+politikasında anlatılır. Yapı 8, 1.6.0 incelemedeyken yüklendi; **1.6.0 onaylanınca** sırayla:
+
+1. App Privacy: "Ürün Etkileşimi" ve "Cihaz Kimliği" eklenir (yukarıda "App Privacy formu").
+2. Sürüm 1.7.0 açılır, yapı 8 seçilir, notlar girilir, yayın otomatik, incelemeye gönderilir.
+
+Ekran görüntüleri, açıklama ve inceleme notu değişmez (simge mağazada yapıdan gelir).
+
+Türkçe:
+
+```
+• Yeni simge: nişangah artık koyu zeminde
+• Profil, istatistikler ve Hakkında sayfaları ana ekran gibi koyu
+• Uygulama açılırken beyaz ekran görünmüyor
+```
+
+İngilizce (U.K.):
+
+```
+• New icon: the crosshair now sits on a dark background
+• Profile, statistics and About pages are now dark like the home screen
+• No more white flash while the app opens
+```
+
 ## Sürüm 1.6.0 (yapı 7)
 
 Komşuluk beş modda (ülke komşuluk tablosu dünya haritasından), olumsuz komşuluk soruları, soru biçimi animasyonu.
