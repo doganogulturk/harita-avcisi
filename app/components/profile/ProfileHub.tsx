@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { HomeButton } from "../HomeButton";
+import { DarkSystemBars } from "../NativeSystemBars";
 import { LEGAL_PAGES } from "../legal/LegalPage";
 import { PlayerAvatar } from "../PlayerBadge";
 import { SignInDialog } from "../SignInDialog";
@@ -25,13 +26,13 @@ const LANGUAGES = [
   { id: "en", flag: "gb", short: "EN" },
 ] as const;
 
-const ROW = "flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none lg:px-6";
+const ROW = "flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none lg:px-6";
 
 function RowText({ title, note }: { title: string; note: string }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span className="font-bold text-slate-900">{title}</span>
-      <span className="truncate text-sm text-slate-500">{note}</span>
+      <span className="font-bold text-white">{title}</span>
+      <span className="truncate text-sm text-cyan-100/70">{note}</span>
     </span>
   );
 }
@@ -39,7 +40,7 @@ function RowText({ title, note }: { title: string; note: string }) {
 /** Aç/kapa anahtarının görünüşü; tuşun kendisi satırdır (aria-pressed). */
 function Switch({ isOn }: { isOn: boolean }) {
   return (
-    <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition ${isOn ? "bg-emerald-500" : "bg-slate-300"}`}>
+    <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition ${isOn ? "bg-emerald-500" : "bg-white/25"}`}>
       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${isOn ? "left-5.5" : "left-0.5"}`} />
     </span>
   );
@@ -47,9 +48,9 @@ function Switch({ isOn }: { isOn: boolean }) {
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-slate-50 px-3 py-2.5 text-center">
-      <p className="font-display text-2xl font-bold text-slate-900 tabular-nums">{value}</p>
-      <p className="text-xs text-slate-500">{label}</p>
+    <div className="rounded-2xl bg-white/10 px-3 py-2.5 text-center">
+      <p className="font-display text-2xl font-bold text-white tabular-nums">{value}</p>
+      <p className="text-xs text-cyan-100/70">{label}</p>
     </div>
   );
 }
@@ -93,30 +94,31 @@ export function ProfileHub() {
   const earnedBadges = badges ? badges.filter((badge) => badge.earned_at).length : null;
 
   return (
-    <main className="safe-area flex h-[100dvh] flex-col bg-slate-50 text-slate-900">
+    <main className="safe-area sea-backdrop flex h-[100dvh] flex-col text-white">
+      <DarkSystemBars />
       <header className="flex shrink-0 items-center gap-3 px-4 pt-3 lg:px-8 lg:pt-5">
-        <HomeButton href="/" label={text.homeLink} />
+        <HomeButton href="/" label={text.homeLink} onDark />
         <h1 className="font-display text-2xl leading-none font-bold lg:text-3xl">{text.title}</h1>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3 lg:px-8 lg:py-5">
         <div className="mx-auto flex w-full max-w-xl flex-col gap-3 lg:gap-4">
           {!isPlayerLoaded ? (
-            <p className="py-8 text-center text-sm text-slate-500">{text.loading}</p>
+            <p className="py-8 text-center text-sm text-cyan-100/70">{text.loading}</p>
           ) : player ? (
             <section className={`${PROFILE_CARD} flex flex-col gap-4`}>
               <div className="flex items-center gap-4">
                 <PlayerAvatar player={player} size="lg" />
                 <div className="min-w-0">
                   <p className="truncate font-display text-2xl leading-tight font-bold">{player.name}</p>
-                  <p className="mt-0.5 text-sm text-slate-500">
+                  <p className="mt-0.5 text-sm text-cyan-100/70">
                     {profile?.is_guest ? t.profile.guestAccount : provider === "apple" ? t.profile.appleAccount : t.profile.googleAccount}
                     {profile?.first_played_at && t.profile.firstPlayed(formatDate(profile.first_played_at))}
                   </p>
                 </div>
               </div>
               {profile?.is_guest && (
-                <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <p className="rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-sm text-amber-100">
                   <span className="font-bold">{t.profile.guestWarningTitle}</span>
                   {t.profile.guestWarning}
                 </p>
@@ -126,7 +128,7 @@ export function ProfileHub() {
                 <StatTile label={text.accuracy} value={summary ? t.result.percent(accuracy) : "–"} />
                 <StatTile label={text.badges} value={earnedBadges === null ? "–" : String(earnedBadges)} />
               </div>
-              <Link className="-mx-5 -mb-5 flex items-center gap-3 rounded-b-3xl border-t border-slate-100 px-5 py-3.5 transition hover:bg-slate-50 lg:-mx-6 lg:-mb-6 lg:px-6" href="/profil/istatistikler">
+              <Link className="-mx-5 -mb-5 flex items-center gap-3 rounded-b-3xl border-t border-white/10 px-5 py-3.5 transition hover:bg-white/5 lg:-mx-6 lg:-mb-6 lg:px-6" href="/profil/istatistikler">
                 <RowText note={text.allStatsNote} title={text.allStats} />
                 <Chevron />
               </Link>
@@ -134,7 +136,7 @@ export function ProfileHub() {
           ) : (
             <section className={`${PROFILE_CARD} text-center`}>
               <p className="font-display text-2xl font-bold">{text.signInTitle}</p>
-              <p className="mt-1.5 text-sm text-slate-500">{text.signInBody}</p>
+              <p className="mt-1.5 text-sm text-cyan-100/70">{text.signInBody}</p>
               <button
                 className="mt-4 rounded-2xl bg-cyan-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-cyan-700 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
                 onClick={() => setIsSignInOpen(true)}
@@ -152,13 +154,13 @@ export function ProfileHub() {
             <div className="flex items-center gap-3 px-5 py-3 lg:px-6">
               <RowText note={text.languageNote} title={text.language} />
               {/* Dil: yuvarlak bayrak ve kısa ad (TR / EN); seçim hatırlanır, sayfa o dilde yeniden çizilir. */}
-              <div aria-label={t.language.title} className="grid shrink-0 grid-cols-2 gap-1 rounded-full bg-slate-100 p-1" role="radiogroup">
+              <div aria-label={t.language.title} className="grid shrink-0 grid-cols-2 gap-1 rounded-full bg-white/10 p-1" role="radiogroup">
                 {LANGUAGES.map(({ id, flag, short }) => (
                   <button
                     aria-checked={locale === id}
                     aria-label={t.language[id]}
                     className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none ${
-                      locale === id ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:text-slate-800"
+                      locale === id ? "bg-white text-slate-900 shadow-sm" : "text-cyan-100/70 hover:text-white"
                     }`}
                     key={id}
                     lang={id}
@@ -167,26 +169,26 @@ export function ProfileHub() {
                     title={t.language[id]}
                     type="button"
                   >
-                    <Image alt="" className={`h-5 w-5 rounded-full object-cover ring-1 ring-slate-200 ${locale === id ? "" : "opacity-70 grayscale-[40%]"}`} height={20} src={flagUrl(flag)} unoptimized width={20} />
+                    <Image alt="" className={`h-5 w-5 rounded-full object-cover ring-1 ring-white/20 ${locale === id ? "" : "opacity-70 grayscale-[40%]"}`} height={20} src={flagUrl(flag)} unoptimized width={20} />
                     {short}
                   </button>
                 ))}
               </div>
             </div>
             {/* Ses efektleri: açılınca kısa bir ses duyulur. */}
-            <button aria-pressed={isSoundOn} className={`${ROW} border-t border-slate-100`} onClick={() => setSoundEnabled(!isSoundOn)} type="button">
+            <button aria-pressed={isSoundOn} className={`${ROW} border-t border-white/10`} onClick={() => setSoundEnabled(!isSoundOn)} type="button">
               <RowText note={text.soundNote} title={text.sound} />
               <Switch isOn={isSoundOn} />
             </button>
             {/* Titreşim yalnızca çalıştığı yerde: mobil uygulama ve Android tarayıcıları (iPhone Safari ve masaüstünde yok). */}
             {isHapticsSupported && (
-              <button aria-pressed={isHapticsOn} className={`${ROW} border-t border-slate-100`} onClick={() => setHapticsEnabled(!isHapticsOn)} type="button">
+              <button aria-pressed={isHapticsOn} className={`${ROW} border-t border-white/10`} onClick={() => setHapticsEnabled(!isHapticsOn)} type="button">
                 <RowText note={text.hapticsNote} title={text.haptics} />
                 <Switch isOn={isHapticsOn} />
               </button>
             )}
             {/* Ölçüm (lib/olcum.ts): kapatılınca bu cihazdan hiçbir olay gönderilmez, bekleyenler silinir. */}
-            <button aria-pressed={isUsageStatsOn} className={`${ROW} border-t border-slate-100`} onClick={() => setOlcumAcik(!isUsageStatsOn)} type="button">
+            <button aria-pressed={isUsageStatsOn} className={`${ROW} border-t border-white/10`} onClick={() => setOlcumAcik(!isUsageStatsOn)} type="button">
               <RowText note={text.usageStatsNote} title={text.usageStats} />
               <Switch isOn={isUsageStatsOn} />
             </button>
@@ -197,7 +199,7 @@ export function ProfileHub() {
               <RowText note={text.guideNote} title={text.guide} />
               <Chevron />
             </Link>
-            <Link className={`${ROW} border-t border-slate-100`} href="/hakkinda">
+            <Link className={`${ROW} border-t border-white/10`} href="/hakkinda">
               <RowText note={text.aboutNote(CURRENT_VERSION)} title={text.about} />
               <Chevron />
             </Link>
@@ -205,7 +207,7 @@ export function ProfileHub() {
 
           {player && (
             <button
-              className="rounded-2xl border-2 border-rose-200 bg-white px-5 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none"
+              className="rounded-2xl border-2 border-rose-300/50 px-5 py-3 text-sm font-bold text-rose-300 transition hover:bg-rose-500/10 focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:outline-none"
               onClick={() => void signOut()}
               type="button"
             >

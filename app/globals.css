@@ -620,7 +620,7 @@ body {
 .legal {
   font-size: 0.95rem;
   line-height: 1.7;
-  color: var(--color-slate-700);
+  color: rgb(236 254 255 / 0.85); /* cyan-50, koyu deniz zemininde */
 }
 
 .legal h2 {
@@ -629,14 +629,14 @@ body {
   font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.35;
-  color: var(--color-slate-900);
+  color: var(--color-white);
 }
 
 .legal h3 {
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
   font-weight: 700;
-  color: var(--color-slate-900);
+  color: var(--color-white);
 }
 
 .legal p,
@@ -661,12 +661,12 @@ body {
 
 .legal strong {
   font-weight: 600;
-  color: var(--color-slate-900);
+  color: var(--color-white);
 }
 
 .legal a {
   font-weight: 600;
-  color: var(--color-cyan-700);
+  color: var(--color-cyan-300);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -680,16 +680,16 @@ body {
 
 .legal th,
 .legal td {
-  border: 1px solid var(--color-slate-200);
+  border: 1px solid rgb(255 255 255 / 0.15);
   padding: 0.5rem 0.75rem;
   text-align: left;
   vertical-align: top;
 }
 
 .legal th {
-  background: var(--color-slate-100);
+  background: rgb(255 255 255 / 0.1);
   font-weight: 600;
-  color: var(--color-slate-900);
+  color: var(--color-white);
 }
 
 /* Kaydırılabilen ama kaydırma çubuğu görünmeyen satır (ör. dar telefonda sıralama sekmeleri). */

@@ -22,9 +22,9 @@ export function NativeSystemBars() {
 const SEA_COLOR = "#0b3a5b";
 
 /**
- * Koyu zeminli sayfa (ana ekran, oyun, sonuç) açıkken durum çubuğunun yazıları açık renkli olur (iOS uygulaması) ve
+ * Koyu zeminli sayfa (ana ekran, oyun, sonuç, profil ve ondan açılan sayfalar, yasal sayfalar) açıkken durum çubuğunun yazıları açık renkli olur (iOS uygulaması) ve
  * tarayıcının çubuğu deniz rengine boyanır (Android Chrome). Sayfadan çıkılınca eski hâline döner; açık zeminli sayfalar
- * (düello, oda, profil) bunu kullanmaz.
+ * (düello, oda) bunu kullanmaz.
  */
 export function DarkSystemBars() {
   useEffect(() => {

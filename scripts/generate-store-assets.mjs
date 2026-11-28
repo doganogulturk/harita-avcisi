@@ -24,7 +24,7 @@ await mkdir(OUT, { recursive: true });
 
 // Mağaza ikonu: saydamlık olmadan (Google 32 bit PNG kabul ediyor ama zemin zaten dolu).
 const icon = path.join(OUT, "icon-512.png");
-await sharp(path.join(ROOT, "assets/icon-only.png")).resize(512, 512).flatten({ background: "#ecfeff" }).png().toFile(icon);
+await sharp(path.join(ROOT, "assets/icon-only.png")).resize(512, 512).flatten({ background: "#0e7490" }).png().toFile(icon);
 console.log(path.relative(ROOT, icon));
 
 const turkey = await readFile(path.join(ROOT, "public/maps/turkey.svg"), "utf8");

@@ -2,6 +2,7 @@
 
 import { LEGAL_PAGES, CONTACT_EMAIL, DATA_CONTROLLER } from "../legal/LegalPage";
 import { Logo } from "../Logo";
+import { DarkSystemBars } from "../NativeSystemBars";
 import { BackLink, LegalFooter, PROFILE_CARD, PROFILE_EYEBROW } from "./PageParts";
 import { useRef, useState } from "react";
 import { messages, useLocale } from "@/lib/i18n";
@@ -16,7 +17,8 @@ export function AboutScreen() {
   const text = messages().about;
   const developerNotice = useDeveloperTaps();
   return (
-    <main className="safe-area flex h-[100dvh] flex-col bg-slate-50 text-slate-900">
+    <main className="safe-area sea-backdrop flex h-[100dvh] flex-col text-white">
+      <DarkSystemBars />
       <header className="flex shrink-0 items-center gap-3 px-4 pt-3 lg:px-8 lg:pt-5">
         <BackLink href="/profil" label={text.back} />
         <h1 className="font-display text-2xl leading-none font-bold lg:text-3xl">{text.title}</h1>
@@ -29,18 +31,18 @@ export function AboutScreen() {
               <Logo isHeading={false} onDark />
             </div>
             {/* Sürüme yedi dokunuş bu cihazı geliştirici olarak işaretler: kendi denemelerin istatistiklere girmez (lib/olcum.ts). */}
-            <p className="select-none text-sm font-bold text-cyan-700" onClick={developerNotice.tap}>
+            <p className="select-none text-sm font-bold text-cyan-300" onClick={developerNotice.tap}>
               {text.version(CURRENT_VERSION)}
             </p>
             {developerNotice.isOn !== null && (
-              <p aria-live="polite" className="text-xs text-slate-500">
+              <p aria-live="polite" className="text-xs text-cyan-100/70">
                 {text.developerDevice(developerNotice.isOn)}
               </p>
             )}
-            <p className="text-sm text-slate-600">{text.description}</p>
-            <p className="text-sm text-slate-600">
-              <span className="font-bold text-slate-900">{text.developer(DATA_CONTROLLER)}</span> {text.contact}{" "}
-              <a className="font-semibold text-cyan-700 underline-offset-4 hover:underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <p className="text-sm text-cyan-50/80">{text.description}</p>
+            <p className="text-sm text-cyan-50/80">
+              <span className="font-bold text-white">{text.developer(DATA_CONTROLLER)}</span> {text.contact}{" "}
+              <a className="font-semibold text-cyan-300 underline-offset-4 hover:underline" href={`mailto:${CONTACT_EMAIL}`}>
                 {CONTACT_EMAIL}
               </a>
             </p>
@@ -55,9 +57,9 @@ export function AboutScreen() {
                 <li key={entry.version}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-display text-xl font-bold">{entry.version}</span>
-                    <span className="text-xs font-semibold text-slate-500">{entry.date[locale]}</span>
+                    <span className="text-xs font-semibold text-cyan-100/70">{entry.date[locale]}</span>
                   </div>
-                  <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm text-slate-600 marker:text-cyan-600">
+                  <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm text-cyan-50/80 marker:text-cyan-300">
                     {entry.notes[locale].map((note) => (
                       <li key={note}>{note}</li>
                     ))}

@@ -19,6 +19,6 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
         <!-- Android 12 ve sonrası açılışta uygulama ikonunu bu zeminde gösterir (sayfa zemini, slate-50). -->
-        <item name="windowSplashScreenBackground">#F8FAFC</item>
+        <item name="windowSplashScreenBackground">#0B3A5B</item>
     </style>
 </resources>

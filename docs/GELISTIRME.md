@@ -7,8 +7,9 @@ Oyunun ayrıntılı kuralları, kurulum, Supabase veri modeli ve mobil uygulama 
 
 Ana ekran, oyun ve sonuç ekranı koyu bir deniz zemininde durur (`.sea-backdrop`); tuşlar altındaki kalın kenarla
 basılabilir oyun tuşlarıdır (`.press`, kenar rengi `--press-edge`), basınca kenarın içine iner. Bu sayfa açıkken iOS
-uygulamasında durum çubuğu yazıları açık renklidir, tarayıcı çubuğu deniz rengine boyanır (`DarkSystemBars`); düello, oda
-ve profil sayfaları açık zeminlidir.
+uygulamasında durum çubuğu yazıları açık renklidir, tarayıcı çubuğu deniz rengine boyanır (`DarkSystemBars`); düello ve oda
+sayfaları açık zeminlidir. Profil, İstatistikler, Hakkında ve yasal sayfalar da koyu zeminlidir (1.7.0; ortak kart ve
+yazı renkleri `app/components/profile/PageParts.tsx`, yasal metin `globals.css` → `.legal`).
 
 Giriş ekranı iki adımlıdır (`intro/ModeGrid.tsx`). İlk adımda en üstte büyük, yeşil ve hafifçe nabız gibi atan
 **OYNA** tuşu durur: simgesi solda, "OYNA" ve altında kuralı ("10 soru · 120 sn · giriş gerekmez") sola yaslı, yani Antrenman ve
@@ -542,7 +543,8 @@ npm run ios       # derle, kopyala, Xcode'da aç
 npm run android   # derle, kopyala, Android Studio'da aç
 ```
 
-İkon ve açılış ekranı `scripts/generate-app-assets.mjs` ile logodaki nişangahtan üretilir; iOS dosyalarını betik
+İkon, açılış ekranı ve web simgeleri `scripts/generate-app-assets.mjs` ile logodaki nişangahtan üretilir (1.7.0'dan beri
+renkler ters: koyu camgöbeği zemin, açık nişangah; açılış ekranı ana ekranın deniz renginde); iOS dosyalarını betik
 kendisi yazar, Android boyutlarını `capacitor-assets` üretir (komut betiğin başında). iOS açılış ekranı tam ekran bir
 resim değil, `LaunchScreen.storyboard`'da düz zemin ve ortada rozettir.
 

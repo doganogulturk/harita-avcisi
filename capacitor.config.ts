@@ -6,8 +6,8 @@ const config: CapacitorConfig = {
   appName: "Harita Avcısı",
   // next build'in statik çıktısı; uygulama bu dosyaları cihazın içinden sunar.
   webDir: "out",
-  // Sayfa yüklenene kadar WebView'in zemini; açılış ekranından sonra bembeyaz bir an görünmesin (sayfa zemini, slate-50).
-  backgroundColor: "#f8fafc",
+  // Sayfa yüklenene kadar WebView'in zemini; açılış ekranından (deniz rengi) sonra bembeyaz bir an görünmesin.
+  backgroundColor: "#0b3a5b",
 };
 
 export default config;

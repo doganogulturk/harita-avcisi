@@ -19,8 +19,8 @@ export function AccountDeletionPanel() {
 
   if (isDeleted) {
     return (
-      <div className="mt-6 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-4 sm:p-5">
-        <p className="!mt-0 font-bold text-slate-900">{text.deleted}</p>
+      <div className="mt-6 rounded-2xl border border-emerald-300/40 bg-emerald-400/15 p-4 sm:p-5">
+        <p className="!mt-0 font-bold text-white">{text.deleted}</p>
         <p>
           {text.sessionClosed}
           <Link href="/">{text.backToGame}</Link>
@@ -32,11 +32,11 @@ export function AccountDeletionPanel() {
   if (!isLoaded || !player) return null;
 
   return (
-    <div className="mt-6 rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-4 sm:p-5">
-      <p className="!mt-0 font-bold text-slate-900">{text.signedInAs(player.name)}</p>
+    <div className="mt-6 rounded-2xl border border-rose-300/40 bg-rose-500/15 p-4 sm:p-5">
+      <p className="!mt-0 font-bold text-white">{text.signedInAs(player.name)}</p>
       <p>{text.canDelete}</p>
       <button
-        className="mt-3 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="mt-3 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b3a5b] focus-visible:outline-none"
         onClick={() => setIsDialogOpen(true)}
         type="button"
       >

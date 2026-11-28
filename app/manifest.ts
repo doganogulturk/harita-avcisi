@@ -19,7 +19,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     // Tüm ekranlar ve oyunlar dikeyde de kullanılır; yatayda harita büyür.
     orientation: "any",
-    background_color: "#f8fafc",
+    // Ana ekrana eklenen uygulamanın açılış zemini: ana ekranın deniz rengi.
+    background_color: "#0b3a5b",
     theme_color: "#f8fafc",
     categories: ["games", "education"],
     icons: [

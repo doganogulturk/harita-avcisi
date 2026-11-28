@@ -5,15 +5,20 @@
 //   Açılış ekranı LaunchScreen.storyboard'da düz zemin + bu rozet; tam ekran bir resim değil, çünkü iOS bellekte
 //   25 MB'ı aşan açılış görselini hiç çizmez (2732 px kare bir görsel @3x'te bunu aşar).
 // - Android: kaynaklar assets/ klasörüne yazılır, bütün boyutları capacitor-assets üretir.
+// - Web: sekme simgesi (app/icon.svg elle, aynı renkler), iOS Safari simgesi (app/apple-icon.png) ve ana ekrana
+//   eklenen uygulamanın simgeleri (public/icons) de buradan yazılır.
 //
-//   node scripts/generate-app-assets.mjs && npx capacitor-assets generate --android --iconBackgroundColor '#ecfeff' --splashBackgroundColor '#f8fafc'
+// Renkler logodakilerin tersidir (1.7.0): koyu camgöbeği zemin, açık nişangah; açılış ekranı ana ekranın deniz
+// rengindedir, uygulama açılırken beyaz ekran görünmez.
+//
+//   node scripts/generate-app-assets.mjs && npx capacitor-assets generate --android --iconBackgroundColor '#0e7490' --splashBackgroundColor '#0b3a5b'
 
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
-const INK = "#0e7490"; // cyan-700, logodaki nişangah
-const BADGE = "#ecfeff"; // cyan-50, logodaki rozet zemini
-const PAGE = "#f8fafc"; // slate-50, sayfa ve açılış perdesi zemini
+const INK = "#ecfeff"; // cyan-50: nişangah (logoda rozetin zemini)
+const BADGE = "#0e7490"; // cyan-700: rozet zemini (logoda nişangah)
+const PAGE = "#0b3a5b"; // ana ekranın deniz zemini (.sea-backdrop), açılış ekranı
 
 /** Logo.tsx'teki nişangah: 24x24 birim, `size` piksele ölçeklenip (cx, cy) merkezine oturtulur. */
 function crosshair(cx, cy, size) {
@@ -74,3 +79,12 @@ for (const scale of [1, 2, 3]) {
   images.push({ idiom: "universal", filename, scale: `${scale}x` });
 }
 await writeFile(`${splashLogo}/Contents.json`, JSON.stringify({ images, info: { author: "xcode", version: 1 } }, null, 2) + "\n");
+
+// Web: ana ekrana eklenen uygulama ("any": köşeleri yuvarlak, saydam; "maskable": kare, nişangah güvenli alanda) ve
+// iOS Safari'nin ana ekran simgesi (kare; köşeleri iOS yuvarlar).
+const rounded = (size) =>
+  svg(size, size, `<rect width="${size}" height="${size}" rx="${size * 0.22}" fill="${BADGE}" />${crosshair(size / 2, size / 2, size * 0.62)}`);
+await writePng("public/icons/icon-192.png", rounded(192));
+await writePng("public/icons/icon-512.png", rounded(512));
+await writePng("public/icons/icon-maskable-512.png", svg(512, 512, `<rect width="512" height="512" fill="${BADGE}" />${crosshair(256, 256, 260)}`));
+await writePng("app/apple-icon.png", svg(180, 180, `<rect width="180" height="180" fill="${BADGE}" />${crosshair(90, 90, 120)}`));
