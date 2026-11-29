@@ -56,9 +56,8 @@ Giriş yapan oyuncunun turunun soruları sunucuda seçilir, skor ve süre sunucu
 • Reklam yok, izleme yok
 ```
 
-**Sürüm notları (1.7.0)** — 10 (1.7.0) hazır (`release/harita-avcisi-1.7.0-10.aab`), **1.6.0 onaylanınca** Alpha'ya
-yüklenecek; aynı gün veri güvenliği formu güncellenir ("Diğer bölümler"). Daha önce yüklenirse incelemedeki 1.6.0'ın
-yerine geçer.
+**Sürüm notları (1.7.0)** — 10 (1.7.0) **29 Kasım 2026'da** kapalı test Alpha'ya yüklendi (%100) ve veri güvenliği
+formuyla (Uygulama işlemleri + Cihaz veya diğer kimlikler) birlikte incelemeye gönderildi.
 
 ```
 • Yeni simge: nişangah artık koyu zeminde
@@ -284,9 +283,9 @@ Telefon için en az 2, en fazla 8 görüntü (9:16 ya da 16:9, kenar 320–3840 
 - **Hesap silme adresi** (Uygulama içeriği → Veri güvenliği / Hesap silme): `https://haritaavcisi.com/hesap-silme`.
   Sayfa iki dilde ve adımları yeni hesap menüsüne göre anlatıyor (profil resmi → Hesap silme → Hesabımı sil).
 - **Gizlilik politikası adresi:** `https://haritaavcisi.com/gizlilik`.
-- **Veri güvenliği formu:** 1.7.0'dan itibaren kullanım istatistikleri (docs/OLCUM.md) eklenir; form 1.7.0 incelemeye
-  gönderilirken güncellenir. Mevcut yanıtlara ek olarak:
-  - **Uygulama etkinliği → Uygulama etkileşimleri:** Toplanır, paylaşılmaz, geçici işlenmez; isteğe bağlı (kullanıcı
+- **Veri güvenliği formu:** 1.7.0'dan itibaren kullanım istatistikleri (docs/OLCUM.md) de var; form 29 Kasım 2026'da
+  güncellendi ve 1.7.0 ile incelemeye gitti. Mevcut yanıtlara ek olarak:
+  - **Uygulama etkinliği → Uygulama işlemleri** (konsolda bu adla): Toplanır, paylaşılmaz, geçici işlenmez; isteğe bağlı (kullanıcı
     Profil → Ayarlar'dan kapatabilir); amaç **Analiz**.
   - **Cihaz veya diğer kimlikler:** Toplanır (uygulamanın ürettiği rastgele kimlik, reklam kimliği değil), paylaşılmaz,
     isteğe bağlı, amaç **Analiz**.

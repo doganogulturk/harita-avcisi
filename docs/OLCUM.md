@@ -1,6 +1,6 @@
 # Ölçüm (kullanım istatistikleri)
 
-Durum: **şema canlıda, kod yayında değil** (28 Kasım 2026, dal `olcum`). 1.7.0 ile çıkacak. Ayrı bir pano yok; sayılara
+Durum: **web'de yayında** (28 Kasım 2026); iOS ve Android 1.7.0 29 Kasım 2026'da incelemeye gönderildi. Ayrı bir pano yok; sayılara
 Supabase SQL Editor'den bakılır (`supabase/olcum-analiz.sql`).
 
 Harita Avcısı'nın kaç cihazda, ne sıklıkla ve nasıl oynandığını uygulamanın içinden ölçer. Öncesinde yalnızca web'de
@@ -93,8 +93,8 @@ Ad, düello/oda kodu, cevaplanan yerler ve serbest metin **gönderilmez**. Sunuc
 |---|---|
 | `app/gizlilik`, `app/kvkk` (TR/EN) | Güncellendi ("Kullanım istatistikleri" bölümü, amaç, meşru menfaat, 90 gün, kapatma); tarih 28 Kasım 2026 — yayın günü değişirse tarih de değişir |
 | `ios/App/App/PrivacyInfo.xcprivacy` | Ürün Etkileşimi ve Cihaz Kimliği (bağlı değil, izleme yok, Analiz); UserDefaults gerekçesi CA92.1 |
-| App Store Connect → App Privacy | **Sen** — `docs/APP-STORE.md` "App Privacy formu" |
-| Play Console → Veri güvenliği | **Sen** — `docs/GOOGLE-PLAY.md` "Diğer bölümler" |
+| App Store Connect → App Privacy | Yayımlandı (29 Kasım 2026) |
+| Play Console → Veri güvenliği | Güncellendi, 1.7.0 ile incelemede (29 Kasım 2026) |
 
 ## Yayına alma sırası
 

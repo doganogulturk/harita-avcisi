@@ -203,10 +203,9 @@ yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına
 
 Yeni simge (renkler ters: koyu camgöbeği zemin, açık nişangah), koyu açılış ekranı, koyu Profil / İstatistikler /
 Hakkında ve yasal sayfalar. Kullanım istatistikleri (docs/OLCUM.md) de bu sürümde; notlarda yazmaz, gizlilik
-politikasında anlatılır. Yapı 8, 1.6.0 incelemedeyken yüklendi; **1.6.0 onaylanınca** sırayla:
-
-1. App Privacy: "Ürün Etkileşimi" ve "Cihaz Kimliği" eklenir (yukarıda "App Privacy formu").
-2. Sürüm 1.7.0 açılır, yapı 8 seçilir, notlar girilir, yayın otomatik, incelemeye gönderilir.
+politikasında anlatılır. Yapı 8, 1.6.0 incelemedeyken yüklendi. 1.6.0 yayınlanınca, **29 Kasım 2026'da**: App Privacy'ye
+"Ürün Etkileşimi" ve "Cihaz Kimliği" eklendi (bağlı değil, izleme yok, Analiz; yayımlandı), sürüm 1.7.0 açıldı, yapı 8
+seçildi, TR/EN notlar girildi, yayın otomatik, **incelemeye gönderildi** ("Waiting for Review").
 
 Ekran görüntüleri, açıklama ve inceleme notu değişmez (simge mağazada yapıdan gelir).
 
