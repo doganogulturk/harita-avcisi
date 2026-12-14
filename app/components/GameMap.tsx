@@ -6,6 +6,7 @@ import { vibrate } from "@/lib/haptics";
 import { playSound, primeSound } from "@/lib/sound";
 import { canLockLandscape, keepLandscapeLock, lockLandscape, releaseLandscapeLock } from "@/lib/orientation";
 import { useMapZoom } from "@/lib/hooks/useMapZoom";
+import { tappedPlace } from "@/lib/map-tap";
 import {
   correctLocationId,
   formatPlate,
@@ -71,25 +72,6 @@ type GameMapProps = {
   areNoticesInHeaderWhenNarrow?: boolean;
   onSelect: (locationId: string) => void;
 };
-
-/**
- * Dokunulan nokta bir yere denk gelmezse (çoğunlukla denizde) yakındaki yer aranır: Malta, Singapur, Bahreyn gibi
- * küçük ülkeler parmağın altında kaybolur. Yalnızca dokunmatikte uygulanır; farenin ıskalaması bilinçlidir.
- */
-const TAP_TOLERANCE_RADII_PX = [6, 11, 16];
-const TAP_TOLERANCE_DIRECTIONS = 8;
-
-function locationNear(container: HTMLElement, mode: GameMode, clientX: number, clientY: number) {
-  for (const radius of TAP_TOLERANCE_RADII_PX) {
-    for (let step = 0; step < TAP_TOLERANCE_DIRECTIONS; step += 1) {
-      const angle = (step / TAP_TOLERANCE_DIRECTIONS) * 2 * Math.PI;
-      const element = document.elementFromPoint(clientX + radius * Math.cos(angle), clientY + radius * Math.sin(angle));
-      const location = element?.closest<SVGElement>(LOCATION_SELECTOR[mode]);
-      if (location && container.contains(location)) return locationIdOf(location, mode);
-    }
-  }
-  return undefined;
-}
 
 /** Seri bu sayıya ulaşınca her doğru cevapta haritanın üstünde kısa bir kutlama belirir. */
 const STREAK_CELEBRATION_FROM = 3;
@@ -333,9 +315,11 @@ export function GameMap({
             bounds && event.detail > 0
               ? { x: Math.min(Math.max(event.clientX - bounds.left, 32), bounds.width - 32), y: Math.max(event.clientY - bounds.top, 56) }
               : null;
+          // Dokunmatikte küçük yerlere pay verilir (lib/map-tap.ts). event.detail 0 ise tıklama parmaktan değil (ekran okuyucu).
           const locationId =
-            selectFromEvent(event.target) ??
-            (lastPointerType.current === "mouse" ? undefined : locationNear(event.currentTarget, mode, event.clientX, event.clientY));
+            lastPointerType.current === "mouse" || event.detail === 0
+              ? selectFromEvent(event.target)
+              : locationIdOf(tappedPlace(event.currentTarget, LOCATION_SELECTOR[mode], event.clientX, event.clientY), mode);
           if (locationId) onSelect(locationId);
         }}
         onKeyDown={(event) => {

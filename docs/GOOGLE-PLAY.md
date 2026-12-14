@@ -56,8 +56,16 @@ Giriş yapan oyuncunun turunun soruları sunucuda seçilir, skor ve süre sunucu
 • Reklam yok, izleme yok
 ```
 
-**Sürüm notları (1.7.0)** — 10 (1.7.0) **29 Kasım 2026'da** kapalı test Alpha'ya yüklendi (%100) ve veri güvenliği
-formuyla (Uygulama işlemleri + Cihaz veya diğer kimlikler) birlikte incelemeye gönderildi.
+**Sürüm notları (1.8.0)** — testçi geri bildirimi üzerine ("Küçük şehirlerin haritada daha rahat işaretlenebilmesi iyi olur").
+11 (1.8.0) 6 Aralık 2026'da kapalı test Alpha'ya yüklendi (%100) ve incelemeye gönderildi; sayaç o gün 12 kişi, 13 gün.
+
+```
+• Küçük illere ve ülkelere dokunmak daha kolay
+• Haritayı tamamla'da küçük parçaları seçmek daha kolay
+```
+
+**Sürüm notları (1.7.0)** — 10 (1.7.0) **29 Kasım 2026'da** kapalı test Alpha'ya yüklendi (%100), veri güvenliği
+formuyla (Uygulama işlemleri + Cihaz veya diğer kimlikler) birlikte incelemeye gönderildi ve aynı gün yayına girdi.
 
 ```
 • Yeni simge: nişangah artık koyu zeminde
@@ -186,6 +194,13 @@ For signed-in players, round questions are picked on the server, and scores and 
 • No ads, no tracking
 ```
 
+**Release notes (1.8.0)**
+
+```
+• Small provinces and countries are easier to tap
+• Small pieces in Fill the map are easier to pick
+```
+
 **Release notes (1.7.0)**
 
 ```
@@ -291,3 +306,91 @@ Telefon için en az 2, en fazla 8 görüntü (9:16 ya da 16:9, kenar 320–3840 
     isteğe bağlı, amaç **Analiz**.
   - Veriler aktarım sırasında şifrelenir: **Evet**. Kullanıcılar verilerinin silinmesini isteyebilir: **Evet**
     (e-postayla; ham olaylar 90 günde kendiliğinden silinir).
+
+## Üretim erişimi
+
+Kişisel hesap olduğu için üretime geçmeden önce en az 12 testçinin 14 gün kesintisiz kapalı teste kayıtlı kalması ve
+başvuru formunun (testçileri nasıl bulduğun, etkileşim, geri bildirim, yapılan değişiklikler) cevaplanması gerekiyor.
+
+| Başvuru | Sonuç |
+|---|---|
+| 1. (Kasım başı) | 7 Kasım 2026: "daha fazla test gerekiyor" |
+| 2. | 23 Kasım 2026: aynı ret ("testers not engaged", "gathering and acting on user feedback") |
+| 3. | 8 Aralık 2026'da gönderildi; 9 Aralık 18.31'de aynı ret, sayaç sıfırlandı (en erken 23 Aralık) |
+
+**29 Kasım 2026 durumu** (Play Console): listede ("Harita Avcısı Test 1") 20 e-posta; kontrol paneli "12 test
+kullanıcısı kesintisiz 6 gündür kayıtlı" diyor (sayaç 23 Kasım'da sıfırlandı → en erken **7 Aralık 2026**). Uygulamayı
+yükleyen kullanıcı Kasım boyunca günde 17–21, aylık etkin cihaz 15: kullanım var. **Eksik olan geri bildirim:** Test
+geri bildirimleri sayfası boş, kanaldaki "Geri bildirim URL'si veya e-posta adresi" alanı boş.
+
+Plan:
+
+1. ~~Kanalın geri bildirim alanına adres girilir~~ (29 Kasım 2026: Play hesabının e-postası girildi, incelemeye
+   gönderildi; Test ve yayınlayın → Kapalı test → Alpha → Test kullanıcıları).
+2. Testçilere aşağıdaki mesaj gönderilir: daveti kabul etmeyenler kabul etsin, herkes Play'de özel geri bildirim yazsın,
+   uygulamayı açmayı sürdürsün.
+3. Gelen geri bildirime göre 1.8.0: küçük yerlere dokunma payı (`lib/map-tap.ts`). Puan isteme ve Diğer uygulamalarım
+   sonraki sürüme kaldı.
+4. 7 Aralık'tan sonra, geri bildirim ve 1.8.0 hazır olunca yeniden başvuru; form cevapları sürüm geçmişinden
+   (`lib/versions.ts`) somut örneklerle yazılır.
+5. Android 1.7.0 29 Kasım 2026'da Alpha'da yayına girdi; ölçümde `platform = 'android'` cihazların kullanımı da başvuruya kanıt olur.
+
+Google Grubu `harita-avcisi-test@googlegroups.com` (30 Kasım 2026 açıldı; herkes katılabilir, üyeleri ve iletileri
+yalnızca sahibi görür) kanala **eklenmedi**: Alpha'da e-posta listesi ile Google Grubu arasında yalnızca biri seçilebiliyor,
+gruba geçmek listedeki 12 kayıtlı testçiyi düşürüp sayacı sıfırlayabilirdi. Üretim erişiminden sonra ya da yeni bir
+uygulamanın kapalı testinde baştan grupla başlanabilir. Bu dönemde yeni testçi gerekirse adresi mevcut listeye elle eklenir
+(liste değişikliği sayacı sıfırlamaz).
+
+Gönderilen metinler formda biraz değişti (Play, WhatsApp ve yüz yüze geri bildirim; App Store'da yayında; 28 günde kilitlenme yok).
+
+3. başvurunun cevap taslakları (6 Aralık 2026; her alan en çok 300 karakter). 1.8.0 Alpha'da yayına girmeden ve 1.8.0'ı anlatan
+cümleler doğrulanmadan gönderilmez. İlk alan (testçiler nereden bulundu) önceki başvurudaki gibi kalır; bulmak: "Zor".
+
+- **Test kullanıcılarının etkileşimi (oyun tercihleri doğrulanmadı; ölçümden bakılacak):** 12 kullanıcı test boyunca kesintisiz kayıtlı kaldı; uygulama her gün 17–21 kişide yüklüydü. Herkes her özelliği kullanmadı: en çok tek kişilik turlar ve Haritayı tamamla, daha az düello ve oda oynandı. Arkadaş gerektiren modlarda bunu bekliyordum; kullanım beklentimle uyumlu.
+- **Geri bildirim özeti:** Play'deki özel geri bildirim, WhatsApp ve yüz yüze topladım. Küçük illere dokunmak zordu; ana ekranın sadeleşmesi, düello ve odanın birleşmesi istendi. Bir kullanıcı başka ülkelerin şehirlerini de istedi. Akıcılık ve güncellemeler beğenildi. Play'deki yorumları yanıtladım.
+- **Hedef kitle:** Coğrafya öğrenmek ya da bilgisini sınamak isteyen Türkçe konuşan oyuncular: illeri ve plakaları öğrenen öğrenciler, kısa bir bilgi oyunu arayan yetişkinler, arkadaşlarıyla yarışmak isteyenler. İngilizce dil seçeneğiyle dünya haritasını öğrenmek isteyenler de oynayabilir.
+- **Oyunu özgün kılan:** Cevap haritada bulunur. Türkiye'nin 81 ili, plakaları ve 973 ilçesi ile dünyanın ülkeleri, bayrakları ve başkentleri tek oyunda. Yanlış cevapta doğru yer ve komşuları gösterilir, zayıf yerlerle antrenman yapılır. Düello, oda ve günlük yarış var. Reklamsız ve ücretsiz.
+- **Testten sonra yapılan değişiklikler:** Küçük illere dokunmak zor dendiği için 1.8.0'da küçük illerin, ülkelerin ve parçaların dokunma alanını büyüttüm. Önceki isteklerle ana ekranı sadeleştirdim, liderleri ana ekrana aldım, düello ve odayı tek yerde topladım. Önerilen yabancı şehirleri sonraya bıraktım.
+- **Üretime hazır olduğuna nasıl karar verdin:** 12 kullanıcı 14 gün kayıtlı kaldı, bu sürede 1.6.0, 1.7.0 ve 1.8.0'ı yayınladım. Gelen yorumlarda çökme ya da oynamayı engelleyen bir sorun bildirilmedi. Her sürümden önce otomatik testleri çalıştırıyor, harita ve ekranları farklı telefon boyutlarında deniyorum.
+- **Ek test (sorunun tam metni form açılınca görülecek):** Önceki başvuruda geri bildirimi Play dışında topluyordum. Bu kez kapalı teste geri bildirim adresi ekledim, kullanıcılardan Play'de özel yorum istedim ve gelenleri yanıtladım. En somut isteği (küçük illere dokunma) 1.8.0'da karşıladım. Testi 14 gün daha sürdürdüm.
+
+Katılım bağlantıları (Test kullanıcıları sekmesindeki "Bağlantıyı kopyala" ile aynı olmalı):
+
+- Web'de katıl: `https://play.google.com/apps/testing/com.haritaavcisi.app`
+- Android'de kur: `https://play.google.com/store/apps/details?id=com.haritaavcisi.app`
+
+Testçi mesajı (WhatsApp / e-posta):
+
+```
+Merhaba! Harita Avcısı'nı test ettiğin için çok teşekkürler 🙏
+
+Google, uygulamayı Play Store'da herkese açmam için testin biraz daha sürmesini ve testçilerden geri bildirim gelmesini istiyor. Senden üç küçük ricam var:
+
+1) Henüz katılmadıysan: önce şu bağlantıdan "Test kullanıcısı ol"a dokun, sonra uygulamayı Play Store'dan kur.
+https://play.google.com/apps/testing/com.haritaavcisi.app
+https://play.google.com/store/apps/details?id=com.haritaavcisi.app
+(Zaten kuruluysa bu adımı geç.)
+
+2) 7 Aralık'a kadar birkaç günde bir uygulamayı aç. Günün meydan okuması bir dakika sürüyor.
+
+3) Play Store'da Harita Avcısı sayfasını aç, aşağıdaki "Geliştiriciye özel geri bildirim" bölümüne bir iki cümle yaz: beğendiğin, zorlandığın ya da eksik bulduğun bir şey. Bu herkese açık yorum değil, yalnızca ben görüyorum.
+
+Lütfen testten çıkma ve uygulamayı silme; Google'ın sayacı sıfırlanıyor 🙂
+Teşekkürler!
+```
+
+Hazır geri bildirim örnekleri (testçi kendine en uygun olanı seçip istediği gibi değiştirir; herkes aynısını
+göndermesin diye on farklı metin):
+
+```
+1. Günün meydan okumasını her gün oynuyorum, kısa olması çok iyi. Haftalık bir özet ya da seri hatırlatması olsa daha sık gelirdim.
+2. En çok Bayraklar modunu oynuyorum. Benzer bayraklarda (ör. Romanya–Çad) yanlış yapınca ikisini yan yana görmek öğretici olurdu.
+3. Plaka modu çok eğlenceli. Küçük illerde (ör. Kilis, Bartın) haritaya dokunmak biraz zor, yakınlaştırma daha kolay olabilir.
+4. Yeni koyu Profil sayfaları ve yeni simge çok daha uyumlu görünüyor. Açılışta beyaz ekranın gitmesi güzel olmuş.
+5. "Komşu olmayan hangisi?" soruları başta kafamı karıştırdı ama alışınca keyifli. Soru tipini daha belirgin göstermek iyi olabilir.
+6. Arkadaşımla düello yaptık, kodla katılmak kolaydı. Düello bitince rövanş için tek dokunuşlu bir düğme isterim.
+7. Haritayı tamamla modunda Türkiye'yi bitirdim, çok keyifliydi. Dünya için kıta kıta ilerlemek daha az yorucu olabilir.
+8. Antrenmandaki "zayıf yerlerin" özelliği işime yarıyor. Hangi illeri sık karıştırdığımı bir liste olarak da görmek isterim.
+9. Çocuğumla birlikte oynuyoruz, illeri öğrenmesine yardımcı oluyor. Başlangıç için daha kolay bir seviye olsa iyi olurdu.
+10. Uygulama telefonumda sorunsuz çalışıyor, hızlı açılıyor. Ses ve titreşimi kapatabilmek güzel; bildirimle günlük hatırlatma isterim.
+```

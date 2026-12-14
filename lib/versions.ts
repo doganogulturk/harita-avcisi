@@ -14,6 +14,14 @@ export type Version = {
  */
 export const VERSIONS: Version[] = [
   {
+    version: "1.8.0",
+    date: { tr: "Aralık 2026", en: "December 2026" },
+    notes: {
+      tr: ["Küçük illere ve ülkelere dokunmak daha kolay.", "Haritayı tamamla'da küçük parçaları seçmek daha kolay."],
+      en: ["Small provinces and countries are easier to tap.", "Small pieces in Fill the map are easier to pick."],
+    },
+  },
+  {
     version: "1.7.0",
     date: { tr: "Aralık 2026", en: "December 2026" },
     notes: {

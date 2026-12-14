@@ -199,6 +199,39 @@ Derlenmiş site (out/) yerelde sunularak Chrome'da (puppeteer-core) çekildi. S�
 yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına bir şey yazılmadı. App Store Connect'te
 "iPhone" ve "iPad 13" display" bölümlerine, Türkçe ve İngilizce sayfalara ayrı ayrı yüklenir.
 
+## Sürüm 1.8.0 (yapı 9)
+
+Küçük yerlere dokunma payı (`lib/map-tap.ts`; testçi geri bildirimi). Android'de 6 Aralık 2026'dan beri Alpha'da.
+iPhone ekran görüntüleri bu sürümde yenilendi: Sıralama Defteri, Hedef ve Mangala'daki gibi başlıklı, renkli zeminli,
+telefon çerçeveli slaytlar, Türkçe ve İngilizce onar tane (aşağıda "Başlıklı iPhone slaytları"). iPad görüntüleri,
+açıklama ve inceleme notu değişmez. **14 Aralık 2026**: yapı 9 komut satırından yüklendi (`xcodebuild -exportArchive`,
+destination upload); ASC'de 1.8.0 açıldı, TR/EN notlar girildi, iki dilde eski iPhone görüntüleri kaldırılıp yeni
+slaytlar yüklendi (onar, sırası doğru), yapı 9 seçildi, yayın otomatik; aynı gün 22.28'de **incelemeye gönderildi**
+("Waiting for Review").
+
+Türkçe:
+
+```
+• Küçük illere ve ülkelere dokunmak daha kolay
+• Haritayı tamamla'da küçük parçaları seçmek daha kolay
+```
+
+İngilizce (U.K.):
+
+```
+• Small provinces and countries are easier to tap
+• Small pieces in Fill the map are easier to pick
+```
+
+### Başlıklı iPhone slaytları
+
+1206 × 2622 (6,3"), hepsi dikey. Ham ekranlar `node scripts/magaza/cek.mjs` ile (önce `npm run build`; derlenmiş site
+yerelde, Supabase istekleri uydurma yanıtlarla, canlı veritabanına bir şey yazılmaz), slaytlar
+`python3 scripts/magaza/ciz.py` ile (Chrome ve Pillow ister); başlıklar ve zemin renkleri `scripts/magaza/metinler.py`.
+Çıktı `release/app-store/slayt/{tr,en}/iphone-<dil>-NN-….png` (+ `<dil>-pafta.png`). Sıra: ana ekran, haritaya dokun
+(seri), Şıklı, Komşuluk, modlar, sonuç, Haritayı tamamla (Avrupa), ilçeler (Ankara), Arkadaşlarla, Günün meydan
+okuması. App Store Connect'te iPhone alanındaki eskiler silinir, yenileri sırayla sürüklenir; İngilizce sayfaya `en`.
+
 ## Sürüm 1.7.0 (yapı 8)
 
 Yeni simge (renkler ters: koyu camgöbeği zemin, açık nişangah), koyu açılış ekranı, koyu Profil / İstatistikler /

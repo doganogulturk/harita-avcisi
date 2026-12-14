@@ -9,6 +9,7 @@ import { useMapZoom } from "@/lib/hooks/useMapZoom";
 import { messages } from "@/lib/i18n";
 import { kaydet } from "@/lib/olcum";
 import { type BulmacaOzellikleri } from "@/lib/olcum-olaylar";
+import { tappedPlace } from "@/lib/map-tap";
 import { MAP_PENALTY_SECONDS, mapPuzzleScore } from "@/lib/map-puzzle";
 import { playSound, primeSound } from "@/lib/sound";
 
@@ -151,6 +152,7 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, o
   }, [startedAt, finishedAt]);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastPointerType = useRef("mouse");
   const { isAtHome, canZoomIn, canZoomOut, zoomIn, zoomOut, reset, wasDragged, panHandlers } = useMapZoom(containerRef, markup);
 
   const attempt = useCallback(
@@ -303,7 +305,11 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, o
               dangerouslySetInnerHTML={{ __html: markup }}
               onClick={(event) => {
                 if (wasDragged()) return;
-                const path = (event.target as Element).closest<SVGPathElement>("path[id]");
+                // Dokunmatikte küçük parçalara pay verilir (lib/map-tap.ts); yerleşmiş parçalar dokunulmaz sayılır.
+                const path =
+                  lastPointerType.current === "mouse" || event.detail === 0
+                    ? (event.target as Element).closest<SVGElement>("path[id]")
+                    : tappedPlace(event.currentTarget, "path[id]:not(.piece-done)", event.clientX, event.clientY);
                 if (path) pickPiece(path.id);
               }}
               onKeyDown={(event) => {
@@ -316,6 +322,10 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, o
               }}
               ref={containerRef}
               {...panHandlers}
+              onPointerDown={(event) => {
+                lastPointerType.current = event.pointerType;
+                panHandlers.onPointerDown(event);
+              }}
             />
           ) : (
             <p className="text-sm font-semibold text-sky-900/70">{error ? common.mapError : common.mapLoading}</p>

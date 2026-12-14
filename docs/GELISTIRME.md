@@ -432,7 +432,7 @@ satırdır: kazanılanlar renkli ve tarihli, kazanılmamışlar soluk; nasıl ka
 ### Harita
 
 Harita tekerlek, sürükleme, iki parmakla sıkıştırma ve +/− tuşlarıyla yakınlaştırılıp kaydırılabilir. Dokunmatikte
-parmak bir yere denk gelmezse (ör. Malta'nın yanında denize) 16 piksele kadar yakındaki yer seçilir; farede bu tolerans yoktur. Cevaba canlı tepki verilir: doğru yer bir an büyüyüp
+parmak bir yere denk gelmezse (ör. Malta'nın yanında denize) 16 piksele kadar yakındaki yer seçilir; büyük bir yerin kenarına, çok daha küçük bir yerin hemen yanına dokunulursa küçük olan seçilir (en çok 6 piksel; 1.8.0, `lib/map-tap.ts`). Farede bu tolerans yoktur. Cevaba canlı tepki verilir: doğru yer bir an büyüyüp
 yerine oturur, yanlış tıklanan yer sarsılır, puan yeşil yanıp büyür. Üç ve daha uzun doğru serisinde haritanın üstünde
 "🔥 3 seri" rozeti belirir. Android'de (tarayıcı ve uygulama) doğru cevapta kısa, yanlışta çift titreşim olur
 (`lib/haptics.ts`); iPhone Safari titreşimi desteklemez. Hareket azaltma açıksa animasyonlar oynamaz. Doğru cevap görünümün dışındaysa harita onu gösterecek şekilde kayar ve sonraki soruda oyuncunun bıraktığı görünüme döner.
