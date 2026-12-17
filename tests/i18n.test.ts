@@ -41,7 +41,12 @@ describe("dil değişimi", () => {
     expect(capitalOf("il")).toBeUndefined();
     // İl adları özel isimdir, çevrilmez.
     expect(locationName("turkey", "34")).toBe("İstanbul");
-    expect(BOARDS.map((board) => board.label)).toEqual(["Türkiye", "Plates", "World", "Flags", "Capitals"]);
+    expect(BOARDS.map((board) => board.label)).toEqual(["Türkiye", "Plates", "World", "Flags", "Capitals", "USA", "USA · Abbreviations", "USA · Capitals"]);
+    // Eyalet adları İngilizcede yerel adıdır, Türkçede Türkçe yazılışıdır.
+    expect(locationName("us", "ca")).toBe("California");
+    applyLocale("tr");
+    expect(locationName("us", "ca")).toBe("Kaliforniya");
+    expect(BOARDS.filter((board) => board.mode === "us").map((board) => board.label)).toEqual(["ABD", "ABD · Kısaltma", "ABD · Başkent"]);
   });
 
   it("tur ve düello etiketleri İngilizce", () => {

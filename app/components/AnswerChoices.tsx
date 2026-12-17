@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { useEffect } from "react";
-import { PlateBadge } from "./GameTopBar";
+import { CodeBadge, PlateBadge } from "./GameTopBar";
 import { flagUrl, isCapitalChoice, isFlagChoice, isPlateChoice, isSameLocation, locationName, type AnswerState, type PlayChoice } from "@/lib/game";
 import { messages } from "@/lib/i18n";
-import { capitalOf } from "@/lib/world-capitals";
+import { locationCapital, locationCode } from "@/lib/mode-text";
 
 type AnswerChoicesProps = {
   choice: PlayChoice;
@@ -33,7 +33,7 @@ function OptionBody({ choice, id, isRevealed }: { choice: PlayChoice; id: string
   if (isCapitalChoice(choice)) {
     return (
       <>
-        <span className="max-w-full truncate font-display text-base font-bold lg:text-xl">{capitalOf(id) ?? name}</span>
+        <span className="max-w-full truncate font-display text-base font-bold lg:text-xl">{locationCapital(choice.mode, id) ?? name}</span>
         {caption}
       </>
     );
@@ -42,6 +42,15 @@ function OptionBody({ choice, id, isRevealed }: { choice: PlayChoice; id: string
     return (
       <>
         <PlateBadge plate={Number(id)} size="sm" />
+        {caption}
+      </>
+    );
+  }
+  const code = locationCode(choice, id);
+  if (code) {
+    return (
+      <>
+        <CodeBadge code={code} size="sm" />
         {caption}
       </>
     );

@@ -7,7 +7,7 @@ import { ShareScoreButton } from "../ShareScoreButton";
 import { SectionTitle } from "./SetupParts";
 import { messages } from "@/lib/i18n";
 import { boardOf, dailyChoice, dailyDateLabel, dailyShareText, msUntilNextDaily, useDailyLeaderboards, type DailyStatus } from "@/lib/daily";
-import { BOARDS, emptyLeaderboards, formatTime, QUESTIONS_PER_ROUND, type BoardId, type PlayChoice } from "@/lib/game";
+import { CLASSIC_BOARDS, emptyLeaderboards, formatTime, QUESTIONS_PER_ROUND, type BoardId, type PlayChoice } from "@/lib/game";
 
 /** Günlük sayfasının iki bölümü: Türkiye (İller, Plakalar) ve Dünya (Ülkeler, Bayraklar, Başkentler). */
 const DAILY_GROUPS: { id: "turkey" | "world"; boards: BoardId[] }[] = [
@@ -65,8 +65,8 @@ function StateLabel({ state }: { state: DailyState }) {
 /** Ana ekrandaki Günlük girişi için bugünün özeti: kaç mod bitirildi, kaç mod var, gün serisi. */
 export function dailyProgress(status: DailyStatus | null) {
   return {
-    done: BOARDS.filter((board) => dailyStateOf(status, board.id).result).length,
-    total: BOARDS.length,
+    done: CLASSIC_BOARDS.filter((board) => dailyStateOf(status, board.id).result).length,
+    total: CLASSIC_BOARDS.length,
     streak: status?.streak ?? 0,
   };
 }

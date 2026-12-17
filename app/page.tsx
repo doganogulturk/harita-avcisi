@@ -28,6 +28,7 @@ import { turOzellikleri } from "@/lib/olcum-olaylar";
 import { getSupabaseClient } from "@/lib/supabase";
 import { shuffle } from "@/lib/shuffle";
 import { provinces } from "@/lib/turkish-plates";
+import { isPackId, packPlaces } from "@/lib/packs";
 import { capitalOf } from "@/lib/world-capitals";
 import { continentInfo, continentLocationIds, countries, countriesIn } from "@/lib/world-countries";
 import {
@@ -74,6 +75,7 @@ function writePendingChoice(choice: PlayChoice | null) {
 
 /** Turun kapsamı: Türkiye'de 81 il, dünyada seçilen kıta ya da bütün ülkeler; başkent turunda yalnızca başkenti listede olanlar. */
 function scopePoolFor(choice: PlayChoice): Question[] {
+  if (isPackId(choice.mode)) return packPlaces(choice.mode);
   const pool: Question[] = choice.mode === "turkey" ? provinces : choice.continent ? countriesIn(choice.continent) : countries;
   // Başkent turunda başkenti listede olmayan ülkeler (tartışmalılar, bağlı topraklar) sorulmaz.
   return choice.mode === "world" && isCapitalChoice(choice) ? pool.filter((question) => capitalOf(correctLocationId(question))) : pool;

@@ -2,17 +2,18 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { PlateBadge } from "./GameTopBar";
+import { CodeBadge, PlateBadge } from "./GameTopBar";
 import { flagUrl, formatPlate, isCapitalChoice, isFlagChoice, isPlateChoice, locationName, type AnswerRecord, type PlayChoice } from "@/lib/game";
 import { messages } from "@/lib/i18n";
-import { capitalOf } from "@/lib/world-capitals";
+import { locationCapital, locationCode } from "@/lib/mode-text";
 
 /** Antrenmanda cevap sayısı sınırsız; liste açılınca bu yüksekliği aşarsa kendi içinde kayar. */
 const LIST_MAX_HEIGHT = "max-h-72";
 
 /** Sorulan yer: bayrak turunda bayrak, plaka turunda plaka, başkent turunda başkent; adı her zaman yanında. */
 export function AskedLocation({ choice, location }: { choice: PlayChoice; location: string }) {
-  const capital = isCapitalChoice(choice) ? capitalOf(location) : undefined;
+  const capital = isCapitalChoice(choice) ? locationCapital(choice.mode, location) : undefined;
+  const code = locationCode(choice, location);
   const name = capital ? `${capital} · ${locationName(choice.mode, location)}` : locationName(choice.mode, location);
   return (
     <span className="flex min-w-0 items-center gap-2">
@@ -20,6 +21,7 @@ export function AskedLocation({ choice, location }: { choice: PlayChoice; locati
         <Image alt="" className="h-4 w-auto shrink-0 rounded-[2px] border border-slate-200" height={16} src={flagUrl(location)} unoptimized width={22} />
       )}
       {isPlateChoice(choice) && <PlateBadge plate={Number(location)} size="sm" />}
+      {code && <CodeBadge code={code} size="sm" />}
       <span className="truncate font-bold text-slate-900">{name}</span>
     </span>
   );
@@ -84,7 +86,7 @@ export function RoundReview({ choice, answers }: { choice: PlayChoice; answers: 
                   <span className="shrink-0 font-bold text-emerald-600">✓</span>
                 ) : (
                   <span className="min-w-0 max-w-[45%] truncate text-xs font-semibold text-rose-600" title={messages().review.picked(picked)}>
-                    ✗ {isPlateChoice(choice) ? `${formatPlate(Number(answer.selected))} ` : ""}
+                    ✗ {isPlateChoice(choice) ? `${formatPlate(Number(answer.selected))} ` : locationCode(choice, answer.selected) ? `${locationCode(choice, answer.selected)} ` : ""}
                     {picked}
                   </span>
                 )}

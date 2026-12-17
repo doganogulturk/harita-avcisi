@@ -1,12 +1,15 @@
 "use client";
 
-import { turkeyChoice, worldChoice, type BoardId, type GameMode, type PlayChoice, type PlayKind, type WorldPrompt } from "@/lib/game";
+import { BOARDS, packChoice, turkeyChoice, worldChoice, type BoardId, type GameMode, type PlayChoice, type PlayKind, type WorldPrompt } from "@/lib/game";
+import { setHomeCountry, useHomeCountry } from "@/lib/home-country";
+import { isPackId, packPlaces } from "@/lib/packs";
 import { messages } from "@/lib/i18n";
 import { setIntroMap, setQuestionPrompt, setTurkeyPrompt, setWorldScope, useAnswerStyle } from "@/lib/intro-preferences";
 import { provinces } from "@/lib/turkish-plates";
 import { capitalOf } from "@/lib/world-capitals";
 import { neighborPool } from "@/lib/neighbors";
 import { CONTINENTS, countries, countriesIn, isContinentScope, scopeCountryCount, scopeLocationIds, type WorldScope } from "@/lib/world-countries";
+import { CountryPicker } from "./CountryPicker";
 import { SectionTitle } from "./SetupParts";
 import { type ModeBoard } from "./ModeTiles";
 import { ModeList } from "./ModeList";
@@ -27,8 +30,21 @@ function questionCount(scope: WorldScope, prompt: WorldPrompt, isNeighbors: bool
 
 const WORLD_PROMPT: Partial<Record<BoardId, WorldPrompt>> = { "world-hard": "name", "world-flags": "flag", "world-capitals": "capital" };
 
-const TURKEY_BOARDS: BoardId[] = ["turkey", "turkey-plates"];
 const WORLD_BOARDS: BoardId[] = ["world-hard", "world-flags", "world-capitals"];
+
+/** Bir ülkenin modları: Türkiye'de İller ve Plakalar, pakette bölümler, kodlar ve merkezler (lib/game.ts BOARDS). */
+function countryBoards(country: GameMode): BoardId[] {
+  return BOARDS.filter((board) => board.mode === country).map((board) => board.id);
+}
+
+/** Yan yana iki bölümün sütunları: iki satırlık Türkiye dar, üç satırlık bölümler eşit. */
+function columnsFor(home: string, countryRows: number): string {
+  if (countryRows === 3) return "short:grid-cols-2 lg:grid-cols-2";
+  return home === "none" ? "short:grid-cols-[3fr_2fr] lg:grid-cols-[3fr_2fr]" : "short:grid-cols-[2fr_3fr] lg:grid-cols-[2fr_3fr]";
+}
+
+/** Ev ülkesi yokken ülke bölümünün önerdiği ülke. */
+const SUGGESTED_COUNTRY = "us";
 
 type SoloSetupProps = {
   kind: PlayKind;
@@ -53,6 +69,9 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
   // Komşuluk Oyna'da da Antrenman'da da seçilebilir ve beş modun hepsinde açıktır. Oyna'da komşuluk turu 10 soru ve 120
   // saniyedir ama kaydedilmez (sonuç ekranı söyler): kayıt, sorunun konusunu bilmediği için rozetleri ve zayıf yer listesini bozardı.
   const isNeighbors = style === "neighbors";
+  // Ülke bölümü ev ülkesini gösterir; ev ülkesi yoksa ("none") Dünya öne geçer, ülke bölümü "Bir ülke seç" der ve ABD'yi önerir.
+  const home = useHomeCountry();
+  const country = home === "none" ? SUGGESTED_COUNTRY : home;
 
   // Seçilen soru biçimi turun seçimine eklenir; "tekrar oyna", "bunları çalış" ve oyun içi mod değiştirme onu korur.
   // Komşuluk turu aynı zamanda şıklı bir turdur.
@@ -62,6 +81,13 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
   };
 
   const pick = (board: ModeBoard) => {
+    if (isPackId(board.mode)) {
+      // Paket turu ev ülkesini de belirler: "Bir ülke seç"in önerisinden oynayan oyuncuya bir dahaki sefere aynı ülke açılır.
+      if (home === "none") setHomeCountry(board.mode);
+      onPlay(withStyle(packChoice(kind, board.mode, board.variant === "codes" ? "code" : board.variant === "capitals" ? "capital" : "name")));
+      return;
+    }
+    // Düello ve oda yalnızca Türkiye ve Dünya'yı bilir; ortak harita seçimine paketler yazılmaz.
     setIntroMap(board.mode);
     const worldPrompt = WORLD_PROMPT[board.id];
     if (worldPrompt) {
@@ -76,10 +102,28 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
 
   const countFor = (id: BoardId) => {
     const worldPrompt = WORLD_PROMPT[id];
-    return worldPrompt ? questionCount(isPractice ? scope : "all", worldPrompt, isNeighbors) : provinces.length;
+    if (worldPrompt) return questionCount(isPractice ? scope : "all", worldPrompt, isNeighbors);
+    const mode = BOARDS.find((board) => board.id === id)?.mode;
+    if (mode && isPackId(mode)) return isNeighbors ? neighborPool(mode, packPlaces(mode)).length : packPlaces(mode).length;
+    return provinces.length;
   };
 
-  const disabledReasonFor = (id: BoardId) => (readyModes.includes(id.startsWith("turkey") ? "turkey" : "world") ? null : setup.preparing);
+  const disabledReasonFor = (id: BoardId) => {
+    const mode = BOARDS.find((board) => board.id === id)?.mode ?? "world";
+    return readyModes.includes(mode) ? null : setup.preparing;
+  };
+
+  const countrySection = (
+    <ModeList
+      countFor={countFor}
+      disabledReasonFor={disabledReasonFor}
+      ids={countryBoards(country)}
+      key="country"
+      map={country}
+      onPick={pick}
+      title={<CountryPicker home={home} onPick={setHomeCountry} shown={country} />}
+    />
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-3 short:gap-2 lg:gap-6">
@@ -108,17 +152,10 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
           ve ayar olduğu anlaşılmıyordu. */}
       <StylePicker isSaved={!isPractice} selectedClass={game.theme.selected} />
 
-      {/* Türkiye ve Dünya, her biri tek renkli (Türkiye kırmızı, Dünya mavi) gruplanmış bir liste: solda modun görseli, ortada adı,
-          sağda Başla. Alçak ve geniş ekranda iki bölüm yan yana. */}
-      <div className="grid shrink-0 gap-5 short:gap-4 short:grid-cols-[2fr_3fr] lg:grid-cols-[2fr_3fr] lg:gap-8">
-        <ModeList
-          countFor={countFor}
-          disabledReasonFor={disabledReasonFor}
-          ids={TURKEY_BOARDS}
-          map="turkey"
-          onPick={pick}
-          title={<SectionTitle map="turkey" />}
-        />
+      {/* Ülke ve Dünya, her biri tek renkli (Türkiye kırmızı, paketler mor, Dünya mavi) gruplanmış bir liste: solda modun görseli,
+          ortada adı, sağda Başla. Alçak ve geniş ekranda iki bölüm yan yana; sütunlar satır sayısıyla orantılı. */}
+      <div className={`grid shrink-0 gap-5 short:gap-4 lg:gap-8 ${columnsFor(home, countryBoards(country).length)}`}>
+        {home !== "none" && countrySection}
 
         <ModeList
           countFor={countFor}
@@ -148,6 +185,8 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
           onPick={pick}
           title={<SectionTitle map="world" />}
         />
+
+        {home === "none" && countrySection}
       </div>
     </div>
   );

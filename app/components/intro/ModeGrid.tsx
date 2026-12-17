@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { GAME_DURATION_SECONDS, QUESTIONS_PER_ROUND } from "@/lib/game";
+import { useHomeCountry } from "@/lib/home-country";
 import { messages } from "@/lib/i18n";
 import { type IntroGame } from "@/lib/intro-preferences";
 import { dailyProgress, hoursMinutes, useNextDailyCountdown } from "./DailyChallenge";
@@ -30,6 +31,7 @@ type ModeGridProps = {
  */
 export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGridProps) {
   const { home } = messages();
+  const homeCountry = useHomeCountry();
   const delay = (step: number) => ({ "--intro-delay": `${introDelayMs + introStepMs * step}ms` }) as React.CSSProperties;
 
   return (
@@ -50,11 +52,19 @@ export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGri
             </h2>
             <p className="truncate text-[11px] font-semibold text-cyan-100/60 max-[24rem]:hidden lg:text-sm">{home.mapGamesNote}</p>
           </div>
-          <div className="grid grid-cols-3 gap-2 lg:gap-3">
-            <MapTile href="/ulkeler" kind="countries" />
-            <MapTile href="/iller" kind="provinces" />
-            <MapTile href="/ilceler" kind="districts" />
-          </div>
+          {/* Karolar ev ülkesine göre: Türkiye'de Ülkeler, İller, İlçeler; ABD'de (ve ev ülkesi yokken önerilen ABD'de) Ülkeler, Eyaletler. */}
+          {homeCountry === "turkey" ? (
+            <div className="grid grid-cols-3 gap-2 lg:gap-3">
+              <MapTile href="/ulkeler" kind="countries" />
+              <MapTile href="/iller" kind="provinces" />
+              <MapTile href="/ilceler" kind="districts" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 lg:gap-3">
+              <MapTile href="/ulkeler" kind="countries" />
+              <MapTile href="/eyaletler" kind="states" />
+            </div>
+          )}
         </section>
       </div>
 
@@ -215,6 +225,7 @@ const MAP_TILES = {
     ),
   },
   provinces: { color: "border-sky-200/60 bg-sky-600 [--press-edge:#0c4a6e]", icon: <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /> },
+  states: { color: "border-rose-200/60 bg-rose-500 [--press-edge:#9f1239]", icon: <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /> },
   districts: {
     color: "border-teal-200/60 bg-teal-500 [--press-edge:#115e59]",
     icon: (

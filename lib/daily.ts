@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BOARDS, boardVariantFor, choiceForBoard, emptyLeaderboards, formatTime, QUESTIONS_PER_ROUND, type BoardId, type LeaderboardEntry, type Leaderboards, type PlayChoice, type Player } from "@/lib/game";
+import { CLASSIC_BOARDS, boardVariantFor, choiceForBoard, emptyLeaderboards, formatTime, QUESTIONS_PER_ROUND, type BoardId, type LeaderboardEntry, type Leaderboards, type PlayChoice, type Player } from "@/lib/game";
 import { type RankedRound } from "@/lib/hooks/useRoundSave";
 import { localeTag } from "@/lib/i18n";
 import { getSupabaseClient } from "@/lib/supabase";
@@ -28,7 +28,7 @@ export function dailyDateLabel(now = Date.now()): string {
 
 /** Bir sıralamanın günlük meydan okuması olarak oynanacak tur. */
 export function dailyChoice(boardId: BoardId): PlayChoice {
-  const board = BOARDS.find((candidate) => candidate.id === boardId) ?? BOARDS[0];
+  const board = CLASSIC_BOARDS.find((candidate) => candidate.id === boardId) ?? CLASSIC_BOARDS[0];
   return { ...choiceForBoard(board), daily: true };
 }
 
@@ -53,12 +53,12 @@ export type DailyStatus = {
 };
 
 export function boardOf(item: { game_mode: string; variant: string }): BoardId | undefined {
-  return BOARDS.find((board) => board.mode === item.game_mode && board.variant === item.variant)?.id;
+  return CLASSIC_BOARDS.find((board) => board.mode === item.game_mode && board.variant === item.variant)?.id;
 }
 
 /** Paylaşım metni: tarih, mod, soru soru kareler, skor ve süre. Site bağlantısını paylaşma tuşu ekler. */
 export function dailyShareText(boardId: BoardId, answers: boolean[], score: number, durationMs: number, now = Date.now()): string {
-  const label = BOARDS.find((board) => board.id === boardId)?.label ?? "";
+  const label = CLASSIC_BOARDS.find((board) => board.id === boardId)?.label ?? "";
   const squares = answers.map((isCorrect) => (isCorrect ? "🟩" : "🟥")).join("");
   return `Harita Avcısı · ${dailyDateLabel(now)} · ${label}\n${squares} ${score}/${QUESTIONS_PER_ROUND} · ${formatTime(Math.round(durationMs / 1000))}\n`;
 }
@@ -118,7 +118,7 @@ export function useDailyLeaderboards(isEnabled: boolean, refreshKey: unknown = n
     if (!isEnabled || !supabase) return;
     let isActive = true;
     void Promise.all(
-      BOARDS.map((board) =>
+      CLASSIC_BOARDS.map((board) =>
         supabase
           .from("daily_leaderboard")
           .select("user_id, display_name, avatar_url, score, duration_ms, best_streak")
@@ -133,7 +133,7 @@ export function useDailyLeaderboards(isEnabled: boolean, refreshKey: unknown = n
       (results) => {
         if (!isActive) return;
         if (results.some((result) => result.error)) return setLeaderboards(emptyLeaderboards());
-        setLeaderboards(Object.fromEntries(BOARDS.map((board, index) => [board.id, (results[index].data ?? []) as LeaderboardEntry[]])) as Leaderboards);
+        setLeaderboards(Object.fromEntries(CLASSIC_BOARDS.map((board, index) => [board.id, (results[index].data ?? []) as LeaderboardEntry[]])) as Leaderboards);
       },
       () => {
         if (isActive) setLeaderboards(emptyLeaderboards());

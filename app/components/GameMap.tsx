@@ -1,6 +1,7 @@
 "use client";
 
 import { messages } from "@/lib/i18n";
+import { locationCode, neighborBadgeText } from "@/lib/mode-text";
 import { useEffect, useRef, useState } from "react";
 import { vibrate } from "@/lib/haptics";
 import { playSound, primeSound } from "@/lib/sound";
@@ -96,6 +97,8 @@ export function wrongPickNotice(choice: PlayChoice, answerState: AnswerState, se
   if (answerState !== "incorrect" || !selectedLocation) return null;
   const locationId = normalizeLocationId(choice.mode, selectedLocation);
   const name = locationName(choice.mode, locationId);
+  const code = locationCode(choice, locationId);
+  if (code) return `${code} ${name}`;
   return isPlateChoice(choice) ? `${formatPlate(Number(locationId))} ${name}` : name;
 }
 
@@ -393,7 +396,7 @@ export function GameMap({
               <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-rose-100 uppercase lg:text-xs">
                 {messages().game.yourPick}
                 {neighborIds && selectedLocation && neighborIds.some((id) => isSameLocation(mode, id, selectedLocation)) && (
-                  <span className="rounded-full bg-emerald-200 px-1.5 py-px tracking-normal text-emerald-900 normal-case">{messages().game.neighborBadge[mode]}</span>
+                  <span className="rounded-full bg-emerald-200 px-1.5 py-px tracking-normal text-emerald-900 normal-case">{neighborBadgeText(mode)}</span>
                 )}
               </span>
               <span className="truncate font-display text-lg font-bold lg:text-2xl">{wrongPick}</span>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { duelModeLabel, locationLabel, variantFor } from "@/lib/duel";
 import {
+  CLASSIC_BOARDS,
   BOARDS,
   boardIdFor,
   boardVariantFor,
@@ -62,7 +63,8 @@ describe("etiketler", () => {
   });
 
   it("günlük meydan okumanın adı her modda önekli", () => {
-    for (const board of BOARDS) {
+    // Günün meydan okuması yalnızca Türkiye ve Dünya'da (ülke paketleri henüz yok).
+    for (const board of CLASSIC_BOARDS) {
       const daily: PlayChoice = { ...choiceForBoard(board), daily: true };
       expect(choiceLabel(daily)).toBe(`Günün meydan okuması · ${board.label}`);
     }

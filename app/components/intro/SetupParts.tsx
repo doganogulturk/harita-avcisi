@@ -121,7 +121,7 @@ export function SetupShell({
           <div className="map-sea relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-2xl p-2 short:min-h-[6rem] side:min-h-0">
             <SetupPreviewMap mode={map} prompt={previewPrompt} scope={previewScope} />
             <p className="pointer-events-none absolute bottom-2 left-2 max-w-[85%] rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 shadow-sm lg:px-3 lg:py-1 lg:text-sm">
-              {(messages().setup.notes[map] as Partial<Record<QuestionPrompt, string>>)[previewPrompt] ?? ""}
+              {(messages().setup.notes[map as "turkey" | "world"] as Partial<Record<QuestionPrompt, string>> | undefined)?.[previewPrompt] ?? ""}
             </p>
           </div>
         </div>

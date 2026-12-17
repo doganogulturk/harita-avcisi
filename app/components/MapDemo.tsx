@@ -95,7 +95,7 @@ const WORLD_PREVIEW = [
 const TURKEY_PREVIEW = ["6", "35", "25", "34", "42", "61", "7", "21", "16", "65", "1", "58"];
 
 /** Haritaların yükseklik / genişlik oranı (SVG viewBox); soru etiketi çizilen haritanın hemen üstüne oturur. */
-const MAP_ASPECT: Record<GameMode, number> = { world: 458.627 / 784.077, turkey: 447 / 1008 };
+const MAP_ASPECT: Record<GameMode, number> = { world: 458.627 / 784.077, turkey: 447 / 1008, us: 626 / 1000 };
 /** Etiketin haritanın üstünde kapladığı şerit. */
 const PILL_BAND = "2.75rem";
 

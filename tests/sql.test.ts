@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
+import { packPlaces } from "@/lib/packs";
 import { CAPITALS } from "@/lib/world-capitals";
 
 /**
@@ -402,5 +403,51 @@ describe("ölçüm", () => {
       `select ${S}.olcum_ayrinti('tur_bitti', '{"tur":"gunluk","harita":"dunya","gosterim":"bayrak","bicim":"harita","dogru":7}') as a`,
     );
     expect(a).toBe("gunluk/dunya/bayrak/harita");
+  });
+});
+
+describe("ülke paketi: ABD", () => {
+  it("üç türde yarış turu açılır, soruları 50 eyaletten seçilir ve kaydedilir", async () => {
+    await as(A);
+    const states = new Set(packPlaces("us").map((place) => place.id));
+    for (const variant of ["normal", "codes", "capitals"]) {
+      const [{ r }] = await rows<{ r: Started }>(`select ${S}.start_ranked_round('us', $1) as r`, [variant]);
+      expect(r.questions).toHaveLength(10);
+      expect(r.questions.every((id) => states.has(id))).toBe(true);
+      await ageRound(r.round_id);
+      await db.query(`select ${S}.finish_round($1, 50000, $2)`, [r.round_id, answersFor(r.questions, 4)]);
+      const [result] = await rows<{ game_mode: string; variant: string; score: number }>(
+        `select game_mode, variant, score from ${S}.game_results where user_id = $1 order by id desc limit 1`,
+        [A],
+      );
+      expect(result).toEqual({ game_mode: "us", variant, score: 4 });
+    }
+  });
+
+  it("havuz lib/packs/us.ts ile aynı", async () => {
+    const [{ pool }] = await rows<{ pool: string[] }>(`select ${S}.duel_pool('us', 'codes') as pool`);
+    expect([...pool].sort()).toEqual(packPlaces("us").map((place) => place.id).sort());
+  });
+
+  it("eski yoldan (start_round) açılan ABD turu kaydedilmez", async () => {
+    await as(A);
+    const [{ id }] = await rows<{ id: string }>(`select ${S}.start_round('us', 'normal') as id`);
+    await ageRound(id);
+    const questions = ["ca", "tx", "ny", "fl", "wa", "or", "nv", "az", "ut", "co"];
+    expect(await rejects(`select ${S}.finish_round($1, 50000, $2)`, [id, answersFor(questions, 10)])).toMatch("Geçersiz sonuç");
+  });
+
+  it("geçersiz tür, günlük meydan okuma ve düello ABD'yi kabul etmez", async () => {
+    await as(A);
+    expect(await rejects(`select ${S}.start_ranked_round('us', 'plates')`)).toMatch("Geçersiz tur");
+    expect(await rejects(`select ${S}.start_daily_round('us', 'normal')`)).toMatch("Geçersiz meydan okuma");
+    expect(await rejects(`select ${S}.duel_check_settings('us', 'normal', 'snatch')`)).toMatch("Geçersiz düello ayarı");
+  });
+
+  it("zayıf yerler ABD'de de çalışır", async () => {
+    await as(A);
+    const [{ w }] = await rows<{ w: { location_id: string }[] }>(`select ${S}.my_weak_spots('us', 'codes') as w`);
+    expect(w.length).toBeGreaterThan(0);
+    expect(w.every((spot) => /^[a-z]{2}$/.test(spot.location_id))).toBe(true);
   });
 });

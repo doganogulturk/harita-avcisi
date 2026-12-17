@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { PlateBadge } from "../GameTopBar";
+import { CodeBadge, PlateBadge } from "../GameTopBar";
+import { isPackId, packPlaceCode, PACKS, type PackId } from "@/lib/packs";
 import { BOARDS, flagUrl, type BoardId, type GameMode } from "@/lib/game";
 import { messages } from "@/lib/i18n";
 import { type ModeBoard } from "./ModeTiles";
@@ -10,7 +11,18 @@ import { type ModeBoard } from "./ModeTiles";
  * Bir grubun tek rengi: Türkiye kırmızı, Dünya mavi. Eskiden her mod kendi renkli karosunu taşıyordu ve beş ayrı renk göz
  * yoruyordu. Artık renk yalnızca grubu söyler; modlar görselleriyle (bayrak, plaka, dünya, başkent) ayrışır.
  */
-const GROUP_TONE: Record<GameMode, { surface: string; icon: string; button: string; edge: string; header: string }> = {
+type GroupTone = { surface: string; icon: string; button: string; edge: string; header: string };
+
+/** Ülke paketlerinin grubu: Türkiye'nin kırmızısından ve Dünya'nın mavisinden ayrı, mor. */
+const PACK_TONE: GroupTone = {
+  surface: "border-violet-300/40 bg-violet-950/40",
+  icon: "bg-violet-500/90",
+  button: "bg-violet-500 text-white",
+  edge: "#5b21b6",
+  header: "text-violet-200",
+};
+
+const GROUP_TONE: Partial<Record<GameMode, GroupTone>> = {
   turkey: {
     surface: "border-rose-300/40 bg-rose-950/40",
     icon: "bg-rose-500/90",
@@ -31,6 +43,8 @@ const GROUP_TONE: Record<GameMode, { surface: string; icon: string; button: stri
 function RowVisual({ id }: { id: BoardId }) {
   if (id === "turkey") return <Image alt="" className="h-5 w-auto rounded-[3px] shadow-sm ring-1 ring-white/40" height={32} src={flagUrl("tr")} unoptimized width={48} />;
   if (id === "turkey-plates") return <PlateBadge plate={34} size="sm" />;
+  if (isPackId(id)) return <Image alt="" className="h-5 w-auto rounded-[3px] shadow-sm ring-1 ring-white/40" height={32} src={flagUrl(PACKS[id].flag)} unoptimized width={48} />;
+  if (id.endsWith("-codes")) return <CodeBadge code={packPlaceCode(id.split("-")[0] as PackId, PACKS[id.split("-")[0] as PackId].sample)} size="sm" />;
   if (id === "world-flags") {
     return (
       <span className="flex -space-x-2.5">
@@ -49,7 +63,7 @@ function RowVisual({ id }: { id: BoardId }) {
       </span>
     );
   }
-  if (id === "world-capitals") {
+  if (id.endsWith("-capitals")) {
     return (
       <span aria-hidden="true" className="text-xl leading-none">
         🏛️
@@ -85,7 +99,7 @@ type ModeListProps = {
  */
 export function ModeList({ map, ids, countFor, disabledReasonFor, onPick, belowTitle, title }: ModeListProps) {
   const { setup } = messages();
-  const tone = GROUP_TONE[map];
+  const tone = GROUP_TONE[map] ?? PACK_TONE;
   const boards = BOARDS.filter((board) => ids.includes(board.id));
 
   return (
@@ -104,7 +118,8 @@ export function ModeList({ map, ids, countFor, disabledReasonFor, onPick, belowT
                 onClick={() => onPick(board)}
                 type="button"
               >
-                <span className={`flex h-11 w-16 shrink-0 items-center justify-center rounded-xl text-white short:h-9 short:w-16 lg:h-14 lg:w-20 ${tone.icon}`}>
+                {/* Görsel süstür: ekran okuyucu satırı "CAKısaltmalar" diye birleştirmesin, yalnızca modun adını okusun. */}
+                <span aria-hidden="true" className={`flex h-11 w-16 shrink-0 items-center justify-center rounded-xl text-white short:h-9 short:w-16 lg:h-14 lg:w-20 ${tone.icon}`}>
                   <RowVisual id={board.id} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col justify-center">

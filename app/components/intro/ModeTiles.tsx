@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { PlateBadge } from "../GameTopBar";
-import { BOARDS, flagUrl, type BoardId, type BoardVariant, type GameMode } from "@/lib/game";
+import { BOARDS, CLASSIC_BOARDS, flagUrl, type BoardId, type BoardVariant, type GameMode } from "@/lib/game";
 import { messages } from "@/lib/i18n";
 
 export type ModeBoard = { id: BoardId; mode: GameMode; variant: BoardVariant };
 
 /** Her modun karo rengi ve basılınca inen kenarın rengi (globals.css, .press). */
-export const TILE_STYLE: Record<BoardId, { color: string; edge: string }> = {
+export const TILE_STYLE: Partial<Record<BoardId, { color: string; edge: string }>> = {
   turkey: { color: "bg-rose-500 border-rose-300/60", edge: "#9f1239" },
   "turkey-plates": { color: "bg-blue-600 border-blue-300/50", edge: "#1e3a8a" },
   "world-hard": { color: "bg-sky-500 border-sky-200/60", edge: "#075985" },
@@ -17,7 +17,7 @@ export const TILE_STYLE: Record<BoardId, { color: string; edge: string }> = {
 };
 
 /** Dikeyde Türkiye'nin iki modu bir satırda, dünyanın üç modu altında; alçak ve geniş ekranda beşi tek satırda. */
-const TILE_SPAN: Record<GameMode, string> = {
+const TILE_SPAN: Partial<Record<GameMode, string>> = {
   turkey: "col-span-3 short:col-span-1 lg:col-span-1",
   world: "col-span-2 short:col-span-1 lg:col-span-1",
 };
@@ -85,7 +85,8 @@ type ModeTilesProps = {
  */
 export function ModeTiles({ onPick, ids, gridClass, countFor, selected, disabledReasonFor, isCompact = false }: ModeTilesProps) {
   const { setup } = messages();
-  const boards = ids ? BOARDS.filter((board) => ids.includes(board.id)) : BOARDS;
+  // Ülke paketleri yalnızca Oyna ve Antrenman'da; düello ve oda (küçük karolar) Türkiye ve Dünya'yı gösterir.
+  const boards = ids ? BOARDS.filter((board) => ids.includes(board.id)) : CLASSIC_BOARDS;
   return (
     <div
       aria-label={setup.pickModeFor}
@@ -93,7 +94,7 @@ export function ModeTiles({ onPick, ids, gridClass, countFor, selected, disabled
       role={selected ? "radiogroup" : undefined}
     >
       {boards.map((board) => {
-        const style = TILE_STYLE[board.id];
+        const style = TILE_STYLE[board.id] ?? { color: "bg-violet-500 border-violet-200/60", edge: "#5b21b6" };
         const disabledReason = disabledReasonFor?.(board.id) ?? null;
         const isSelected = selected === board.id;
         const isDimmed = selected !== undefined && !isSelected;

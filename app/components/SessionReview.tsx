@@ -5,6 +5,7 @@ import { type NeighborAsk } from "@/lib/neighbors";
 import { AskedLocation } from "./RoundReview";
 import { formatPlate, isPlateChoice, locationName, type AnswerRecord, type PlayChoice } from "@/lib/game";
 import { messages } from "@/lib/i18n";
+import { locationCode } from "@/lib/mode-text";
 
 /** Yanlışlar bu sayıyı aşarsa (uzun antrenman) ilk bu kadarı görünür, gerisi "Hepsini göster" ile açılır. */
 const WRONG_PREVIEW = 6;
@@ -64,7 +65,8 @@ export function WrongAnswers({ choice, answers, subjects = null }: { choice: Pla
       <ol className="mt-2 flex flex-col gap-1.5">
         {visible.map(({ answer, number }) => {
           const picked = locationName(choice.mode, answer.selected);
-          const pickedLabel = isPlateChoice(choice) ? `${formatPlate(Number(answer.selected))} ${picked}` : picked;
+          const code = locationCode(choice, answer.selected);
+          const pickedLabel = isPlateChoice(choice) ? `${formatPlate(Number(answer.selected))} ${picked}` : code ? `${code} ${picked}` : picked;
           return (
             <li className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-2.5 py-1.5" key={number}>
               <span className="w-4 shrink-0 text-xs font-bold text-rose-400 tabular-nums">{number}</span>

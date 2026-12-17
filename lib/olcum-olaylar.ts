@@ -1,3 +1,4 @@
+import { type PackId } from "@/lib/packs";
 import { type BoardVariant, type GameMode, type PlayChoice } from "@/lib/game";
 
 /**
@@ -23,10 +24,11 @@ export const OLAYLAR = [
 
 export type Olay = (typeof OLAYLAR)[number];
 
-export type Harita = "turkiye" | "dunya";
-export type Gosterim = "ad" | "plaka" | "bayrak" | "baskent";
+/** Ülke paketlerinde haritanın adı paketin kimliğidir ("us"). */
+export type Harita = "turkiye" | "dunya" | PackId;
+export type Gosterim = "ad" | "plaka" | "bayrak" | "baskent" | "kod";
 export type GirisDurumu = "girissiz" | "misafir" | "hesap";
-export type BulmacaTuru = "iller" | "ulkeler" | "ilceler";
+export type BulmacaTuru = "iller" | "ulkeler" | "ilceler" | "eyaletler";
 export type PaylasimYeri = "sonuc" | "gunluk" | "duello" | "oda";
 
 export type TurOzellikleri = {
@@ -60,13 +62,14 @@ export type OlayOzellikleri = {
   giris_yapildi: { yontem: "google" | "apple" | "misafir" | "diger" };
 };
 
-export const haritaAdi = (mode: GameMode): Harita => (mode === "turkey" ? "turkiye" : "dunya");
+export const haritaAdi = (mode: GameMode): Harita => (mode === "turkey" ? "turkiye" : mode === "world" ? "dunya" : mode);
 
 /** Düello ve odadaki `variant` (bayrak, başkent, plaka ya da adla sorulan tür) ölçümdeki gösterime. */
 export function varyantGosterimi(variant: BoardVariant): Gosterim {
   if (variant === "flags") return "bayrak";
   if (variant === "capitals") return "baskent";
   if (variant === "plates") return "plaka";
+  if (variant === "codes") return "kod";
   return "ad";
 }
 
@@ -77,7 +80,15 @@ export function modOzellikleri(mode: GameMode, variant: BoardVariant): ModOzelli
 /** Ana sayfadaki bir turun (Oyna, Antrenman, günün meydan okuması) ölçüm özellikleri. */
 export function turOzellikleri(choice: PlayChoice): TurOzellikleri {
   const gosterim: Gosterim =
-    choice.prompt === "plate" ? "plaka" : choice.prompt === "flag" ? "bayrak" : choice.prompt === "capital" ? "baskent" : "ad";
+    choice.prompt === "plate"
+      ? "plaka"
+      : choice.prompt === "code"
+        ? "kod"
+        : choice.prompt === "flag"
+          ? "bayrak"
+          : choice.prompt === "capital"
+            ? "baskent"
+            : "ad";
   const ozellikler: TurOzellikleri = {
     tur: choice.daily ? "gunluk" : choice.kind === "practice" ? "antrenman" : "oyna",
     harita: haritaAdi(choice.mode),

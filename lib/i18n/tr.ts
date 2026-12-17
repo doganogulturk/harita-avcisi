@@ -47,6 +47,33 @@ export const tr = {
     legacyWorld: "Dünya · Tanınmış ülkeler",
     legacyWorldShort: "Tanınmış ülkeler",
   },
+  /**
+   * Ülke paketlerinin metinleri (lib/packs, docs/ULKELER.md). Mod adları setup.tiles'ta; `marked`: şıklı soruda
+   * işaretli yer için soru; komşuluk soruları Türkiye ve Dünya'dakilerle aynı biçimde (konu arada çizilir).
+   */
+  packs: {
+    us: {
+      /** Kodun adı: tur etiketi ("ABD · Kısaltma"). */
+      code: "Kısaltma",
+      notes: { name: "Eyaletin adı gelir, haritada yerini bul", code: "Kısaltma gelir, o eyaleti bul", capital: "Başkent gelir, eyaletini bul" },
+      marked: { name: "Bu hangi eyalet?", code: "Bu eyaletin kısaltması hangisi?", capital: "Bu eyaletin başkenti hangisi?" },
+      codeQuestion: "Bu kısaltma hangi eyaletin?",
+      capitalBefore: "Başkenti ",
+      capitalAfter: " olan eyalet hangisi?",
+      neighborBadge: "Komşu eyalet",
+      neighborQuestion: {
+        name: { before: "", after: " ile komşu olan hangisi?" },
+        code: { before: "", after: " ile komşu eyaletin kısaltması hangisi?" },
+        capital: { before: "", after: " ile komşu eyaletin başkenti hangisi?" },
+      },
+      neighborQuestionNot: {
+        name: "{subject} ile komşu *olmayan* hangisi?",
+        code: "{subject} ile komşu *olmayan* eyaletin kısaltması hangisi?",
+        capital: "{subject} ile komşu *olmayan* eyaletin başkenti hangisi?",
+      },
+      pool: (count: number) => `${count} eyaletin tamamından sorulur.`,
+    },
+  },
   continents: {
     africa: "Afrika",
     america: "Amerika",
@@ -138,7 +165,9 @@ export const tr = {
     settings: "Ayarlar",
     map: "Harita",
     promptType: "Soru tipi",
-    maps: { turkey: "Türkiye", world: "Dünya" },
+    maps: { turkey: "Türkiye", world: "Dünya", us: "ABD" },
+    pickCountry: "Bir ülke seç",
+    changeCountry: "Ülke değiştir",
     prompts: { name: "İsim", flag: "Bayrak", capital: "Başkent", plate: "Plaka" },
     notes: {
       turkey: { name: "İlin adı gelir, haritada yerini bul", plate: "Plaka gelir, o ili bul" },
@@ -163,6 +192,9 @@ export const tr = {
       "world-hard": "Ülkeler",
       "world-flags": "Bayraklar",
       "world-capitals": "Başkentler",
+      us: "Eyaletler",
+      "us-codes": "Kısaltmalar",
+      "us-capitals": "Başkentler",
     },
     tileCounts: {
       turkey: (count: number) => `${count} il`,
@@ -170,6 +202,9 @@ export const tr = {
       "world-hard": (count: number) => `${count} ülke`,
       "world-flags": (count: number) => `${count} bayrak`,
       "world-capitals": (count: number) => `${count} başkent`,
+      us: (count: number) => `${count} eyalet`,
+      "us-codes": (count: number) => `${count} kısaltma`,
+      "us-capitals": (count: number) => `${count} başkent`,
     },
     answerStyle: "Nasıl oynamak istersin?",
     styleTap: "Haritaya dokun",
@@ -360,6 +395,19 @@ export const tr = {
     searchName: "İl ara",
     back: "Bölge seçimine dön",
     other: "Başka bölge",
+  },
+  /** Haritayı tamamla, ABD (/eyaletler). */
+  states: {
+    title: "Eyaletler",
+    stateCount: (count: number) => `${count} eyalet`,
+    hint: "Haritadan bir eyalete, sonra aşağıdan adına dokun. Önce adı seçmek de olur.",
+    whichName: "Seçtiğin eyalet hangisi?",
+    whereIs: (name: string) => `${name} nerede? Haritada dokun.`,
+    remaining: (count: number) => `${count} eyalet kaldı`,
+    placed: "Yerleşen eyalet",
+    searchName: "Eyalet ara",
+    back: "Ana menüye dön",
+    other: "Ana menü",
   },
   districts: {
     title: "İlçeler",
@@ -586,7 +634,7 @@ export const tr = {
     back: "Modlara dön",
     stateAria: (name: string, state: string) => `${name}: ${state}`,
   },
-  mapLabels: { turkey: "Türkiye il haritası", world: "Dünya ülkeleri haritası" },
+  mapLabels: { turkey: "Türkiye il haritası", world: "Dünya ülkeleri haritası", us: "ABD eyaletleri haritası" },
   mapErrors: { read: "Harita verisi okunamadı.", load: "Harita yüklenemedi. Lütfen sayfayı yenileyin." },
   duel: {
     homeLink: "Ana sayfa",

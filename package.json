@@ -15,7 +15,8 @@
     "maps:districts": "node scripts/build-district-maps.mjs",
     "maps:provinces": "node scripts/build-province-maps.mjs",
     "maps:neighbors": "node scripts/build-neighbors.mjs",
-    "maps:world-neighbors": "node scripts/build-world-neighbors.mjs"
+    "maps:world-neighbors": "node scripts/build-world-neighbors.mjs",
+    "maps:us": "node scripts/build-us-maps.mjs && node scripts/build-pack-neighbors.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

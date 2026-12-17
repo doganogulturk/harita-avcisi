@@ -1,5 +1,6 @@
 import { messages } from "@/lib/i18n";
-import { choiceForBoard, formatPlate, type BoardVariant, type GameMode, type PlayChoice, type Question } from "@/lib/game";
+import { choiceForBoard, formatPlate, questionName, type BoardVariant, type GameMode, type PlayChoice, type Question } from "@/lib/game";
+import { isPackId, packPlaceCode, packPlaces, packPlaceSeat } from "@/lib/packs";
 import { provinces } from "@/lib/turkish-plates";
 import { capitalOf } from "@/lib/world-capitals";
 import { countries, countryName } from "@/lib/world-countries";
@@ -76,6 +77,7 @@ const COUNTRIES_BY_CODE = new Map(countries.map((country) => [country.code, coun
 
 /** Sunucunun verdiği yer kimliğinden (plaka ya da ISO kodu) soruyu bulur. */
 export function questionForLocation(mode: GameMode, locationId: string): Question | undefined {
+  if (isPackId(mode)) return packPlaces(mode).find((place) => place.id === locationId);
   return mode === "turkey" ? PROVINCES_BY_PLATE.get(locationId) : COUNTRIES_BY_CODE.get(locationId);
 }
 
@@ -83,6 +85,12 @@ export function locationLabel(mode: GameMode, variant: BoardVariant, locationId:
   const question = questionForLocation(mode, locationId);
   if (!question) return locationId.toUpperCase();
   if ("city" in question) return variant === "plates" ? `${formatPlate(question.plate)} ${question.city}` : question.city;
+  if ("pack" in question) {
+    const name = questionName(question);
+    if (variant === "codes") return `${packPlaceCode(question.pack, question.id)} ${name}`;
+    const seat = variant === "capitals" ? packPlaceSeat(question.pack, question.id) : undefined;
+    return seat ? `${seat} · ${name}` : name;
+  }
   const capital = variant === "capitals" ? capitalOf(question.code) : undefined;
   return capital ? `${capital} · ${countryName(question)}` : countryName(question);
 }

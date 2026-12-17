@@ -19,9 +19,10 @@ import {
   type Player,
   type Question,
 } from "@/lib/game";
-import { messages } from "@/lib/i18n";
+import { currentLocale, messages } from "@/lib/i18n";
+import { packPlaceLocalName } from "@/lib/packs";
+import { codeQuestionText, capitalQuestionText, locationCode, markedPromptText, neighborQuestionText, questionCapital } from "@/lib/mode-text";
 import { type NeighborAsk } from "@/lib/neighbors";
-import { capitalOf } from "@/lib/world-capitals";
 
 type GameTopBarProps = {
   player: Player | null;
@@ -76,6 +77,24 @@ export function PlateBadge({ plate, size = "md" }: { plate: number; size?: keyof
 }
 
 /**
+ * Ülke paketinin kodu (ABD'de eyalet kısaltması "CA"): beyaz zeminde koyu, kalın harfler; plakanın yerini tutar ama
+ * ülkeye özgü bir şerit taşımaz.
+ */
+export function CodeBadge({ code, size = "md" }: { code: string; size?: "sm" | "md" }) {
+  return (
+    <span
+      aria-label={code}
+      className={`flex shrink-0 items-center rounded-md border-2 border-slate-900 bg-white font-mono leading-none font-bold tracking-wider text-slate-900 shadow-sm ${
+        size === "sm" ? "h-6 px-1.5 text-sm" : "h-9 px-2.5 text-xl lg:h-11 lg:px-3 lg:text-2xl"
+      }`}
+      role="img"
+    >
+      {code}
+    </span>
+  );
+}
+
+/**
  * Turu bırakıp ana menüye döner. Yanlışlıkla başlatılan bir tur için tek çıkış yolunun
  * süreyi beklemek ya da 10 soruyu oynamak olmaması gerekiyor; onay sorulmaz.
  */
@@ -110,15 +129,6 @@ function timeTone(remainingGameSeconds: number, tones: [danger: string, warning:
   return tones[2];
 }
 
-/** Şıklı soruda üst çubuğun sorusu: yerin adı verilmez (haritada işaretlidir), ne sorulduğu söylenir. */
-function markedPromptText(choice: PlayChoice): string {
-  const prompts = messages().game.markedPrompt;
-  if (isFlagChoice(choice)) return prompts.flag;
-  if (isCapitalChoice(choice)) return prompts.capital;
-  if (isPlateChoice(choice)) return prompts.plate;
-  return choice.mode === "turkey" ? prompts.turkey : prompts.world;
-}
-
 /**
  * Olumsuz komşuluk sorusu, kalıptan: "{subject}" konunun yerine, *…* arası vurgulu ("{subject} ile komşu *olmayan* hangisi?").
  * Kalıp dile göre sözcük sırasını belirler (İngilizcede konu sondadır).
@@ -139,14 +149,6 @@ function NegativeQuestion({ template, subject }: { template: string; subject: Re
       })}
     </>
   );
-}
-
-/** Komşuluk sorusunun metni, şıkların gösterimine göre: il/ülke adı, plaka, bayrak ya da başkent. */
-function neighborQuestionKind(choice: PlayChoice): "turkey" | "plate" | "world" | "flag" | "capital" {
-  if (isPlateChoice(choice)) return "plate";
-  if (isFlagChoice(choice)) return "flag";
-  if (isCapitalChoice(choice)) return "capital";
-  return choice.mode;
 }
 
 /** Sorulan şey: ülke / il adı, bayrak, başkent ya da plaka; bayrak, başkent ve plakada cevaptan sonra yanında adı. */
@@ -170,9 +172,14 @@ function QuestionPrompt({
   if (question && choice.neighbors && neighborAsk) {
     const subjectId = neighborAsk.subject;
     const subjectName = locationName(choice.mode, subjectId);
+    const subjectCode = locationCode(choice, subjectId);
     const subject = isPlateChoice(choice) ? (
       <span className="mx-0.5 inline-flex align-middle">
         <PlateBadge plate={Number(subjectId)} size="sm" />
+      </span>
+    ) : subjectCode ? (
+      <span className="mx-0.5 inline-flex align-middle">
+        <CodeBadge code={subjectCode} size="sm" />
       </span>
     ) : isFlagChoice(choice) ? (
       <Image
@@ -193,12 +200,12 @@ function QuestionPrompt({
           className={`text-center font-display leading-tight font-bold tracking-tight text-cyan-700 ${isNarrow ? "line-clamp-2 text-2xl" : "line-clamp-1 text-xl lg:text-3xl"}`}
         >
           {neighborAsk.isNegative ? (
-            <NegativeQuestion subject={subject} template={messages().game.neighborQuestionNot[neighborQuestionKind(choice)]} />
+            <NegativeQuestion subject={subject} template={neighborQuestionText(choice).negative} />
           ) : (
             <>
-              {messages().game.neighborQuestion[neighborQuestionKind(choice)].before}
+              {neighborQuestionText(choice).before}
               {subject}
-              {messages().game.neighborQuestion[neighborQuestionKind(choice)].after}
+              {neighborQuestionText(choice).after}
             </>
           )}
         </h1>
@@ -238,7 +245,7 @@ function QuestionPrompt({
       </>
     );
   }
-  const capital = question && isCapitalChoice(choice) && "code" in question ? capitalOf(question.code) : undefined;
+  const capital = questionCapital(choice, question);
   if (question && capital) {
     return (
       <>
@@ -246,9 +253,9 @@ function QuestionPrompt({
           🏛️
         </span>
         <h1 className={`min-w-0 truncate leading-tight font-bold tracking-tight text-cyan-700 ${isNarrow ? "text-xl" : "text-xl lg:text-3xl"}`}>
-          <span className="sr-only">{messages().game.capitalBefore}</span>
+          <span className="sr-only">{capitalQuestionText(choice.mode).before}</span>
           {capital}
-          <span className="sr-only">{messages().game.capitalAfter}</span>
+          <span className="sr-only">{capitalQuestionText(choice.mode).after}</span>
         </h1>
         {/* Ülkenin adı cevaptan sonra gösterilir; oyuncu yanlış bildiği başkenti de öğrensin. */}
         {answerState && <span className={`shrink-0 ${answerName} text-slate-500`}>· {questionName(question)}</span>}
@@ -265,12 +272,27 @@ function QuestionPrompt({
       </>
     );
   }
+  const code = question && "pack" in question ? locationCode(choice, question.id) : undefined;
+  if (question && code) {
+    return (
+      <>
+        <h1 className="sr-only">{codeQuestionText(choice.mode)}</h1>
+        <CodeBadge code={code} key={code} />
+        {answerState && <span className={answerName}>{questionName(question)}</span>}
+      </>
+    );
+  }
+  // Ülke paketinde Türkçe yazılışın yanında yerel ad (Kaliforniya · California): haritalarda ve haberlerde o adla karşılaşılır.
+  const localName = question && "pack" in question ? packPlaceLocalName(question.pack, question.id, currentLocale()) : undefined;
   return (
-    <h1
-      className={`text-center font-display leading-tight font-bold tracking-tight text-cyan-700 ${isNarrow ? "line-clamp-2 text-2xl" : "line-clamp-1 text-xl lg:text-3xl"}`}
-    >
-      {question && questionName(question)}
-    </h1>
+    <>
+      <h1
+        className={`text-center font-display leading-tight font-bold tracking-tight text-cyan-700 ${isNarrow ? "line-clamp-2 text-2xl" : "line-clamp-1 text-xl lg:text-3xl"}`}
+      >
+        {question && questionName(question)}
+      </h1>
+      {localName && <span className={`shrink-0 truncate font-semibold text-slate-400 ${isNarrow ? "text-sm" : "text-sm lg:text-lg"}`}>{localName}</span>}
+    </>
   );
 }
 

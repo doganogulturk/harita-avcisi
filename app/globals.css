@@ -78,13 +78,15 @@ body {
 }
 
 .map g[data-plakakodu],
-.map [data-country-code] {
+.map [data-country-code],
+.map [data-loc] {
   cursor: pointer;
   outline: none;
 }
 
 .map g[data-plakakodu] path,
-.map [data-country-code] {
+.map [data-country-code],
+.map [data-loc] {
   /* Kara kum rengi, deniz (kapsayıcının zemini, .map-sea) mavi: harita boş bir şekil değil, keşfedilen bir dünya. */
   fill: #fdf3d3;
   stroke: #b08a4f;
@@ -104,14 +106,16 @@ body {
    görünür; bu yüzden vurgu yalnızca fareyle üzerine gelince ve klavyeyle odaklanınca verilir. */
 @media (hover: hover) {
   .map g[data-plakakodu]:not(.map-correct):not(.map-incorrect):hover path,
-  .map [data-country-code]:not(.map-correct):not(.map-incorrect):hover {
+  .map [data-country-code]:not(.map-correct):not(.map-incorrect):hover,
+  .map [data-loc]:not(.map-correct):not(.map-incorrect):hover {
     fill: #fde68a;
     stroke: #b45309;
   }
 }
 
 .map g[data-plakakodu]:not(.map-correct):not(.map-incorrect):focus-visible path,
-.map [data-country-code]:not(.map-correct):not(.map-incorrect):focus-visible {
+.map [data-country-code]:not(.map-correct):not(.map-incorrect):focus-visible,
+.map [data-loc]:not(.map-correct):not(.map-incorrect):focus-visible {
   fill: #fde68a;
   stroke: #b45309;
 }
@@ -125,7 +129,8 @@ body {
 
 /* Haritada olup oyunda karşılığı olmayan bölgeler (dünya haritasında); stil verilmezse SVG varsayılanıyla siyah dolar.
    Türkiye haritasında Kıbrıs vardı, hiç sorulmadığı için haritadan çıkarıldı. */
-.map path[id^="_"] {
+.map path[id^="_"],
+.map path.ctx {
   fill: #ece4cf;
   stroke: #c9b994;
   stroke-width: 0.75;
@@ -163,6 +168,7 @@ body {
 /* Şıklı soruda yerler seçilmez: üzerine gelince parlamaz, imleç tıklanabilir göstermez. Harita yine kaydırılıp
    yakınlaştırılabilir (olaylar kapsayıcıya düşer). */
 .map-marking [data-country-code],
+.map-marking [data-loc],
 .map-marking g[data-plakakodu],
 .map-marking g[data-plakakodu] path {
   pointer-events: none;
@@ -438,8 +444,10 @@ body {
 }
 
 .map-preview [data-country-code],
+.map-preview [data-loc],
 .map-preview g[data-plakakodu] path,
-.map-preview path[id^="_"] {
+.map-preview path[id^="_"],
+.map-preview path.ctx {
   fill: #fdf3d3;
   stroke: #c4a36b;
   stroke-width: 0.6;

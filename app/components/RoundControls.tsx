@@ -3,6 +3,7 @@
 import { messages } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { BOARDS, boardIdFor, choiceForBoard, type PlayChoice } from "@/lib/game";
+import { useHomeCountry } from "@/lib/home-country";
 
 type RoundControlsProps = {
   choice: PlayChoice;
@@ -28,6 +29,10 @@ export function RoundControls({ choice, onPlay, isCompact = false }: RoundContro
   const menuRef = useRef<HTMLDivElement>(null);
   const currentBoardId = boardIdFor(choice);
   const currentLabel = BOARDS.find((board) => board.id === currentBoardId)?.label ?? "";
+  // Menüde oynanan ülkenin (dünya turunda ev ülkesinin) modları, sonra Dünya'nınkiler; başka ülkeler ana ekrandan seçilir.
+  const home = useHomeCountry();
+  const country = choice.mode !== "world" ? choice.mode : home === "none" ? null : home;
+  const boards = [...BOARDS.filter((board) => board.mode === country), ...BOARDS.filter((board) => board.mode === "world")];
 
   useEffect(() => {
     if (!isOpen) return;
@@ -76,7 +81,7 @@ export function RoundControls({ choice, onPlay, isCompact = false }: RoundContro
         {isOpen && (
           <div className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10" role="menu">
             <p className="px-3 pt-1.5 pb-1 text-[10px] font-semibold tracking-[0.15em] text-slate-400 uppercase">{messages().game.otherRound}</p>
-            {BOARDS.map((board) => (
+            {boards.map((board) => (
               <button
                 className={ITEM_CLASS}
                 disabled={board.id === currentBoardId}

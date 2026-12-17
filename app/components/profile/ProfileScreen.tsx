@@ -10,6 +10,7 @@ import { BackLink, PROFILE_CARD, PROFILE_EYEBROW } from "./PageParts";
 import { BADGE_GROUPS, BADGES, useBadges, type BadgeInfo, type BadgeState } from "@/lib/badges";
 import { DUEL_RULES, duelModeLabel } from "@/lib/duel";
 import { BOARDS, choiceForBoard, choiceLabel, formatTime, QUESTIONS_PER_ROUND, type BoardVariant, type GameMode } from "@/lib/game";
+import { useHomeCountry } from "@/lib/home-country";
 import { usePlayer } from "@/lib/hooks/usePlayer";
 import { localeTag, messages } from "@/lib/i18n";
 import { useProfile, type DuelResultKind, type Profile, type ProfileDuel } from "@/lib/hooks/useProfile";
@@ -160,6 +161,7 @@ function BadgesSection({ badges }: { badges: BadgeState[] }) {
 }
 
 function ProfileContent({ profile }: { profile: Profile }) {
+  const homeCountry = useHomeCountry();
   const { summary, duels } = profile;
   const [duelFilter, setDuelFilter] = useState<DuelFilter | null>(null);
   const filterInfo = DUEL_FILTERS.find((filter) => filter.id === duelFilter);
@@ -216,7 +218,14 @@ function ProfileContent({ profile }: { profile: Profile }) {
         <section className={CARD}>
           <p className={EYEBROW}>{text.boards}</p>
           <ul className="mt-3 flex flex-col gap-1.5">
-            {BOARDS.map((board) => {
+            {/* Ülke paketlerinin satırları yalnızca oynandıysa ya da paket ev ülkesiyse; Türkiye ve Dünya hep görünür. */}
+            {BOARDS.filter(
+              (board) =>
+                board.mode === "turkey" ||
+                board.mode === "world" ||
+                board.mode === homeCountry ||
+                profile.boards.some((item) => item.game_mode === board.mode),
+            ).map((board) => {
               const best = profile.boards.find((item) => item.game_mode === board.mode && item.variant === board.variant);
               return (
                 <li className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2" key={board.id}>

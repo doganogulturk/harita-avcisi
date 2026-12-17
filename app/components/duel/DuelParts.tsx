@@ -52,7 +52,7 @@ export function GlowHeading({ children }: { children: React.ReactNode }) {
 export const SHIMMER_BUTTON =
   "shimmer flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-700 px-6 py-3.5 font-display text-xl font-bold text-white shadow-lg shadow-cyan-600/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/40 active:translate-y-0 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-cyan-200 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60";
 
-function GroupIcon({ mode }: { mode: "turkey" | "world" }) {
+function GroupIcon({ mode }: { mode: GameMode }) {
   if (mode === "turkey") {
     return <Image alt="" className="h-4 w-auto rounded-[2px] shadow-sm" height={16} src={flagUrl("tr")} unoptimized width={21} />;
   }

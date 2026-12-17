@@ -12,8 +12,9 @@ create table if not exists do_harita_avcisi.game_results (
   user_id uuid not null references auth.users(id) on delete cascade,
   display_name text not null default 'Oyuncu',
   avatar_url text,
-  game_mode text not null default 'turkey' check (game_mode in ('turkey', 'world')),
-  variant text not null default 'normal' check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals')),
+  -- 'us': ülke paketi (docs/ULKELER.md); 'codes' paketlerin kodlar turu (ABD'de eyalet kısaltmaları).
+  game_mode text not null default 'turkey' check (game_mode in ('turkey', 'world', 'us')),
+  variant text not null default 'normal' check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals', 'codes')),
   score smallint not null check (score between 0 and 10),
   duration_ms integer not null check (duration_ms >= 0),
   best_streak smallint not null check (best_streak between 0 and 10),
@@ -46,8 +47,8 @@ using (true);
 create table if not exists do_harita_avcisi.game_rounds (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  game_mode text not null check (game_mode in ('turkey', 'world')),
-  variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals')),
+  game_mode text not null check (game_mode in ('turkey', 'world', 'us')),
+  variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals', 'codes')),
   started_at timestamptz not null default now(),
   finished_at timestamptz
 );
@@ -89,10 +90,12 @@ begin
     raise exception 'Tur başlatmak için giriş gerekir.';
   end if;
 
-  -- Plaka ve isim Türkiye'de; isim (Normal / Zor), bayrak ve başkent dünyada sorulur.
+  -- Plaka ve isim Türkiye'de; isim (Normal / Zor), bayrak ve başkent dünyada sorulur. Ülke paketinde (ABD) isim, kod
+  -- (eyalet kısaltması) ve merkez (eyalet başkenti); paket turu yalnızca start_ranked_round ile açılır (finish_round).
   if not (
     (p_game_mode = 'turkey' and p_variant in ('normal', 'plates'))
     or (p_game_mode = 'world' and p_variant in ('normal', 'hard', 'flags', 'capitals'))
+    or (p_game_mode = 'us' and p_variant in ('normal', 'codes', 'capitals'))
   ) then
     raise exception 'Geçersiz tur: % / %', p_game_mode, p_variant;
   end if;
@@ -217,7 +220,8 @@ begin
     raise exception 'Geçersiz sonuç.';
   end if;
 
-  -- Türkiye'de 1-81 arası plaka, dünyada iki harfli ülke kodu. Bir turda aynı yer iki kez sorulmaz.
+  -- Türkiye'de 1-81 arası plaka, dünyada iki harfli ülke kodu, ABD'de küçük harfli eyalet kısaltması. Bir turda aynı yer
+  -- iki kez sorulmaz.
   v_id_pattern := case v_round.game_mode when 'turkey' then '^([1-9]|[1-7][0-9]|8[01])$' else '^[a-z]{2}$' end;
   if exists (
     select 1
@@ -228,6 +232,11 @@ begin
   ) or (
     select count(distinct answer ->> 'location') from jsonb_array_elements(p_answers) as answer
   ) <> v_answered then
+    raise exception 'Geçersiz sonuç.';
+  end if;
+
+  -- Ülke paketlerinin turları yeni yoldan (start_ranked_round) açılır; soruları sunucuda seçilmemiş paket turu kaydedilmez.
+  if v_round.game_mode not in ('turkey', 'world') and v_round.questions is null then
     raise exception 'Geçersiz sonuç.';
   end if;
 
@@ -669,7 +678,8 @@ revoke all on do_harita_avcisi.duel_answers from anon, authenticated;
 -- duel_pool:başla (scripts/generate-duel-pools.mjs üretir; elle düzenlemeyin)
 -- Düello sorularının seçildiği havuzlar. Türkiye'de 81 il (plaka), dünyada lib/world-countries.ts'teki
 -- Normal havuzu (58 ülke) ya da tamamı (179 ülke); Bayrak düellosu tamamından, Başkent düellosu
--- lib/world-capitals.ts'te başkenti olan 174 ülkeden sorulur.
+-- lib/world-capitals.ts'te başkenti olan 174 ülkeden sorulur. Ülke paketi ABD'de (yalnızca yarış turu) her
+-- türde lib/packs/us.ts'teki 50 eyaletin hepsi.
 create or replace function do_harita_avcisi.duel_pool(p_game_mode text, p_variant text)
 returns text[]
 language sql
@@ -678,6 +688,12 @@ set search_path = ''
 as $$
   select case
     when p_game_mode = 'turkey' then array(select plate::text from generate_series(1, 81) as plate)
+    when p_game_mode = 'us' then array[
+      'al', 'ak', 'az', 'ar', 'ca', 'co', 'ct', 'de', 'fl', 'ga', 'hi', 'id', 'il', 'in', 'ia', 'ks',
+      'ky', 'la', 'me', 'md', 'ma', 'mi', 'mn', 'ms', 'mo', 'mt', 'ne', 'nv', 'nh', 'nj', 'nm', 'ny',
+      'nc', 'nd', 'oh', 'ok', 'or', 'pa', 'ri', 'sc', 'sd', 'tn', 'tx', 'ut', 'vt', 'va', 'wa', 'wv',
+      'wi', 'wy'
+    ]
     when p_variant = 'normal' then array[
       'de', 'us', 'ar', 'au', 'at', 'az', 'be', 'ae', 'gb', 'br', 'bg', 'cz', 'cn', 'dk', 'id', 'ma',
       'ph', 'fi', 'fr', 'za', 'kr', 'hr', 'in', 'nl', 'iq', 'ir', 'ie', 'es', 'se', 'ch', 'it', 'jp',
@@ -1874,7 +1890,11 @@ begin
   if v_user_id is null then
     raise exception 'Zayıf yerler için giriş gerekir.';
   end if;
-  if not ((p_game_mode = 'turkey' and p_variant in ('normal', 'plates')) or (p_game_mode = 'world' and p_variant in ('hard', 'flags', 'capitals'))) then
+  if not (
+    (p_game_mode = 'turkey' and p_variant in ('normal', 'plates'))
+    or (p_game_mode = 'world' and p_variant in ('hard', 'flags', 'capitals'))
+    or (p_game_mode = 'us' and p_variant in ('normal', 'codes', 'capitals'))
+  ) then
     raise exception 'Geçersiz mod: % / %', p_game_mode, p_variant;
   end if;
 

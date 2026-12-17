@@ -10,7 +10,7 @@ import { kaydet } from "@/lib/olcum";
 import { modOzellikleri } from "@/lib/olcum-olaylar";
 import { useIsOnline } from "@/lib/hooks/useIsOnline";
 import { messages } from "@/lib/i18n";
-import { setDuelSettingsKey, useDuelSettingsKey } from "@/lib/intro-preferences";
+import { setDuelSettingsKey, useDuelSettingsKey, type DuelSettingsKey } from "@/lib/intro-preferences";
 import { gameInfo } from "./games";
 import { Field, SetupShell } from "./SetupParts";
 import { BACK_PRIORITY, useBackHandler } from "@/lib/hooks/useBackHandler";
@@ -46,7 +46,7 @@ export function DuelSetup({ map, player, supabaseConfigured, onMapChange, onBack
   // Android geri tuşu giriş adımından ayarlara döner.
   useBackHandler(() => setIsAuthStep(false), BACK_PRIORITY.screen, isAuthStep && !player);
 
-  const save = (nextVariant: BoardVariant, nextRule: DuelRule) => setDuelSettingsKey(`${map}|${nextVariant}|${nextRule}`);
+  const save = (nextVariant: BoardVariant, nextRule: DuelRule) => setDuelSettingsKey(`${map}|${nextVariant}|${nextRule}` as DuelSettingsKey);
 
   const create = async () => {
     setIsBusy(true);
@@ -90,7 +90,7 @@ export function DuelSetup({ map, player, supabaseConfigured, onMapChange, onBack
       onBack={onBack}
       onBoardChange={(board) => {
         onMapChange(board.mode);
-        setDuelSettingsKey(`${board.mode}|${board.variant}|${rule}`);
+        setDuelSettingsKey(`${board.mode}|${board.variant}|${rule}` as DuelSettingsKey);
       }}
       previewPrompt={previewPromptFor(variant)}
     >

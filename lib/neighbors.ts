@@ -3,6 +3,7 @@ import { correctLocationId, normalizeLocationId, type GameMode, type Question } 
 import { shuffle } from "@/lib/shuffle";
 import { NEIGHBORS } from "@/lib/turkish-neighbors";
 import { WORLD_NEIGHBORS } from "@/lib/world-neighbors";
+import { PACK_IDS, PACKS, type PackId } from "@/lib/packs";
 
 /** Yer kimliği → komşularının kimlikleri: Türkiye'de başında sıfır olmayan plaka, dünyada ISO kodu. */
 type NeighborTable = Readonly<Record<string, readonly string[]>>;
@@ -10,6 +11,7 @@ type NeighborTable = Readonly<Record<string, readonly string[]>>;
 const TABLES: Record<GameMode, NeighborTable> = {
   turkey: Object.fromEntries(Object.entries(NEIGHBORS).map(([plate, list]) => [plate, list.map(String)])),
   world: WORLD_NEIGHBORS,
+  ...(Object.fromEntries(PACK_IDS.map((pack) => [pack, PACKS[pack].neighbors])) as Record<PackId, NeighborTable>),
 };
 
 /**

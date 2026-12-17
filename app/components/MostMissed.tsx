@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { flagUrl, formatPlate, isCapitalChoice, isFlagChoice, isPlateChoice, locationName, type LocationStat, type PlayChoice } from "@/lib/game";
 import { messages } from "@/lib/i18n";
-import { capitalOf } from "@/lib/world-capitals";
+import { locationCapital } from "@/lib/mode-text";
 
 type MostMissedProps = {
   choice: PlayChoice;
@@ -25,7 +25,7 @@ export function MostMissed({ choice, stats, missedLocationIds, className = "", m
   const showFlag = isFlagChoice(choice);
   // Başkent turunda sorulan, başkenttir; yanında ülkesi.
   const askedName = (locationId: string) => {
-    const capital = isCapitalChoice(choice) ? capitalOf(locationId) : undefined;
+    const capital = isCapitalChoice(choice) ? locationCapital(mode, locationId) : undefined;
     return capital ? `${capital} · ${locationName(mode, locationId)}` : locationName(mode, locationId);
   };
 

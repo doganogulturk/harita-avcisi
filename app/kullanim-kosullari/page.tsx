@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 /** Haritalar, ilçe sınırları, bayraklar ve yazı tipinin kaynakları; iki dilde aynı tablo. */
-function SourcesTable({ headers, rows }: { headers: [string, string, string]; rows: [string, string, string, string, string] }) {
+function SourcesTable({ headers, rows }: { headers: [string, string, string]; rows: [string, string, string, string, string, string, string] }) {
   return (
     <table>
       <thead>
@@ -62,6 +62,15 @@ function SourcesTable({ headers, rows }: { headers: [string, string, string]; ro
               CC BY-IGO
             </a>
           </td>
+        </tr>
+        <tr>
+          <td>{rows[5]}</td>
+          <td>
+            <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" rel="noreferrer" target="_blank">
+              U.S. Census Bureau (cartographic boundary files, 2024)
+            </a>
+          </td>
+          <td>{rows[6]}</td>
         </tr>
         <tr>
           <td>{rows[3]}</td>
@@ -125,7 +134,7 @@ const TURKISH = (
       Oyunun tasarımı ve kodu {DATA_CONTROLLER}&apos;e aittir. Haritalar, bayraklar ve yazı tipi aşağıdaki açık
       lisanslı kaynaklardan alınmıştır:
     </p>
-    <SourcesTable headers={["Varlık", "Kaynak", "Lisans"]} rows={["Türkiye haritası", "Dünya haritası", "Bayraklar", "Başlık yazı tipi", "İlçe sınırları (sadeleştirildi)"]} />
+    <SourcesTable headers={["Varlık", "Kaynak", "Lisans"]} rows={["Türkiye haritası", "Dünya haritası", "Bayraklar", "Başlık yazı tipi", "İlçe sınırları (sadeleştirildi)", "ABD eyalet sınırları (sadeleştirildi)", "Kamu malı"]} />
     <p>
       Haritalar oyun amacıyla kullanılır; gösterilen sınırlar resmî sınırları ya da herhangi bir siyasi görüşü temsil
       etmez.
@@ -199,7 +208,7 @@ const ENGLISH = (
       The game&apos;s design and code belong to {DATA_CONTROLLER}. The maps, flags and font come from the following
       openly licensed sources:
     </p>
-    <SourcesTable headers={["Asset", "Source", "License"]} rows={["Map of Türkiye", "World map", "Flags", "Heading font", "District boundaries (simplified)"]} />
+    <SourcesTable headers={["Asset", "Source", "License"]} rows={["Map of Türkiye", "World map", "Flags", "Heading font", "District boundaries (simplified)", "US state boundaries (simplified)", "Public domain"]} />
     <p>
       The maps are used for the purposes of the game; the borders shown don&apos;t represent official borders or any
       political position.

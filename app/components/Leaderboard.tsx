@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { BOARDS, formatTime, GAME_DURATION_MS, type BoardId, type LeaderboardEntry, type Leaderboards } from "@/lib/game";
+import { CLASSIC_BOARDS, formatTime, GAME_DURATION_MS, type BoardId, type LeaderboardEntry, type Leaderboards } from "@/lib/game";
 import { messages } from "@/lib/i18n";
 
 type LeaderboardProps = {
@@ -128,7 +128,7 @@ export function Leaderboard({
   useEffect(() => {
     selectedTabRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [boardId]);
-  const isEmptyEverywhere = BOARDS.every((board) => leaderboards[board.id].length === 0);
+  const isEmptyEverywhere = CLASSIC_BOARDS.every((board) => leaderboards[board.id].length === 0);
   const isStillLoading = isLoading ?? isEmptyEverywhere;
 
   return (
@@ -138,7 +138,7 @@ export function Leaderboard({
           dikey telefonda yazı ve iç boşluk küçülür. En dar telefonlarda sığmazsa satır yana kayar. */}
       {!hideTabs && (
         <div className={`no-scrollbar flex shrink-0 gap-0.5 overflow-x-auto rounded-full bg-slate-100 p-1 ${showTitle ? "mt-3" : ""}`} role="tablist">
-          {BOARDS.map((board) => (
+          {CLASSIC_BOARDS.map((board) => (
             <button
               aria-selected={boardId === board.id}
               className={`flex-auto rounded-full px-1.5 py-1.5 text-[11px] max-[22.5rem]:px-1 font-bold whitespace-nowrap transition sm:px-3 sm:text-sm ${boardId === board.id ? "bg-white text-cyan-700 shadow-sm" : "text-slate-500 hover:text-cyan-700"}`}
