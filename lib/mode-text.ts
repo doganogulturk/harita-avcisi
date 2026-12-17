@@ -1,5 +1,5 @@
 import { isCapitalChoice, isCodeChoice, isFlagChoice, isPlateChoice, type GameMode, type PlayChoice, type Question } from "@/lib/game";
-import { messages } from "@/lib/i18n";
+import { currentLocale, messages } from "@/lib/i18n";
 import { isPackId, packPlaceCode, packPlaceSeat } from "@/lib/packs";
 import { capitalOf } from "@/lib/world-capitals";
 
@@ -49,13 +49,13 @@ export function capitalQuestionText(mode: GameMode): { before: string; after: st
 /** Sorulan yerin başkenti (dünyada ülkenin, pakette bölümün merkezi); başkent turu değilse ya da yoksa undefined. */
 export function questionCapital(choice: PlayChoice, question: Question | undefined): string | undefined {
   if (!question || !isCapitalChoice(choice)) return undefined;
-  if ("pack" in question) return packPlaceSeat(question.pack, question.id);
+  if ("pack" in question) return packPlaceSeat(question.pack, question.id, currentLocale());
   return "code" in question ? capitalOf(question.code) : undefined;
 }
 
 /** Bir yerin başkenti, kimliğinden (şıklar, sonuç ekranı). */
 export function locationCapital(mode: GameMode, locationId: string): string | undefined {
-  if (isPackId(mode)) return packPlaceSeat(mode, locationId);
+  if (isPackId(mode)) return packPlaceSeat(mode, locationId, currentLocale());
   return mode === "world" ? capitalOf(locationId) : undefined;
 }
 

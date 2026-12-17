@@ -180,7 +180,7 @@ function packBoards(pack: PackId): { id: BoardId; readonly label: string; mode: 
     boards.push({ id: `${pack}-codes`, get label() { return `${messages().setup.maps[pack]} · ${messages().packs[pack].code}`; }, mode: pack, variant: "codes" });
   }
   if (PACKS[pack].hasSeats) {
-    boards.push({ id: `${pack}-capitals`, get label() { return `${messages().setup.maps[pack]} · ${messages().boards.capitals}`; }, mode: pack, variant: "capitals" });
+    boards.push({ id: `${pack}-capitals`, get label() { return `${messages().setup.maps[pack]} · ${messages().packs[pack].seat}`; }, mode: pack, variant: "capitals" });
   }
   return boards;
 }

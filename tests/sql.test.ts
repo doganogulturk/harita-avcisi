@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { packPlaces } from "@/lib/packs";
+import { PACK_IDS, PACKS, packPlaces } from "@/lib/packs";
 import { CAPITALS } from "@/lib/world-capitals";
 
 /**
@@ -449,5 +449,53 @@ describe("ülke paketi: ABD", () => {
     const [{ w }] = await rows<{ w: { location_id: string }[] }>(`select ${S}.my_weak_spots('us', 'codes') as w`);
     expect(w.length).toBeGreaterThan(0);
     expect(w.every((spot) => /^[a-z]{2}$/.test(spot.location_id))).toBe(true);
+  });
+});
+
+describe("ülke paketleri: yedi yeni ülke", () => {
+  const variantsOf = (pack: (typeof PACK_IDS)[number]) => ["normal", ...(PACKS[pack].hasCodes ? ["codes"] : []), ...(PACKS[pack].hasSeats ? ["capitals"] : [])];
+
+  it("türler lib/packs'teki kodlar ve merkezler modlarıyla aynı", async () => {
+    await as(A);
+    for (const pack of PACK_IDS) {
+      for (const variant of ["normal", "codes", "capitals"]) {
+        const open = variantsOf(pack).includes(variant);
+        if (open) await db.query(`select ${S}.start_ranked_round($1, $2)`, [pack, variant]);
+        else expect(await rejects(`select ${S}.start_ranked_round($1, $2)`, [pack, variant])).toMatch("Geçersiz tur");
+      }
+    }
+  });
+
+  it("havuzlar paketlerin bölümleriyle aynı", async () => {
+    for (const pack of PACK_IDS) {
+      const [{ pool }] = await rows<{ pool: string[] }>(`select ${S}.duel_pool($1, 'normal') as pool`, [pack]);
+      expect([...pool].sort()).toEqual(packPlaces(pack).map((place) => place.id).sort());
+    }
+  });
+
+  it("rakamlı ve üç harfli kimlikli turlar kaydedilir (Fransa 2A, Japonya 13, Meksika CMX)", async () => {
+    await as(A);
+    for (const pack of ["fr", "jp", "mx", "it"] as const) {
+      const [{ r }] = await rows<{ r: Started }>(`select ${S}.start_ranked_round($1, 'normal') as r`, [pack]);
+      await ageRound(r.round_id);
+      await db.query(`select ${S}.finish_round($1, 50000, $2)`, [r.round_id, answersFor(r.questions, 6)]);
+      const [result] = await rows<{ game_mode: string; score: number }>(`select game_mode, score from ${S}.game_results where user_id = $1 order by id desc limit 1`, [A]);
+      expect(result).toEqual({ game_mode: pack, score: 6 });
+    }
+  });
+
+  it("paketin dışından seçilen yer reddedilir", async () => {
+    await as(A);
+    const [{ r }] = await rows<{ r: Started }>(`select ${S}.start_ranked_round('de', 'normal') as r`);
+    await ageRound(r.round_id);
+    const answers = JSON.parse(answersFor(r.questions, 10)) as { location: string; selected: string }[];
+    answers[3].selected = "zz";
+    expect(await rejects(`select ${S}.finish_round($1, 50000, $2)`, [r.round_id, JSON.stringify(answers)])).toMatch("Geçersiz sonuç");
+  });
+
+  it("günlük meydan okuma ve düello yeni ülkeleri kabul etmez", async () => {
+    await as(A);
+    expect(await rejects(`select ${S}.start_daily_round('fr', 'normal')`)).toMatch("Geçersiz meydan okuma");
+    expect(await rejects(`select ${S}.duel_check_settings('jp', 'normal', 'snatch')`)).toMatch("Geçersiz düello ayarı");
   });
 });

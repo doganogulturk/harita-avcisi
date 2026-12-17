@@ -64,7 +64,7 @@ export function CountryPicker({ home, shown, onPick }: { home: HomeCountry; show
       <span aria-hidden="true" className="h-px flex-1 bg-white/15" />
 
       {isOpen && (
-        <div className="absolute top-full left-0 z-20 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/20" role="menu">
+        <div className="absolute top-full left-0 z-20 mt-1.5 max-h-[min(24rem,50dvh)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/20" role="menu">
           {COUNTRY_OPTIONS.map((option) => {
             const isCurrent = home !== "none" && option.id === shown;
             return (

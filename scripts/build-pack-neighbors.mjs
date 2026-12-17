@@ -11,7 +11,23 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const MIN_SHARED = 2;
-const PACKS = [{ id: "us", map: "public/maps/us.svg", out: "lib/packs/us-neighbors.ts", isolated: ["ak", "hi"], CORRECTIONS: [] }];
+/** isolated: kara komşusu olmayan bölümler (adalar); tablo bunlarla birebir tutmazsa betik durur. */
+const ISOLATED = {
+  us: ["ak", "hi"],
+  fr: [],
+  de: [],
+  it: [],
+  es: ["gc", "pm", "tf"],
+  mx: [],
+  jp: ["01", "47"],
+  br: [],
+};
+/** Düzeltmeler: [a, b, "add" | "remove", neden]. */
+const CORRECTIONS = {};
+const requested = process.argv.slice(2);
+const PACKS = Object.entries(ISOLATED)
+  .filter(([id]) => requested.length === 0 || requested.includes(id))
+  .map(([id, isolated]) => ({ id, map: `public/maps/${id}.svg`, out: `lib/packs/${id}-neighbors.ts`, isolated, CORRECTIONS: CORRECTIONS[id] ?? [] }));
 
 for (const pack of PACKS) {
   const svg = readFileSync(pack.map, "utf8");
@@ -45,7 +61,7 @@ for (const pack of PACKS) {
     process.exit(1);
   }
   const hash = createHash("sha256").update(svg).digest("hex").slice(0, 16);
-  const rows = Object.entries(neighbors).sort(([a], [b]) => a.localeCompare(b)).map(([id, list]) => `  ${id}: [${list.map((other) => `"${other}"`).join(", ")}],`).join("\n");
+  const rows = Object.entries(neighbors).sort(([a], [b]) => a.localeCompare(b)).map(([id, list]) => `  ${/^[a-z_$][\w$]*$/i.test(id) ? id : JSON.stringify(id)}: [${list.map((other) => `"${other}"`).join(", ")}],`).join("\n");
   writeFileSync(
     pack.out,
     `// Bu dosya scripts/build-pack-neighbors.mjs tarafından üretilir; elle düzenlenmez (düzeltme gerekirse betikteki CORRECTIONS'a).

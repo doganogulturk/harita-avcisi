@@ -1,3 +1,34 @@
+import type { PackId } from "@/lib/packs";
+import { packField, type PackText, packTiles, trPackText, type TrNoun, type TrWord } from "./pack-text";
+
+const EYALET: TrNoun = { noun: "eyalet", plural: "eyaletler", genitive: "eyaletin", accusative: "eyaleti", possessiveAccusative: "eyaletini", dative: "eyalete" };
+const DEPARTMAN: TrNoun = { noun: "departman", plural: "departmanlar", genitive: "departmanın", accusative: "departmanı", possessiveAccusative: "departmanını", dative: "departmana" };
+const IL: TrNoun = { noun: "il", plural: "iller", genitive: "ilin", accusative: "ili", possessiveAccusative: "ilini", dative: "ile" };
+const PREFEKTORLUK: TrNoun = {
+  noun: "prefektörlük",
+  plural: "prefektörlükler",
+  genitive: "prefektörlüğün",
+  accusative: "prefektörlüğü",
+  possessiveAccusative: "prefektörlüğünü",
+  dative: "prefektörlüğe",
+};
+const KISALTMA: TrWord = { word: "kısaltma", possessive: "kısaltması", plural: "Kısaltmalar" };
+const NUMARA: TrWord = { word: "numara", possessive: "numarası", plural: "Numaralar" };
+const BASKENT: TrWord = { word: "başkent", possessive: "başkenti", plural: "Başkentler" };
+const MERKEZ: TrWord = { word: "merkez", possessive: "merkezi", plural: "Merkezler" };
+
+/** Ülke paketleri: bölümün adı (eyalet, departman, il, prefektörlük), kodun ve merkezin adı. */
+const TR_PACKS: Record<PackId, PackText> = {
+  us: trPackText({ country: "ABD", mapLabel: "ABD eyaletleri haritası", place: EYALET, code: KISALTMA, seat: BASKENT }),
+  fr: trPackText({ country: "Fransa", mapLabel: "Fransa departmanları haritası", place: DEPARTMAN, code: NUMARA, seat: MERKEZ }),
+  de: trPackText({ country: "Almanya", mapLabel: "Almanya eyaletleri haritası", place: EYALET, seat: BASKENT }),
+  it: trPackText({ country: "İtalya", mapLabel: "İtalya illeri haritası", place: IL, code: KISALTMA }),
+  es: trPackText({ country: "İspanya", mapLabel: "İspanya illeri haritası", place: IL }),
+  mx: trPackText({ country: "Meksika", mapLabel: "Meksika eyaletleri haritası", place: EYALET, seat: BASKENT }),
+  jp: trPackText({ country: "Japonya", mapLabel: "Japonya prefektörlükleri haritası", place: PREFEKTORLUK, seat: MERKEZ }),
+  br: trPackText({ country: "Brezilya", mapLabel: "Brezilya eyaletleri haritası", place: EYALET, code: KISALTMA, seat: BASKENT }),
+};
+
 /**
  * Türkçe metinler. Yapı İngilizce sözlüğün (en.ts) şablonudur: buraya eklenen her metin en.ts'te de olmak zorundadır.
  * Değişken içeren metinler fonksiyondur.
@@ -47,33 +78,8 @@ export const tr = {
     legacyWorld: "Dünya · Tanınmış ülkeler",
     legacyWorldShort: "Tanınmış ülkeler",
   },
-  /**
-   * Ülke paketlerinin metinleri (lib/packs, docs/ULKELER.md). Mod adları setup.tiles'ta; `marked`: şıklı soruda
-   * işaretli yer için soru; komşuluk soruları Türkiye ve Dünya'dakilerle aynı biçimde (konu arada çizilir).
-   */
-  packs: {
-    us: {
-      /** Kodun adı: tur etiketi ("ABD · Kısaltma"). */
-      code: "Kısaltma",
-      notes: { name: "Eyaletin adı gelir, haritada yerini bul", code: "Kısaltma gelir, o eyaleti bul", capital: "Başkent gelir, eyaletini bul" },
-      marked: { name: "Bu hangi eyalet?", code: "Bu eyaletin kısaltması hangisi?", capital: "Bu eyaletin başkenti hangisi?" },
-      codeQuestion: "Bu kısaltma hangi eyaletin?",
-      capitalBefore: "Başkenti ",
-      capitalAfter: " olan eyalet hangisi?",
-      neighborBadge: "Komşu eyalet",
-      neighborQuestion: {
-        name: { before: "", after: " ile komşu olan hangisi?" },
-        code: { before: "", after: " ile komşu eyaletin kısaltması hangisi?" },
-        capital: { before: "", after: " ile komşu eyaletin başkenti hangisi?" },
-      },
-      neighborQuestionNot: {
-        name: "{subject} ile komşu *olmayan* hangisi?",
-        code: "{subject} ile komşu *olmayan* eyaletin kısaltması hangisi?",
-        capital: "{subject} ile komşu *olmayan* eyaletin başkenti hangisi?",
-      },
-      pool: (count: number) => `${count} eyaletin tamamından sorulur.`,
-    },
-  },
+  /** Ülke paketlerinin metinleri (lib/packs, docs/ULKELER.md); kalıplar lib/i18n/pack-text.ts'te. */
+  packs: TR_PACKS,
   continents: {
     africa: "Afrika",
     america: "Amerika",
@@ -165,7 +171,7 @@ export const tr = {
     settings: "Ayarlar",
     map: "Harita",
     promptType: "Soru tipi",
-    maps: { turkey: "Türkiye", world: "Dünya", us: "ABD" },
+    maps: { turkey: "Türkiye", world: "Dünya", ...packField(TR_PACKS, "country") },
     pickCountry: "Bir ülke seç",
     changeCountry: "Ülke değiştir",
     prompts: { name: "İsim", flag: "Bayrak", capital: "Başkent", plate: "Plaka" },
@@ -192,9 +198,7 @@ export const tr = {
       "world-hard": "Ülkeler",
       "world-flags": "Bayraklar",
       "world-capitals": "Başkentler",
-      us: "Eyaletler",
-      "us-codes": "Kısaltmalar",
-      "us-capitals": "Başkentler",
+      ...packTiles(TR_PACKS).tiles,
     },
     tileCounts: {
       turkey: (count: number) => `${count} il`,
@@ -202,9 +206,7 @@ export const tr = {
       "world-hard": (count: number) => `${count} ülke`,
       "world-flags": (count: number) => `${count} bayrak`,
       "world-capitals": (count: number) => `${count} başkent`,
-      us: (count: number) => `${count} eyalet`,
-      "us-codes": (count: number) => `${count} kısaltma`,
-      "us-capitals": (count: number) => `${count} başkent`,
+      ...packTiles(TR_PACKS).tileCounts,
     },
     answerStyle: "Nasıl oynamak istersin?",
     styleTap: "Haritaya dokun",
@@ -395,19 +397,6 @@ export const tr = {
     searchName: "İl ara",
     back: "Bölge seçimine dön",
     other: "Başka bölge",
-  },
-  /** Haritayı tamamla, ABD (/eyaletler). */
-  states: {
-    title: "Eyaletler",
-    stateCount: (count: number) => `${count} eyalet`,
-    hint: "Haritadan bir eyalete, sonra aşağıdan adına dokun. Önce adı seçmek de olur.",
-    whichName: "Seçtiğin eyalet hangisi?",
-    whereIs: (name: string) => `${name} nerede? Haritada dokun.`,
-    remaining: (count: number) => `${count} eyalet kaldı`,
-    placed: "Yerleşen eyalet",
-    searchName: "Eyalet ara",
-    back: "Ana menüye dön",
-    other: "Ana menü",
   },
   districts: {
     title: "İlçeler",
@@ -634,7 +623,7 @@ export const tr = {
     back: "Modlara dön",
     stateAria: (name: string, state: string) => `${name}: ${state}`,
   },
-  mapLabels: { turkey: "Türkiye il haritası", world: "Dünya ülkeleri haritası", us: "ABD eyaletleri haritası" },
+  mapLabels: { turkey: "Türkiye il haritası", world: "Dünya ülkeleri haritası", ...packField(TR_PACKS, "mapLabel") },
   mapErrors: { read: "Harita verisi okunamadı.", load: "Harita yüklenemedi. Lütfen sayfayı yenileyin." },
   duel: {
     homeLink: "Ana sayfa",

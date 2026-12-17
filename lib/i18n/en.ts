@@ -1,4 +1,26 @@
+import type { PackId } from "@/lib/packs";
+import { enPackText, type EnWord, packField, type PackText, packTiles } from "./pack-text";
 import { type Messages } from "./tr";
+
+const ABBREVIATION: EnWord = { word: "abbreviation", article: "an", plural: "Abbreviations" };
+const CAPITAL: EnWord = { word: "capital", article: "a", plural: "Capitals" };
+
+const EN_PACKS: Record<PackId, PackText> = {
+  us: enPackText({ country: "USA", mapLabel: "Map of the US states", place: { noun: "state", plural: "states" }, code: ABBREVIATION, seat: CAPITAL }),
+  fr: enPackText({
+    country: "France",
+    mapLabel: "Map of France's departments",
+    place: { noun: "department", plural: "departments" },
+    code: { word: "number", article: "a", plural: "Numbers" },
+    seat: { word: "prefecture", article: "a", plural: "Prefectures" },
+  }),
+  de: enPackText({ country: "Germany", mapLabel: "Map of Germany's states", place: { noun: "state", plural: "states" }, seat: CAPITAL }),
+  it: enPackText({ country: "Italy", mapLabel: "Map of Italy's provinces", place: { noun: "province", plural: "provinces" }, code: ABBREVIATION }),
+  es: enPackText({ country: "Spain", mapLabel: "Map of Spain's provinces", place: { noun: "province", plural: "provinces" } }),
+  mx: enPackText({ country: "Mexico", mapLabel: "Map of Mexico's states", place: { noun: "state", plural: "states" }, seat: CAPITAL }),
+  jp: enPackText({ country: "Japan", mapLabel: "Map of Japan's prefectures", place: { noun: "prefecture", plural: "prefectures" }, seat: CAPITAL }),
+  br: enPackText({ country: "Brazil", mapLabel: "Map of Brazil's states", place: { noun: "state", plural: "states" }, code: ABBREVIATION, seat: CAPITAL }),
+};
 
 /** İngilizce metinler; yapısı tr.ts ile aynı olmak zorundadır. */
 export const en: Messages = {
@@ -45,28 +67,7 @@ export const en: Messages = {
     legacyWorld: "World · Well-known countries",
     legacyWorldShort: "Well-known countries",
   },
-  packs: {
-    us: {
-      code: "Abbreviations",
-      notes: { name: "A state name appears, find it on the map", code: "An abbreviation appears, find that state", capital: "A capital appears, find its state" },
-      marked: { name: "Which state is this?", code: "What is this state's abbreviation?", capital: "What is this state's capital?" },
-      codeQuestion: "Which state has this abbreviation?",
-      capitalBefore: "Which state has ",
-      capitalAfter: " as its capital?",
-      neighborBadge: "Neighbouring state",
-      neighborQuestion: {
-        name: { before: "Which one borders ", after: "?" },
-        code: { before: "Which state's abbreviation borders ", after: "?" },
-        capital: { before: "Which state's capital borders ", after: "?" },
-      },
-      neighborQuestionNot: {
-        name: "Which one does *not* border {subject}?",
-        code: "Which state's abbreviation does *not* border {subject}?",
-        capital: "Which state's capital does *not* border {subject}?",
-      },
-      pool: (count: number) => `Questions come from all ${count} states.`,
-    },
-  },
+  packs: EN_PACKS,
   continents: {
     africa: "Africa",
     america: "Americas",
@@ -151,7 +152,7 @@ export const en: Messages = {
     settings: "Settings",
     map: "Map",
     promptType: "Question type",
-    maps: { turkey: "Türkiye", world: "World", us: "USA" },
+    maps: { turkey: "Türkiye", world: "World", ...packField(EN_PACKS, "country") },
     pickCountry: "Pick a country",
     changeCountry: "Change country",
     prompts: { name: "Name", flag: "Flag", capital: "Capital", plate: "Plate" },
@@ -177,9 +178,7 @@ export const en: Messages = {
       "world-hard": "Countries",
       "world-flags": "Flags",
       "world-capitals": "Capitals",
-      us: "States",
-      "us-codes": "Abbreviations",
-      "us-capitals": "Capitals",
+      ...packTiles(EN_PACKS).tiles,
     },
     tileCounts: {
       turkey: (count: number) => `${count} provinces`,
@@ -187,9 +186,7 @@ export const en: Messages = {
       "world-hard": (count: number) => `${count} countries`,
       "world-flags": (count: number) => `${count} flags`,
       "world-capitals": (count: number) => `${count} capitals`,
-      us: (count: number) => `${count} states`,
-      "us-codes": (count: number) => `${count} abbreviations`,
-      "us-capitals": (count: number) => `${count} capitals`,
+      ...packTiles(EN_PACKS).tileCounts,
     },
     answerStyle: "How do you want to play?",
     styleTap: "Tap the map",
@@ -375,18 +372,6 @@ export const en: Messages = {
     searchName: "Search provinces",
     back: "Back to regions",
     other: "Another region",
-  },
-  states: {
-    title: "States",
-    stateCount: (count: number) => `${count} ${count === 1 ? "state" : "states"}`,
-    hint: "Tap a state on the map, then its name below. Picking the name first works too.",
-    whichName: "Which state did you pick?",
-    whereIs: (name: string) => `Where is ${name}? Tap it on the map.`,
-    remaining: (count: number) => `${count} ${count === 1 ? "state" : "states"} left`,
-    placed: "States placed",
-    searchName: "Search states",
-    back: "Back to the main menu",
-    other: "Main menu",
   },
   districts: {
     title: "Districts",
@@ -612,7 +597,7 @@ export const en: Messages = {
     back: "Back to modes",
     stateAria: (name: string, state: string) => `${name}: ${state}`,
   },
-  mapLabels: { turkey: "Map of Türkiye's provinces", world: "Map of the world's countries", us: "Map of the US states" },
+  mapLabels: { turkey: "Map of Türkiye's provinces", world: "Map of the world's countries", ...packField(EN_PACKS, "mapLabel") },
   mapErrors: { read: "Couldn't read the map data.", load: "Couldn't load the map. Please refresh the page." },
   duel: {
     homeLink: "Home",

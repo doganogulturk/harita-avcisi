@@ -21,11 +21,13 @@ export function isHomeCountry(value: unknown): value is HomeCountry {
 }
 
 /** Bölge kodundan (BCP 47'nin ikinci parçası, "en-US" → "US") ev ülkesi. */
-const BY_REGION: Record<string, HomeCountry> = { TR: "turkey", US: "us" };
+const BY_REGION: Record<string, HomeCountry> = { TR: "turkey", US: "us", FR: "fr", DE: "de", IT: "it", ES: "es", MX: "mx", JP: "jp", BR: "br" };
+/** Bölgesiz dil etiketi ("ja") yalnızca tek bir ülkede konuşulan dillerde ülke söyler; İspanyolca ve Portekizce söylemez. */
+const BY_LANGUAGE: Record<string, HomeCountry> = { tr: "turkey", ja: "jp", fr: "fr", de: "de", it: "it" };
 
 /**
- * İlk açılışta ev ülkesi: önce cihazın dil listesindeki ilk bölge ("en-US" → ABD, "de-TR" → Türkiye), bölge yoksa dil
- * ("tr" → Türkiye). Bu sürümden önce oynamış oyuncu (eski harita kaydı var) Türkiye'de kalır: cihazı İngilizce diye
+ * İlk açılışta ev ülkesi: önce cihazın dil listesindeki ilk bölge ("en-US" → ABD, "de-TR" → Türkiye), bölge yoksa ilk dil
+ * ("tr" → Türkiye, "ja" → Japonya). Bu sürümden önce oynamış oyuncu (eski harita kaydı var) Türkiye'de kalır: cihazı İngilizce diye
  * alıştığı ekran değişmesin.
  */
 export function detectHomeCountry(languages: readonly string[], hasLegacyRecord: boolean): HomeCountry {
@@ -34,7 +36,8 @@ export function detectHomeCountry(languages: readonly string[], hasLegacyRecord:
     const region = tag.split(/[-_]/)[1]?.toUpperCase();
     if (region && region.length === 2) return BY_REGION[region] ?? "none";
   }
-  return languages.some((tag) => tag.toLowerCase().startsWith("tr")) ? "turkey" : "none";
+  const language = languages[0]?.split(/[-_]/)[0]?.toLowerCase();
+  return (language && BY_LANGUAGE[language]) || "none";
 }
 
 const listeners = new Set<() => void>();

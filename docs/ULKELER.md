@@ -97,30 +97,61 @@ cihaza fark olmasın diye çalışma anında değil), başkent adları Wikidata'
 4. **Veri:** Census `cb_2024_us_state_5m` `.cache/us` altına indirildi (kamu malı; Kullanım Koşulları'ndaki kaynak
    tablosunda).
 
-## Durum (17 Aralık 2026, `ulkeler` dalı; commit edildi, push edilmedi)
+## Kararlar (18 Aralık 2026)
 
-Faz 0 ve Faz 1'in kod tarafı bitti; web'de ve iPhone simülatöründe (Debug) denendi. Mağaza işleri ve geçişin
-canlıya alınması kaldı.
+- **Mağazadan önce bütün ülkeler:** ABD tek başına çıkmaz; sekiz paket (ABD + yedi ülke) ve altı yeni dilin çevirisi
+  bitince tek sürümde mağazaya (1.9.0, yalnız iOS). Ölçüm (Faz 1'deki ABD denemesi) bu yüzden ayrı yapılmaz.
+- **Seviye:** ilk sürümde her ülkenin tek ana haritası; kolay/zor seviyeler (Fransa'nın 13 région'u, İtalya'nın 20 bölgesi,
+  İspanya'nın 17 özerk bölgesi) sonra.
+- **Veri:** Natural Earth admin-1 (5.1.1, kamu malı) Fransa, Almanya, İspanya, Meksika, Japonya ve Brezilya için. İtalya
+  ISTAT'tan (1 Ocak 2026 sınırları, CC BY 4.0): Natural Earth'te Sardinya'nın 2016 öncesi illeri duruyor, 2026'dan beri
+  Sardinya'da 8 birim var, İtalya toplamı 110. İkisi de Kullanım Koşulları'ndaki kaynak tablosunda.
+- **Modlar:** kodlar modu ABD, Fransa (département numarası), İtalya (il kısaltması), Brezilya (eyalet kısaltması);
+  merkezler modu ABD, Almanya ve Meksika (eyalet başkenti), Fransa (préfecture), Japonya (県庁所在地; Tokyo'da Shinjuku),
+  Brezilya. İspanya'da yalnız iller (il kodu bilinmiyor, il merkezlerinin çoğu ille aynı adda).
+- **Türkçe adlar:** bölüm adı eyalet / departman / il / prefektörlük; yer adları Türkçe Vikipedi'deki yazılış (Bavyera,
+  Aşağı Saksonya, Floransa, Venedik, Cenova, Biskaya, Valensiya, Meksiko), yoksa yerel ad.
 
-- **Paket katmanı:** `lib/packs/` (`index.ts` kayıt, `us.ts` 50 eyalet: tr/en ad, kısaltma, başkent;
-  `us-neighbors.ts` üretilir). `GameMode = "turkey" | "world" | PackId`; soru tipi `code` yeni. Sıralamalar `us`,
-  `us-codes`, `us-capitals`; günlük, düello ve oda yalnızca `CLASSIC_BOARDS` (Türkiye + Dünya).
-- **Harita:** `npm run maps:us` → `public/maps/us.svg` (40 KB, `data-loc`, DC `class="ctx"`) ve komşuluk tablosu
-  (`scripts/build-pack-neighbors.mjs`; Four Corners komşu sayılmaz, Alaska ve Hawaii komşusuz).
-- **Arayüz:** `lib/home-country.ts` (bölgeden algılama, seçim hatırlanır); Oyna ve Antrenman'da ülke bölümünün başlığı
-  seçici (`intro/CountryPicker.tsx`), paket rengi mor; kısaltma rozeti `CodeBadge`; soru başlığında Türkçe adın yanında
-  yerel ad; moda göre soru metinleri `lib/mode-text.ts`; oyun içi "başka tur" menüsü ülke + Dünya; profilde paket
-  satırları yalnızca oynandıysa ya da ev ülkesiyse. `/eyaletler`: ABD'nin Haritayı tamamla'sı.
-- **Sunucu:** `schema.sql` güncel; tek seferlik geçiş `supabase/2026-12-ulkeler.sql` (PGlite'ta eski şemaya karşı
-  denendi, iki kez çalıştırılabilir). Paket turu yalnızca `start_ranked_round` ile açılır; eski `start_round` yolundan
-  açılan paket turu `finish_round`'da reddedilir. **Canlıda henüz çalıştırılmadı:** o zamana kadar giriş yapmış
-  oyuncunun ABD turu yerel sorularla oynanır, kaydedilmez (sonuç ekranı söyler).
-- **Testler:** `tests/packs.test.ts` (veri, harita eşleşmesi, komşuluk, ev ülkesi), `tests/sql.test.ts`'te ABD bloğu.
+## Durum (18 Aralık 2026, `ulkeler` dalı; commit edildi, push edilmedi)
 
-Sıradaki: geçişin canlıya alınması (yayından hemen önce), English (U.S.)
-mağaza sayfası ve ABD slaytları, sürüm notları.
+Sekiz paketin kod tarafı bitti; web'de denendi (ABD ayrıca iPhone simülatöründe). Sıradaki: altı dilin çevirisi.
+
+| Paket | Bölüm | Kimlik | Kodlar | Merkezler | Harita |
+|---|---|---|---|---|---|
+| ABD | 50 eyalet | posta kısaltması `ca` | Kısaltma | Başkent | Census, Alaska ve Hawaii kutucukta |
+| Fransa | 96 département | numara `75`, `2a` | Numara | Préfecture | NE, anakara + Korsika |
+| Almanya | 16 eyalet | ISO `by` | — | Başkent | NE |
+| İtalya | 110 il | plaka `mi` | Kısaltma | — | ISTAT 2026 |
+| İspanya | 50 il | ISO `m`, `se` | — | — | NE, Kanarya Adaları çerçevede sol altta |
+| Meksika | 32 eyalet | ISO `jal`, `cmx` | — | Başkent | NE, uzak adalar yok |
+| Japonya | 47 prefektörlük | JIS `01`–`47` | — | Merkez | NE, Okinawa çerçevede sol üstte, Ogasawara yok |
+| Brezilya | 27 eyalet | UF `sp` | Kısaltma | Başkent | NE, okyanus adaları yok |
+
+- **Paket katmanı:** `lib/packs/` (`index.ts` kayıt; `<paket>.ts` bölüm listesi, satır biçimi `types.ts`: yerel ad, varsa
+  İngilizce ve Türkçe ad, kod, merkez; `<paket>-neighbors.ts` üretilir). Merkez adı da dile göre (Münih / Munich).
+- **Harita:** `npm run maps:us` (Census) ve `npm run maps:packs` (`scripts/build-pack-maps.mjs`: Natural Earth ve ISTAT,
+  `.cache/` altına iner; ülkeye göre konik izdüşüm, uzak adalar atılır, Kanarya ve Okinawa çerçeveli köşeye kaydırılır)
+  + `scripts/build-pack-neighbors.mjs` (adalar komşusuz: İspanya'da Balear ve Kanarya, Japonya'da Hokkaido ve Okinawa).
+- **Metinler:** `lib/i18n/pack-text.ts` kalıpları; tr.ts ve en.ts yalnız kelimeleri (ve Türkçe ekli hallerini) verir.
+- **Arayüz:** ülke seçici dokuz ülke (menü kayar); ev ülkesi bölge koduyla (`fr-FR` → Fransa; bölgesiz `ja` → Japonya).
+  Haritayı tamamla `/bolgeler?ulke=fr` (eski `/eyaletler`), ana ekran karosu ev ülkesinin bölüm adıyla.
+- **Sunucu:** `schema.sql` sekiz paketi kapsıyor. Tek seferlik geçiş (`supabase/2026-12-ulkeler.sql`) PGlite'ta eski
+  şemaya karşı denendi, 18 Aralık 2026'da canlıda çalıştırıldı ve silindi. Paket kimlikleri `^[a-z0-9]{1,3}$`; seçilen yer paketin havuzunda olmalı
+  (`finish_round`). Tür denetimi lib/packs'teki hasCodes / hasSeats ile aynı; `tests/sql.test.ts` ikisini karşılaştırır.
+  Havuzlar haritalardan üretilir (`scripts/generate-duel-pools.mjs`).
+
+### Sıradaki: diller (DE, FR, ES, IT, JA, PT-BR)
+
+1. **Altyapı:** `Locale` iki dilden sekize; dil seçici; `PlaceName`'e dil başına ad (yerel ad o ülkenin dilinde zaten var:
+   Japonca arayüzde 北海道, Almanca arayüzde Bayern).
+2. **Arayüz metinleri:** tr.ts/en.ts yapısında altı sözlük (~850 satır); paket kalıpları her dilin dilbilgisiyle.
+3. **Dünya modu:** ülke adları CLDR'den, başkentler Wikidata'dan (CC0) dosyaya üretilir, elle denetlenir.
+4. **Diğer paketlerin bölüm adları** her dilde (ör. Almanca arayüzde Fransa'nın département'ları Fransızca kalır,
+   ABD eyaletleri Almancada Kalifornien): yerel ad + gerektiğinde dil başına istisna.
+5. **Sunucu mesajları** (`lib/i18n/server-messages.ts`) ve yasal sayfalar (en azından İngilizceye bağlantı).
+6. Sonra mağaza: her dilde sayfa ve slaytlar, sürüm 1.9.0.
 
 ## Çalışma biçimi
 
-`ulkeler` dalında; Faz 0 ve Faz 1 birlikte bitince main'e. Supabase geçişi canlıya Faz 1 yayından hemen önce
-(eski uygulama yeni türleri görmez, yeni türler eski uygulamayı bozmaz).
+`ulkeler` dalında; bütün paketler ve diller bitince main'e. Supabase geçişi canlıda (18 Aralık 2026): eski uygulama
+yeni türleri görmez, yeni türler eski uygulamayı bozmaz.

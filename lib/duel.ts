@@ -1,4 +1,4 @@
-import { messages } from "@/lib/i18n";
+import { currentLocale, messages } from "@/lib/i18n";
 import { choiceForBoard, formatPlate, questionName, type BoardVariant, type GameMode, type PlayChoice, type Question } from "@/lib/game";
 import { isPackId, packPlaceCode, packPlaces, packPlaceSeat } from "@/lib/packs";
 import { provinces } from "@/lib/turkish-plates";
@@ -88,7 +88,7 @@ export function locationLabel(mode: GameMode, variant: BoardVariant, locationId:
   if ("pack" in question) {
     const name = questionName(question);
     if (variant === "codes") return `${packPlaceCode(question.pack, question.id)} ${name}`;
-    const seat = variant === "capitals" ? packPlaceSeat(question.pack, question.id) : undefined;
+    const seat = variant === "capitals" ? packPlaceSeat(question.pack, question.id, currentLocale()) : undefined;
     return seat ? `${seat} · ${name}` : name;
   }
   const capital = variant === "capitals" ? capitalOf(question.code) : undefined;

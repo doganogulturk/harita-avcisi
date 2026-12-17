@@ -5,6 +5,7 @@ import { GAME_DURATION_SECONDS, QUESTIONS_PER_ROUND } from "@/lib/game";
 import { useHomeCountry } from "@/lib/home-country";
 import { messages } from "@/lib/i18n";
 import { type IntroGame } from "@/lib/intro-preferences";
+import { isPackId, type PackId } from "@/lib/packs";
 import { dailyProgress, hoursMinutes, useNextDailyCountdown } from "./DailyChallenge";
 import { gameInfo, GameIcon, groupInfo } from "./games";
 import { type DailyStatus } from "@/lib/daily";
@@ -32,6 +33,7 @@ type ModeGridProps = {
 export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGridProps) {
   const { home } = messages();
   const homeCountry = useHomeCountry();
+  const puzzlePack: PackId = isPackId(homeCountry) ? homeCountry : "us";
   const delay = (step: number) => ({ "--intro-delay": `${introDelayMs + introStepMs * step}ms` }) as React.CSSProperties;
 
   return (
@@ -52,7 +54,8 @@ export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGri
             </h2>
             <p className="truncate text-[11px] font-semibold text-cyan-100/60 max-[24rem]:hidden lg:text-sm">{home.mapGamesNote}</p>
           </div>
-          {/* Karolar ev ülkesine göre: Türkiye'de Ülkeler, İller, İlçeler; ABD'de (ve ev ülkesi yokken önerilen ABD'de) Ülkeler, Eyaletler. */}
+          {/* Karolar ev ülkesine göre: Türkiye'de Ülkeler, İller, İlçeler; ülke paketinde Ülkeler ve paketin bölümleri
+              (ABD'de Eyaletler, Fransa'da Departmanlar); ev ülkesi yokken önerilen ABD'ninkiler. */}
           {homeCountry === "turkey" ? (
             <div className="grid grid-cols-3 gap-2 lg:gap-3">
               <MapTile href="/ulkeler" kind="countries" />
@@ -62,7 +65,7 @@ export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGri
           ) : (
             <div className="grid grid-cols-2 gap-2 lg:gap-3">
               <MapTile href="/ulkeler" kind="countries" />
-              <MapTile href="/eyaletler" kind="states" />
+              <MapTile href={`/bolgeler?ulke=${puzzlePack}`} kind="states" title={messages().packs[puzzlePack].puzzle.title} />
             </div>
           )}
         </section>
@@ -237,16 +240,18 @@ const MAP_TILES = {
   },
 };
 
-/** Ülkeler (/ulkeler), İller (/iller) ya da İlçeler (/ilceler): haritanın bütün parçalarını yerine yerleştirme. */
-function MapTile({ kind, href }: { kind: keyof typeof MAP_TILES; href: string }) {
-  const text = messages()[kind];
+/**
+ * Ülkeler (/ulkeler), İller (/iller), İlçeler (/ilceler) ya da bir ülke paketinin bölümleri (/bolgeler?ulke=fr):
+ * haritanın bütün parçalarını yerine yerleştirme. Paketin karosunun adı pakettendir (title).
+ */
+function MapTile({ kind, href, title }: { kind: keyof typeof MAP_TILES; href: string; title?: string }) {
   const tile = MAP_TILES[kind];
   return (
     <Link className={`${TILE_CLASS} ${STACKED_TILE} ${tile.color} text-white`} href={href}>
       <svg aria-hidden="true" className="h-6 w-6 shrink-0 short:h-5 short:w-5 max-[23rem]:h-5 max-[23rem]:w-5 lg:h-10 lg:w-10" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
         {tile.icon}
       </svg>
-      <span className={TITLE_CLASS}>{text.title}</span>
+      <span className={TITLE_CLASS}>{title ?? messages()[kind as Exclude<typeof kind, "states">].title}</span>
     </Link>
   );
 }

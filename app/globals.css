@@ -137,6 +137,18 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
+/* Ülke paketlerinde yerinden taşınan bölümlerin (Kanarya Adaları, Okinawa) çerçevesi: yalnızca çizgi, tıklanmaz. */
+.map path.frame,
+.map-preview path.frame,
+.puzzle-map path.frame {
+  fill: none;
+  stroke: #7fa9ba;
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
 /* Kıta antrenmanında seçilen kıtanın dışında kalan ülkeler: yön bulmak için görünür, ama tıklanamaz. */
 .map .map-inactive {
   fill: #e3eaf0;

@@ -12,8 +12,8 @@ create table if not exists do_harita_avcisi.game_results (
   user_id uuid not null references auth.users(id) on delete cascade,
   display_name text not null default 'Oyuncu',
   avatar_url text,
-  -- 'us': ülke paketi (docs/ULKELER.md); 'codes' paketlerin kodlar turu (ABD'de eyalet kısaltmaları).
-  game_mode text not null default 'turkey' check (game_mode in ('turkey', 'world', 'us')),
+  -- 'us', 'fr'…: ülke paketleri (lib/packs, docs/ULKELER.md); 'codes' paketlerin kodlar turu (ABD'de eyalet kısaltması).
+  game_mode text not null default 'turkey' check (game_mode in ('turkey', 'world', 'us', 'fr', 'de', 'it', 'es', 'mx', 'jp', 'br')),
   variant text not null default 'normal' check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals', 'codes')),
   score smallint not null check (score between 0 and 10),
   duration_ms integer not null check (duration_ms >= 0),
@@ -47,7 +47,7 @@ using (true);
 create table if not exists do_harita_avcisi.game_rounds (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  game_mode text not null check (game_mode in ('turkey', 'world', 'us')),
+  game_mode text not null check (game_mode in ('turkey', 'world', 'us', 'fr', 'de', 'it', 'es', 'mx', 'jp', 'br')),
   variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals', 'codes')),
   started_at timestamptz not null default now(),
   finished_at timestamptz
@@ -90,12 +90,16 @@ begin
     raise exception 'Tur başlatmak için giriş gerekir.';
   end if;
 
-  -- Plaka ve isim Türkiye'de; isim (Normal / Zor), bayrak ve başkent dünyada sorulur. Ülke paketinde (ABD) isim, kod
-  -- (eyalet kısaltması) ve merkez (eyalet başkenti); paket turu yalnızca start_ranked_round ile açılır (finish_round).
+  -- Plaka ve isim Türkiye'de; isim (Normal / Zor), bayrak ve başkent dünyada sorulur. Ülke paketinde isim, varsa kod
+  -- (ABD/Brezilya eyalet kısaltması, Fransa département numarası, İtalya il kısaltması) ve varsa merkez (eyalet başkenti,
+  -- préfecture); lib/packs'teki hasCodes / hasSeats ile aynı. Paket turu yalnızca start_ranked_round ile açılır.
   if not (
     (p_game_mode = 'turkey' and p_variant in ('normal', 'plates'))
     or (p_game_mode = 'world' and p_variant in ('normal', 'hard', 'flags', 'capitals'))
-    or (p_game_mode = 'us' and p_variant in ('normal', 'codes', 'capitals'))
+    or (p_game_mode in ('us', 'fr', 'br') and p_variant in ('normal', 'codes', 'capitals'))
+    or (p_game_mode = 'it' and p_variant in ('normal', 'codes'))
+    or (p_game_mode in ('de', 'mx', 'jp') and p_variant in ('normal', 'capitals'))
+    or (p_game_mode = 'es' and p_variant = 'normal')
   ) then
     raise exception 'Geçersiz tur: % / %', p_game_mode, p_variant;
   end if;
@@ -220,9 +224,14 @@ begin
     raise exception 'Geçersiz sonuç.';
   end if;
 
-  -- Türkiye'de 1-81 arası plaka, dünyada iki harfli ülke kodu, ABD'de küçük harfli eyalet kısaltması. Bir turda aynı yer
-  -- iki kez sorulmaz.
-  v_id_pattern := case v_round.game_mode when 'turkey' then '^([1-9]|[1-7][0-9]|8[01])$' else '^[a-z]{2}$' end;
+  -- Türkiye'de 1-81 arası plaka, dünyada iki harfli ülke kodu, ülke paketinde bölümün küçük harfli kimliği (ABD'de "ca",
+  -- Fransa'da "2a", Japonya'da "13", Meksika'da "cmx"; aşağıda paketin bölümlerinden biri mi diye de bakılır). Bir turda
+  -- aynı yer iki kez sorulmaz.
+  v_id_pattern := case v_round.game_mode
+    when 'turkey' then '^([1-9]|[1-7][0-9]|8[01])$'
+    when 'world' then '^[a-z]{2}$'
+    else '^[a-z0-9]{1,3}$'
+  end;
   if exists (
     select 1
     from jsonb_array_elements(p_answers) as answer
@@ -236,7 +245,15 @@ begin
   end if;
 
   -- Ülke paketlerinin turları yeni yoldan (start_ranked_round) açılır; soruları sunucuda seçilmemiş paket turu kaydedilmez.
-  if v_round.game_mode not in ('turkey', 'world') and v_round.questions is null then
+  -- Seçilen yer de paketin bölümlerinden biri olmalı.
+  if v_round.game_mode not in ('turkey', 'world') and (
+    v_round.questions is null
+    or exists (
+      select 1
+      from jsonb_array_elements(p_answers) as answer
+      where not ((answer ->> 'selected') = any (do_harita_avcisi.duel_pool(v_round.game_mode, v_round.variant)))
+    )
+  ) then
     raise exception 'Geçersiz sonuç.';
   end if;
 
@@ -678,8 +695,8 @@ revoke all on do_harita_avcisi.duel_answers from anon, authenticated;
 -- duel_pool:başla (scripts/generate-duel-pools.mjs üretir; elle düzenlemeyin)
 -- Düello sorularının seçildiği havuzlar. Türkiye'de 81 il (plaka), dünyada lib/world-countries.ts'teki
 -- Normal havuzu (58 ülke) ya da tamamı (179 ülke); Bayrak düellosu tamamından, Başkent düellosu
--- lib/world-capitals.ts'te başkenti olan 174 ülkeden sorulur. Ülke paketi ABD'de (yalnızca yarış turu) her
--- türde lib/packs/us.ts'teki 50 eyaletin hepsi.
+-- lib/world-capitals.ts'te başkenti olan 174 ülkeden sorulur. Ülke paketlerinde (yalnızca yarış turu) her
+-- türde paketin bütün bölümleri (us 50, de 16, fr 96, it 110, es 50, mx 32, br 27, jp 47).
 create or replace function do_harita_avcisi.duel_pool(p_game_mode text, p_variant text)
 returns text[]
 language sql
@@ -689,10 +706,49 @@ as $$
   select case
     when p_game_mode = 'turkey' then array(select plate::text from generate_series(1, 81) as plate)
     when p_game_mode = 'us' then array[
-      'al', 'ak', 'az', 'ar', 'ca', 'co', 'ct', 'de', 'fl', 'ga', 'hi', 'id', 'il', 'in', 'ia', 'ks',
-      'ky', 'la', 'me', 'md', 'ma', 'mi', 'mn', 'ms', 'mo', 'mt', 'ne', 'nv', 'nh', 'nj', 'nm', 'ny',
-      'nc', 'nd', 'oh', 'ok', 'or', 'pa', 'ri', 'sc', 'sd', 'tn', 'tx', 'ut', 'vt', 'va', 'wa', 'wv',
-      'wi', 'wy'
+      'ak', 'al', 'ar', 'az', 'ca', 'co', 'ct', 'de', 'fl', 'ga', 'hi', 'ia', 'id', 'il', 'in', 'ks',
+      'ky', 'la', 'ma', 'md', 'me', 'mi', 'mn', 'mo', 'ms', 'mt', 'nc', 'nd', 'ne', 'nh', 'nj', 'nm',
+      'nv', 'ny', 'oh', 'ok', 'or', 'pa', 'ri', 'sc', 'sd', 'tn', 'tx', 'ut', 'va', 'vt', 'wa', 'wi',
+      'wv', 'wy'
+    ]
+    when p_game_mode = 'de' then array[
+      'bb', 'be', 'bw', 'by', 'hb', 'he', 'hh', 'mv', 'ni', 'nw', 'rp', 'sh', 'sl', 'sn', 'st', 'th'
+    ]
+    when p_game_mode = 'fr' then array[
+      '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16',
+      '17', '18', '19', '21', '22', '23', '24', '25', '26', '27', '28', '29', '2a', '2b', '30', '31',
+      '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47',
+      '48', '49', '50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63',
+      '64', '65', '66', '67', '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79',
+      '80', '81', '82', '83', '84', '85', '86', '87', '88', '89', '90', '91', '92', '93', '94', '95'
+    ]
+    when p_game_mode = 'it' then array[
+      'ag', 'al', 'an', 'ao', 'ap', 'aq', 'ar', 'at', 'av', 'ba', 'bg', 'bi', 'bl', 'bn', 'bo', 'br',
+      'bs', 'bt', 'bz', 'ca', 'cb', 'ce', 'ch', 'ci', 'cl', 'cn', 'co', 'cr', 'cs', 'ct', 'cz', 'en',
+      'fc', 'fe', 'fg', 'fi', 'fm', 'fr', 'ge', 'go', 'gr', 'im', 'is', 'kr', 'lc', 'le', 'li', 'lo',
+      'lt', 'lu', 'mb', 'mc', 'me', 'mi', 'mn', 'mo', 'ms', 'mt', 'na', 'no', 'nu', 'og', 'or', 'ot',
+      'pa', 'pc', 'pd', 'pe', 'pg', 'pi', 'pn', 'po', 'pr', 'pt', 'pu', 'pv', 'pz', 'ra', 'rc', 're',
+      'rg', 'ri', 'rm', 'rn', 'ro', 'sa', 'si', 'so', 'sp', 'sr', 'ss', 'sv', 'ta', 'te', 'tn', 'to',
+      'tp', 'tr', 'ts', 'tv', 'ud', 'va', 'vb', 'vc', 've', 'vi', 'vr', 'vs', 'vt', 'vv'
+    ]
+    when p_game_mode = 'es' then array[
+      'a', 'ab', 'al', 'av', 'b', 'ba', 'bi', 'bu', 'c', 'ca', 'cc', 'co', 'cr', 'cs', 'cu', 'gc',
+      'gi', 'gr', 'gu', 'h', 'hu', 'j', 'l', 'le', 'lo', 'lu', 'm', 'ma', 'mu', 'na', 'o', 'or',
+      'p', 'pm', 'po', 's', 'sa', 'se', 'sg', 'so', 'ss', 't', 'te', 'tf', 'to', 'v', 'va', 'vi',
+      'z', 'za'
+    ]
+    when p_game_mode = 'mx' then array[
+      'agu', 'bcn', 'bcs', 'cam', 'chh', 'chp', 'cmx', 'coa', 'col', 'dur', 'gro', 'gua', 'hid', 'jal', 'mex', 'mic',
+      'mor', 'nay', 'nle', 'oax', 'pue', 'que', 'roo', 'sin', 'slp', 'son', 'tab', 'tam', 'tla', 'ver', 'yuc', 'zac'
+    ]
+    when p_game_mode = 'br' then array[
+      'ac', 'al', 'am', 'ap', 'ba', 'ce', 'df', 'es', 'go', 'ma', 'mg', 'ms', 'mt', 'pa', 'pb', 'pe',
+      'pi', 'pr', 'rj', 'rn', 'ro', 'rr', 'rs', 'sc', 'se', 'sp', 'to'
+    ]
+    when p_game_mode = 'jp' then array[
+      '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16',
+      '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32',
+      '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47'
     ]
     when p_variant = 'normal' then array[
       'de', 'us', 'ar', 'au', 'at', 'az', 'be', 'ae', 'gb', 'br', 'bg', 'cz', 'cn', 'dk', 'id', 'ma',
@@ -1893,7 +1949,10 @@ begin
   if not (
     (p_game_mode = 'turkey' and p_variant in ('normal', 'plates'))
     or (p_game_mode = 'world' and p_variant in ('hard', 'flags', 'capitals'))
-    or (p_game_mode = 'us' and p_variant in ('normal', 'codes', 'capitals'))
+    or (p_game_mode in ('us', 'fr', 'br') and p_variant in ('normal', 'codes', 'capitals'))
+    or (p_game_mode = 'it' and p_variant in ('normal', 'codes'))
+    or (p_game_mode in ('de', 'mx', 'jp') and p_variant in ('normal', 'capitals'))
+    or (p_game_mode = 'es' and p_variant = 'normal')
   ) then
     raise exception 'Geçersiz mod: % / %', p_game_mode, p_variant;
   end if;

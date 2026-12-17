@@ -12,10 +12,19 @@ const capitalsSource = readFileSync(new URL("../lib/world-capitals.ts", import.m
 const capitalCodes = new Set([...capitalsSource.matchAll(/^  ([a-z]{2}): "/gm)].map(([, code]) => code));
 if (capitalCodes.size === 0) throw new Error("lib/world-capitals.ts içinde başkent bulunamadı.");
 
-// Ülke paketleri (docs/ULKELER.md): bölümlerin hepsi her türde sorulur (ABD'de 50 eyaletin hepsinin kısaltması ve başkenti var).
-const usSource = readFileSync(new URL("../lib/packs/us.ts", import.meta.url), "utf8");
-const usStates = [...usSource.matchAll(/\{ id: "([a-z]{2})", en: /g)].map(([, id]) => id);
-if (usStates.length !== 50) throw new Error(`lib/packs/us.ts içinde 50 eyalet bekleniyordu, ${usStates.length} bulundu.`);
+// Ülke paketleri (docs/ULKELER.md): bölümlerin hepsi her türde sorulur (kodu ya da merkezi olan pakette her bölümün kodu ve
+// merkezi var). Bölümler paketin haritasından okunur (public/maps/<paket>.svg, data-loc); tests/packs.test.ts haritanın
+// lib/packs'teki listeyle birebir aynı olduğuna bakar. Sıra lib/packs/index.ts'teki PACK_IDS'le aynı.
+const PACKS = ["us", "de", "fr", "it", "es", "mx", "br", "jp"];
+const COUNTS = { us: 50, de: 16, fr: 96, it: 110, es: 50, mx: 32, br: 27, jp: 47 };
+const packPlaces = Object.fromEntries(
+  PACKS.map((pack) => {
+    const svg = readFileSync(new URL(`../public/maps/${pack}.svg`, import.meta.url), "utf8");
+    const ids = [...svg.matchAll(/data-loc="([a-z0-9]{1,3})"/g)].map(([, id]) => id).sort();
+    if (ids.length !== COUNTS[pack]) throw new Error(`public/maps/${pack}.svg içinde ${COUNTS[pack]} bölüm bekleniyordu, ${ids.length} bulundu.`);
+    return [pack, ids];
+  }),
+);
 
 const sqlArray = (codes) => {
   const lines = [];
@@ -33,8 +42,8 @@ const capitals = all.filter((code) => capitalCodes.has(code));
 const block = `-- duel_pool:başla (scripts/generate-duel-pools.mjs üretir; elle düzenlemeyin)
 -- Düello sorularının seçildiği havuzlar. Türkiye'de 81 il (plaka), dünyada lib/world-countries.ts'teki
 -- Normal havuzu (${common.length} ülke) ya da tamamı (${all.length} ülke); Bayrak düellosu tamamından, Başkent düellosu
--- lib/world-capitals.ts'te başkenti olan ${capitals.length} ülkeden sorulur. Ülke paketi ABD'de (yalnızca yarış turu) her
--- türde lib/packs/us.ts'teki ${usStates.length} eyaletin hepsi.
+-- lib/world-capitals.ts'te başkenti olan ${capitals.length} ülkeden sorulur. Ülke paketlerinde (yalnızca yarış turu) her
+-- türde paketin bütün bölümleri (${PACKS.map((pack) => `${pack} ${packPlaces[pack].length}`).join(", ")}).
 create or replace function do_harita_avcisi.duel_pool(p_game_mode text, p_variant text)
 returns text[]
 language sql
@@ -43,8 +52,7 @@ set search_path = ''
 as $$
   select case
     when p_game_mode = 'turkey' then array(select plate::text from generate_series(1, 81) as plate)
-    when p_game_mode = 'us' then ${sqlArray(usStates)}
-    when p_variant = 'normal' then ${sqlArray(common)}
+${PACKS.map((pack) => `    when p_game_mode = '${pack}' then ${sqlArray(packPlaces[pack])}\n`).join("")}    when p_variant = 'normal' then ${sqlArray(common)}
     when p_variant = 'capitals' then ${sqlArray(capitals)}
     else ${sqlArray(all)}
   end;
@@ -56,4 +64,4 @@ const schema = readFileSync(schemaUrl, "utf8");
 const pattern = /-- duel_pool:başla[\s\S]*?-- duel_pool:bitir/;
 if (!pattern.test(schema)) throw new Error("schema.sql içinde duel_pool bloğu bulunamadı.");
 writeFileSync(schemaUrl, schema.replace(pattern, () => block));
-console.log(`duel_pool güncellendi: ${common.length} Normal, ${capitals.length} Başkent, ${all.length} toplam ülke, ${usStates.length} eyalet.`);
+console.log(`duel_pool güncellendi: ${common.length} Normal, ${capitals.length} Başkent, ${all.length} toplam ülke, ${PACKS.map((pack) => `${packPlaces[pack].length} ${pack}`).join(", ")}.`);

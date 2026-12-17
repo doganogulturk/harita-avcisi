@@ -50,7 +50,7 @@ Ad, düello/oda kodu, cevaplanan yerler ve serbest metin **gönderilmez**. Sunuc
 | `tur_basladi` | Tur başlayınca | `tur` (`oyna`/`antrenman`/`gunluk`), `harita` (`turkiye`/`dunya`), `gosterim` (`ad`/`plaka`/`bayrak`/`baskent`), `bicim` (`harita`/`sikli`/`komsuluk`), `kita`, `odak` | `app/page.tsx` |
 | `tur_bitti` | Sonuç ekranı açılınca | yukarıdakiler + `dogru`, `soru`, `sure_ms`, `sure_doldu` | `app/page.tsx` |
 | `tur_birakildi` | Oynanırken ana ekrana ya da başka tura geçilince | yukarıdakiler + `soru` (cevaplanan) | `app/page.tsx` |
-| `bulmaca_basladi` / `bulmaca_bitti` | Haritayı tamamla: ilk dokunuş / son parça | `tur` (`iller`/`ulkeler`/`ilceler`), `kume` (bölge, kıta, `all`), `il` (ilçelerde plaka); bitişte `sure_ms`, `hata` | `MapPuzzle.tsx` |
+| `bulmaca_basladi` / `bulmaca_bitti` | Haritayı tamamla: ilk dokunuş / son parça | `tur` (`iller`/`ulkeler`/`ilceler`/`bolgeler`), `kume` (bölge, kıta, `all`; `bolgeler`de ülke paketi: `us`, `fr`…), `il` (ilçelerde plaka); bitişte `sure_ms`, `hata` | `MapPuzzle.tsx` |
 | `duello_kuruldu` | Düello kurulunca | `harita`, `gosterim`, `kural` | `DuelSetup.tsx` |
 | `duello_katildi` | Rakip davetle lobiye gelince | `harita`, `gosterim` | `lib/hooks/useDuel.ts` |
 | `duello_bitti` | İzlenen düello bitince | `harita`, `gosterim`, `sonuc` (`kazandi`/`kaybetti`/`berabere`) | `lib/hooks/useDuel.ts` |

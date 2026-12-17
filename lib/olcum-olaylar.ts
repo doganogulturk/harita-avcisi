@@ -28,7 +28,7 @@ export type Olay = (typeof OLAYLAR)[number];
 export type Harita = "turkiye" | "dunya" | PackId;
 export type Gosterim = "ad" | "plaka" | "bayrak" | "baskent" | "kod";
 export type GirisDurumu = "girissiz" | "misafir" | "hesap";
-export type BulmacaTuru = "iller" | "ulkeler" | "ilceler" | "eyaletler";
+export type BulmacaTuru = "iller" | "ulkeler" | "ilceler" | "bolgeler";
 export type PaylasimYeri = "sonuc" | "gunluk" | "duello" | "oda";
 
 export type TurOzellikleri = {

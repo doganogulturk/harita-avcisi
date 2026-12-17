@@ -1,0 +1,57 @@
+import type { PlaceRow } from "./types";
+
+/**
+ * Japonya paketi: 47 prefektür (都道府県). Kimlik JIS/ISO 3166-2 numarasıdır ("13" Tokyo); sıra kuzeyden güneye.
+ * Merkez prefektür merkezidir (県庁所在地; Tokyo'da Shinjuku). Yerel ad Japonca, İngilizce ve Türkçe Hepburn
+ * yazımı (uzun ünlü işaretsiz: Hokkaido, Kyoto). Halkın bildiği bir prefektür kodu olmadığı için kodlar modu yok.
+ * Okinawa haritanın sol üstünde çerçeve içinde; Ogasawara ve Daitō adaları çizilmez. Harita: public/maps/jp.svg.
+ */
+export const JP_PLACES: PlaceRow[] = [
+  { id: "01", local: "北海道", en: "Hokkaido", seat: { local: "札幌市", en: "Sapporo" } },
+  { id: "02", local: "青森県", en: "Aomori", seat: { local: "青森市", en: "Aomori" } },
+  { id: "03", local: "岩手県", en: "Iwate", seat: { local: "盛岡市", en: "Morioka" } },
+  { id: "04", local: "宮城県", en: "Miyagi", seat: { local: "仙台市", en: "Sendai" } },
+  { id: "05", local: "秋田県", en: "Akita", seat: { local: "秋田市", en: "Akita" } },
+  { id: "06", local: "山形県", en: "Yamagata", seat: { local: "山形市", en: "Yamagata" } },
+  { id: "07", local: "福島県", en: "Fukushima", seat: { local: "福島市", en: "Fukushima" } },
+  { id: "08", local: "茨城県", en: "Ibaraki", seat: { local: "水戸市", en: "Mito" } },
+  { id: "09", local: "栃木県", en: "Tochigi", seat: { local: "宇都宮市", en: "Utsunomiya" } },
+  { id: "10", local: "群馬県", en: "Gunma", seat: { local: "前橋市", en: "Maebashi" } },
+  { id: "11", local: "埼玉県", en: "Saitama", seat: { local: "さいたま市", en: "Saitama" } },
+  { id: "12", local: "千葉県", en: "Chiba", seat: { local: "千葉市", en: "Chiba" } },
+  { id: "13", local: "東京都", en: "Tokyo", seat: { local: "新宿区", en: "Shinjuku" } },
+  { id: "14", local: "神奈川県", en: "Kanagawa", seat: { local: "横浜市", en: "Yokohama" } },
+  { id: "15", local: "新潟県", en: "Niigata", seat: { local: "新潟市", en: "Niigata" } },
+  { id: "16", local: "富山県", en: "Toyama", seat: { local: "富山市", en: "Toyama" } },
+  { id: "17", local: "石川県", en: "Ishikawa", seat: { local: "金沢市", en: "Kanazawa" } },
+  { id: "18", local: "福井県", en: "Fukui", seat: { local: "福井市", en: "Fukui" } },
+  { id: "19", local: "山梨県", en: "Yamanashi", seat: { local: "甲府市", en: "Kofu" } },
+  { id: "20", local: "長野県", en: "Nagano", seat: { local: "長野市", en: "Nagano" } },
+  { id: "21", local: "岐阜県", en: "Gifu", seat: { local: "岐阜市", en: "Gifu" } },
+  { id: "22", local: "静岡県", en: "Shizuoka", seat: { local: "静岡市", en: "Shizuoka" } },
+  { id: "23", local: "愛知県", en: "Aichi", seat: { local: "名古屋市", en: "Nagoya" } },
+  { id: "24", local: "三重県", en: "Mie", seat: { local: "津市", en: "Tsu" } },
+  { id: "25", local: "滋賀県", en: "Shiga", seat: { local: "大津市", en: "Otsu" } },
+  { id: "26", local: "京都府", en: "Kyoto", seat: { local: "京都市", en: "Kyoto" } },
+  { id: "27", local: "大阪府", en: "Osaka", seat: { local: "大阪市", en: "Osaka" } },
+  { id: "28", local: "兵庫県", en: "Hyogo", seat: { local: "神戸市", en: "Kobe" } },
+  { id: "29", local: "奈良県", en: "Nara", seat: { local: "奈良市", en: "Nara" } },
+  { id: "30", local: "和歌山県", en: "Wakayama", seat: { local: "和歌山市", en: "Wakayama" } },
+  { id: "31", local: "鳥取県", en: "Tottori", seat: { local: "鳥取市", en: "Tottori" } },
+  { id: "32", local: "島根県", en: "Shimane", seat: { local: "松江市", en: "Matsue" } },
+  { id: "33", local: "岡山県", en: "Okayama", seat: { local: "岡山市", en: "Okayama" } },
+  { id: "34", local: "広島県", en: "Hiroshima", seat: { local: "広島市", en: "Hiroshima" } },
+  { id: "35", local: "山口県", en: "Yamaguchi", seat: { local: "山口市", en: "Yamaguchi" } },
+  { id: "36", local: "徳島県", en: "Tokushima", seat: { local: "徳島市", en: "Tokushima" } },
+  { id: "37", local: "香川県", en: "Kagawa", seat: { local: "高松市", en: "Takamatsu" } },
+  { id: "38", local: "愛媛県", en: "Ehime", seat: { local: "松山市", en: "Matsuyama" } },
+  { id: "39", local: "高知県", en: "Kochi", seat: { local: "高知市", en: "Kochi" } },
+  { id: "40", local: "福岡県", en: "Fukuoka", seat: { local: "福岡市", en: "Fukuoka" } },
+  { id: "41", local: "佐賀県", en: "Saga", seat: { local: "佐賀市", en: "Saga" } },
+  { id: "42", local: "長崎県", en: "Nagasaki", seat: { local: "長崎市", en: "Nagasaki" } },
+  { id: "43", local: "熊本県", en: "Kumamoto", seat: { local: "熊本市", en: "Kumamoto" } },
+  { id: "44", local: "大分県", en: "Oita", seat: { local: "大分市", en: "Oita" } },
+  { id: "45", local: "宮崎県", en: "Miyazaki", seat: { local: "宮崎市", en: "Miyazaki" } },
+  { id: "46", local: "鹿児島県", en: "Kagoshima", seat: { local: "鹿児島市", en: "Kagoshima" } },
+  { id: "47", local: "沖縄県", en: "Okinawa", seat: { local: "那覇市", en: "Naha" } },
+];

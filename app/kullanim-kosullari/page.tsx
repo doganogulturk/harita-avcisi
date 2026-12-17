@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 /** Haritalar, ilçe sınırları, bayraklar ve yazı tipinin kaynakları; iki dilde aynı tablo. */
-function SourcesTable({ headers, rows }: { headers: [string, string, string]; rows: [string, string, string, string, string, string, string] }) {
+function SourcesTable({ headers, rows }: { headers: [string, string, string]; rows: [string, string, string, string, string, string, string, string, string] }) {
   return (
     <table>
       <thead>
@@ -73,6 +73,28 @@ function SourcesTable({ headers, rows }: { headers: [string, string, string]; ro
           <td>{rows[6]}</td>
         </tr>
         <tr>
+          <td>{rows[7]}</td>
+          <td>
+            <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/" rel="noreferrer" target="_blank">
+              Natural Earth (admin-1, 5.1.1)
+            </a>
+          </td>
+          <td>{rows[6]}</td>
+        </tr>
+        <tr>
+          <td>{rows[8]}</td>
+          <td>
+            <a href="https://www.istat.it/it/archivio/222527" rel="noreferrer" target="_blank">
+              ISTAT (Confini delle unità amministrative a fini statistici, 2026)
+            </a>
+          </td>
+          <td>
+            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">
+              CC BY 4.0
+            </a>
+          </td>
+        </tr>
+        <tr>
           <td>{rows[3]}</td>
           <td>
             <a href="https://fonts.google.com/specimen/Stack+Sans+Notch" rel="noreferrer" target="_blank">
@@ -134,7 +156,7 @@ const TURKISH = (
       Oyunun tasarımı ve kodu {DATA_CONTROLLER}&apos;e aittir. Haritalar, bayraklar ve yazı tipi aşağıdaki açık
       lisanslı kaynaklardan alınmıştır:
     </p>
-    <SourcesTable headers={["Varlık", "Kaynak", "Lisans"]} rows={["Türkiye haritası", "Dünya haritası", "Bayraklar", "Başlık yazı tipi", "İlçe sınırları (sadeleştirildi)", "ABD eyalet sınırları (sadeleştirildi)", "Kamu malı"]} />
+    <SourcesTable headers={["Varlık", "Kaynak", "Lisans"]} rows={["Türkiye haritası", "Dünya haritası", "Bayraklar", "Başlık yazı tipi", "İlçe sınırları (sadeleştirildi)", "ABD eyalet sınırları (sadeleştirildi)", "Kamu malı", "Fransa, Almanya, İspanya, Meksika, Japonya ve Brezilya sınırları (sadeleştirildi)", "İtalya il sınırları (sadeleştirildi)"]} />
     <p>
       Haritalar oyun amacıyla kullanılır; gösterilen sınırlar resmî sınırları ya da herhangi bir siyasi görüşü temsil
       etmez.
@@ -208,7 +230,7 @@ const ENGLISH = (
       The game&apos;s design and code belong to {DATA_CONTROLLER}. The maps, flags and font come from the following
       openly licensed sources:
     </p>
-    <SourcesTable headers={["Asset", "Source", "License"]} rows={["Map of Türkiye", "World map", "Flags", "Heading font", "District boundaries (simplified)", "US state boundaries (simplified)", "Public domain"]} />
+    <SourcesTable headers={["Asset", "Source", "License"]} rows={["Map of Türkiye", "World map", "Flags", "Heading font", "District boundaries (simplified)", "US state boundaries (simplified)", "Public domain", "Boundaries of France, Germany, Spain, Mexico, Japan and Brazil (simplified)", "Italy's province boundaries (simplified)"]} />
     <p>
       The maps are used for the purposes of the game; the borders shown don&apos;t represent official borders or any
       political position.
