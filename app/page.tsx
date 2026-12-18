@@ -17,7 +17,8 @@ import { loadMapMarkup, useMapMarkup } from "@/lib/hooks/useMapMarkup";
 import { usePlayer } from "@/lib/hooks/usePlayer";
 import { type IntroGame, readPlayTipsSeen, setPlayTipsSeen } from "@/lib/intro-preferences";
 import { canLockLandscape, isPortraitPhoneNow } from "@/lib/orientation";
-import { BACK_PRIORITY, useBackHandler } from "@/lib/hooks/useBackHandler";
+import { BACK_PRIORITY, useBackHandler, useSwipeBackBlock } from "@/lib/hooks/useBackHandler";
+import { noteRoundForReview } from "@/lib/review-prompt";
 import { useRoundPlay } from "@/lib/hooks/useRoundPlay";
 import { signInAsGuest as signInAsGuestSession, startGoogleSignIn } from "@/lib/auth";
 import { startDailyRound } from "@/lib/daily";
@@ -199,6 +200,8 @@ export default function Home() {
       sure_ms: completionDurationMs,
       sure_doldu: !isPractice && answers.length < questions.length,
     });
+    // İyi geçen turdan sonra uygulamada mağaza puanı istenebilir (lib/review-prompt.ts).
+    noteRoundForReview({ correct: score, answered: answers.length });
   }, [answers.length, choice, completionDurationMs, isPractice, phase, questions.length, roundId, score]);
 
   // Her iki harita da baştan indirilir; giriş ekranındaki her "Oyna" anında başlayabilsin.
@@ -383,6 +386,8 @@ export default function Home() {
     BACK_PRIORITY.screen,
     phase !== "ready" || pendingChoice !== null,
   );
+  // iOS'ta tur sürerken kenardan kaydırma geri götürmez; sonuç ekranında götürür.
+  useSwipeBackBlock(phase === "playing");
 
   // Cevaptan sonraki bildirimler: yatayda haritanın üstünde, dikey telefonda üst barın ikinci satırında.
   const celebration = streakCelebration(answerState, round.streak);

@@ -94,3 +94,9 @@ export function vibrate(kind: keyof typeof WEB_PATTERNS) {
     // Bazı tarayıcılar (ör. kullanıcı etkileşimi olmadan) hata fırlatır; titreşim isteğe bağlı bir süs.
   }
 }
+
+/** Çok hafif bir dokunuş (yalnız uygulamada): kaydırarak geride eşiğin geçildiğini hissettirir, iOS'taki gibi. */
+export function tick() {
+  if (!readEnabled() || !Capacitor.isNativePlatform()) return;
+  void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+}

@@ -187,7 +187,7 @@ export const ja: Messages = {
     pendingNote: (seconds) => `スタートを押すと${seconds}秒のタイマーが始まります。`,
     otherGame: "別のゲームを選ぶ",
     play: "プレイ",
-    playHint: (questions: number, seconds: number) => `${questions}問・${seconds}秒・登録不要`,
+    playHint: (questions: number, seconds: number) => `${questions}問・${seconds}秒`,
     tagline: "地図、どれだけ知ってる？",
     tileNotes: { friends: "作成または参加" },
     daily: "デイリー",

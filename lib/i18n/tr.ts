@@ -152,7 +152,7 @@ export const tr = {
     otherGame: "Başka bir oyun seç",
     /** Ana ekranın büyük tuşu; Oyna'nın ayar ekranını açar. */
     play: "Oyna",
-    playHint: (questions: number, seconds: number) => `${questions} soru · ${seconds} sn · giriş gerekmez`,
+    playHint: (questions: number, seconds: number) => `${questions} soru · ${seconds} sn`,
     tagline: "Haritayı ne kadar iyi biliyorsun?",
     /** Ana ekrandaki oyun karolarının alt satırı. */
     tileNotes: { friends: "Kur ya da katıl" },

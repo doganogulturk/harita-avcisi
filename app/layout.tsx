@@ -5,6 +5,7 @@ import { ConnectionBanner } from "./components/ConnectionBanner";
 import { KeyboardFocus } from "./components/KeyboardFocus";
 import { LocaleRoot } from "./components/LocaleRoot";
 import { NativeBackButton } from "./components/NativeBackButton";
+import { NativeSwipeBack } from "./components/NativeSwipeBack";
 import { NativeSystemBars } from "./components/NativeSystemBars";
 import { Olcum } from "./components/Olcum";
 import { WebAnalytics } from "./components/WebAnalytics";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </LocaleRoot>
         <KeyboardFocus />
         <NativeBackButton />
+        <NativeSwipeBack />
         <NativeSystemBars />
         <Olcum />
         <WebAnalytics />

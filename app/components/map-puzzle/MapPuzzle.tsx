@@ -5,6 +5,8 @@ import { PRIMARY_BUTTON_CLASS } from "../PlayButton";
 import { RoundCelebration } from "../RoundCelebration";
 import { formatTime } from "@/lib/game";
 import { vibrate } from "@/lib/haptics";
+import { useSwipeBackBlock } from "@/lib/hooks/useBackHandler";
+import { noteRoundForReview } from "@/lib/review-prompt";
 import { useMapZoom } from "@/lib/hooks/useMapZoom";
 import { messages } from "@/lib/i18n";
 import { kaydet } from "@/lib/olcum";
@@ -125,6 +127,8 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, o
 
   const total = pieces.length;
   const isDone = placed.size === total && total > 0;
+  // iOS'ta yarım kalmış harita kenardan kaydırmayla kaybolmasın; bitince ya da hiç başlanmadıysa kaydırma geri götürür.
+  useSwipeBackBlock(placed.size > 0 && !isDone);
   const elapsedMs = startedAt === null ? 0 : (finishedAt ?? now) - startedAt;
   const totalSeconds = Math.round(elapsedMs / 1000) + mistakes * MAP_PENALTY_SECONDS;
 
@@ -142,6 +146,7 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, o
     if (finishedAt === null || startedAt === null || reportedFinish.current === finishedAt) return;
     reportedFinish.current = finishedAt;
     kaydet("bulmaca_bitti", { ...olcumRef.current, sure_ms: finishedAt - startedAt, hata: mistakes });
+    noteRoundForReview({ completedMap: true });
   }, [finishedAt, mistakes, startedAt]);
 
   // Süre ilk dokunuşta başlar, harita tamamlanınca durur.

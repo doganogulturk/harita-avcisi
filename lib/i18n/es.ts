@@ -215,7 +215,7 @@ export const es: Messages = {
     pendingNote: (seconds) => `El reloj de ${seconds} segundos empieza en cuanto pulses Empezar.`,
     otherGame: "Elegir otro juego",
     play: "Jugar",
-    playHint: (questions: number, seconds: number) => `${questions} preguntas · ${seconds} s · sin registro`,
+    playHint: (questions: number, seconds: number) => `${questions} preguntas · ${seconds} s`,
     tagline: "¿Cuánto conoces el mapa?",
     tileNotes: { friends: "Crear o unirse" },
     daily: "Diario",

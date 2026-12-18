@@ -6,57 +6,9 @@ import { useMapMarkup } from "@/lib/hooks/useMapMarkup";
 import { messages } from "@/lib/i18n";
 import { type AnswerStyle } from "@/lib/intro-preferences";
 import { neighborIds } from "@/lib/neighbors";
+import { isPackId } from "@/lib/packs";
+import { type DemoMap, type DemoScene, type DemoStep, demoOptionName, demoScenes } from "@/lib/style-demo";
 
-/**
- * Bir sahnenin adımı. Her adım haritanın ve şıkların o anki hâlini tarif eder; adımlar sırayla oynar.
- * `marked`: turuncu işaretli il (şıklı ve komşuluk sorusunun konusu). `correct`: yeşil yanan il. `picked`: basılan şık.
- * `finger`: parmağın durduğu il (dokunma sahnesi). `neighbors`: konunun komşuları kesik çizgiyle.
- */
-type DemoStep = { ms: number; marked?: string; correct?: string; picked?: string; finger?: "start" | "target" | "tap"; neighbors?: boolean; revealed?: boolean };
-
-/**
- * Bir soru biçiminin sahnesi: haritada hangi ilin sorulduğu, varsa dört şık ve adımlar. Sahneler Türkiye illeriyle kurulur:
- * tanınır ve küçük bir haritada da seçilen yer görünür. Haritanın görünümü `focus` illerini kapsayacak biçimde yakınlaşır.
- */
-type DemoScene = { answer: string; subject?: string; options?: string[]; focus: string[]; steps: DemoStep[] };
-
-const SCENES: Record<AnswerStyle, DemoScene> = {
-  // Ankara sorulur, parmak haritada Ankara'ya gider ve dokunur, Ankara yeşil yanar.
-  tap: {
-    answer: "6",
-    focus: ["6", ...neighborIds("turkey", "6")],
-    steps: [
-      { ms: 900, finger: "start" },
-      { ms: 800, finger: "target" },
-      { ms: 1800, finger: "tap", correct: "6", revealed: true },
-    ],
-  },
-  // Konya işaretlenir, dört şıktan Konya seçilir ve yeşil yanar.
-  choose: {
-    answer: "42",
-    options: ["68", "42", "70", "51"],
-    focus: ["42", "68", "70"],
-    steps: [
-      { ms: 1300, marked: "42" },
-      { ms: 500, marked: "42", picked: "42" },
-      { ms: 1800, correct: "42", picked: "42", revealed: true },
-    ],
-  },
-  // Kayseri işaretlenir, "Kayseri ile komşu olan hangisi?" sorulur, Sivas seçilir ve yeşil yanar; sonra Kayseri'nin bütün
-  // komşuları kesik çizgiyle belirir.
-  neighbors: {
-    answer: "58",
-    subject: "38",
-    options: ["42", "58", "44", "6"],
-    focus: ["38", ...neighborIds("turkey", "38")],
-    steps: [
-      { ms: 1600, marked: "38" },
-      { ms: 500, marked: "38", picked: "58" },
-      { ms: 1000, marked: "38", correct: "58", picked: "58", revealed: true },
-      { ms: 2200, marked: "38", correct: "58", picked: "58", revealed: true, neighbors: true },
-    ],
-  },
-};
 
 /** Sahne bu kadar kez oynar, sonra son adımda durur: ayar ekranında sürekli dönen bir şey göz yorar. */
 const LOOPS = 3;
@@ -92,21 +44,21 @@ function useSceneStep(steps: DemoStep[]): DemoStep {
  * Sorunun yazısı: dokunmada "Ankara nerede?", şıklıda "Bu hangi il?"; cevapta "✓ Konya". Komşulukta soru ("Hangisi Kayseri ile
  * komşudur?") cevaptan sonra da kalır: cevap şıkta ve haritada yeşil yanar, soru satırı sahnenin sonuna kadar neyin sorulduğunu söyler.
  */
-function questionText(style: AnswerStyle, scene: DemoScene, isRevealed: boolean): string {
-  const { demo, game } = messages();
-  if (style === "neighbors") return demo.neighborQuestion(locationName("turkey", scene.subject ?? ""));
-  if (isRevealed) return `✓ ${locationName("turkey", scene.answer)}`;
-  if (style === "tap") return demo.where(locationName("turkey", scene.answer));
-  return game.markedPrompt.turkey;
+function questionText(map: DemoMap, style: AnswerStyle, scene: DemoScene, isRevealed: boolean): string {
+  const { demo, game, packs } = messages();
+  if (style === "neighbors") return demo.neighborQuestion(locationName(map, scene.subject ?? ""));
+  if (isRevealed) return `✓ ${locationName(map, scene.answer)}`;
+  if (style === "tap") return demo.where(locationName(map, scene.answer));
+  return isPackId(map) ? packs[map].marked.name : game.markedPrompt.turkey;
 }
 
 /** İllerin kutularının birleşimi, kenar payıyla: sahnenin haritası bu görünüme yakınlaşır. */
-function focusBox(svg: SVGSVGElement, ids: string[]): string | null {
+function focusBox(svg: SVGSVGElement, map: DemoMap, ids: string[]): string | null {
   const wanted = new Set(ids);
   let box: [number, number, number, number] | null = null;
-  for (const location of svg.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR.turkey)) {
-    const id = locationIdOf(location, "turkey");
-    if (!id || !wanted.has(normalizeLocationId("turkey", id))) continue;
+  for (const location of svg.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR[map])) {
+    const id = locationIdOf(location, map);
+    if (!id || !wanted.has(normalizeLocationId(map, id))) continue;
     const { x, y, width, height } = location.getBBox();
     box = box ? [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x + width), Math.max(box[3], y + height)] : [x, y, x + width, y + height];
   }
@@ -122,10 +74,10 @@ function focusBox(svg: SVGSVGElement, ids: string[]): string | null {
  * açıklaması yazar (Oyna'da komşulukta "bu tur kaydedilmez" de). Tanıtımdaki harita döngüsüyle aynı görsel dil: beyaz kart,
  * oyun haritasının renkleri, soru çipi. Ekran okuyucudan gizlidir; açıklama metni onlar için de okunur.
  */
-export function StyleDemo({ style, hint }: { style: AnswerStyle; hint: string }) {
-  const scene = SCENES[style];
+export function StyleDemo({ map, style, hint }: { map: DemoMap; style: AnswerStyle; hint: string }) {
+  const scene = demoScenes(map)[style];
   const step = useSceneStep(scene.steps);
-  const { mapMarkup } = useMapMarkup("turkey");
+  const { mapMarkup } = useMapMarkup(map);
   const mapRef = useRef<HTMLDivElement>(null);
   const fingerRef = useRef<HTMLDivElement>(null);
   const focusKey = scene.focus.join(",");
@@ -134,22 +86,22 @@ export function StyleDemo({ style, hint }: { style: AnswerStyle; hint: string })
   useEffect(() => {
     const svg = mapRef.current?.querySelector("svg");
     if (!svg) return;
-    const box = focusBox(svg, focusKey.split(","));
+    const box = focusBox(svg, map, focusKey.split(","));
     if (box) svg.setAttribute("viewBox", box);
-  }, [focusKey, mapMarkup]);
+  }, [focusKey, map, mapMarkup]);
 
   // Adımın renkleri: işaretli, doğru ve komşu iller.
   useEffect(() => {
     const container = mapRef.current;
     if (!container) return;
-    const neighbors = new Set(step.neighbors && scene.subject ? neighborIds("turkey", scene.subject) : []);
-    container.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR.turkey).forEach((location) => {
-      const id = normalizeLocationId("turkey", locationIdOf(location, "turkey") ?? "");
+    const neighbors = new Set(step.neighbors && scene.subject ? neighborIds(map, scene.subject) : []);
+    container.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR[map]).forEach((location) => {
+      const id = normalizeLocationId(map, locationIdOf(location, map) ?? "");
       location.classList.toggle("map-marked", id === step.marked);
       location.classList.toggle("map-correct", id === step.correct);
       location.classList.toggle("map-neighbor", neighbors.has(id));
     });
-  }, [mapMarkup, scene.subject, step]);
+  }, [map, mapMarkup, scene.subject, step]);
 
   // Parmak: köşeden sorulan ile kayar ve dokunur. Konumu çizilen ilin ekrandaki kutusundan okunur.
   useEffect(() => {
@@ -161,8 +113,8 @@ export function StyleDemo({ style, hint }: { style: AnswerStyle; hint: string })
       return;
     }
     const frame = container.getBoundingClientRect();
-    const target = [...container.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR.turkey)].find(
-      (location) => normalizeLocationId("turkey", locationIdOf(location, "turkey") ?? "") === scene.answer,
+    const target = [...container.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR[map])].find(
+      (location) => normalizeLocationId(map, locationIdOf(location, map) ?? "") === scene.answer,
     );
     const rect = target?.getBoundingClientRect();
     const isAtTarget = step.finger !== "start" && rect;
@@ -170,7 +122,7 @@ export function StyleDemo({ style, hint }: { style: AnswerStyle; hint: string })
     finger.style.left = `${isAtTarget ? rect.left + rect.width / 2 - frame.left : frame.width * 0.92}px`;
     finger.style.top = `${isAtTarget ? rect.top + rect.height / 2 - frame.top : frame.height * 0.95}px`;
     finger.style.transform = `translate(-30%, -8%) scale(${step.finger === "tap" ? 0.85 : 1})`;
-  }, [mapMarkup, scene.answer, step]);
+  }, [map, mapMarkup, scene.answer, step]);
 
   const isRevealed = Boolean(step.revealed);
   // Komşulukta soru satırı soru olarak kalır, yeşile dönmez.
@@ -192,7 +144,7 @@ export function StyleDemo({ style, hint }: { style: AnswerStyle; hint: string })
             isPillRevealed ? "bg-emerald-500 text-white" : "bg-cyan-50 text-cyan-800"
           }`}
         >
-          {questionText(style, scene, isRevealed)}
+          {questionText(map, style, scene, isRevealed)}
         </p>
         {scene.options && (
           <div aria-hidden="true" className="grid grid-cols-2 gap-1 lg:grid-cols-4 lg:gap-2">
@@ -207,7 +159,7 @@ export function StyleDemo({ style, hint }: { style: AnswerStyle; hint: string })
                   : "border-white/20 bg-white/90 text-slate-800";
               return (
                 <span className={`truncate rounded-lg border-2 px-1.5 py-0.5 text-center text-xs font-bold transition-all duration-200 lg:py-1 lg:text-sm ${tone}`} key={id}>
-                  {locationName("turkey", id)}
+                  {demoOptionName(locationName(map, id))}
                 </span>
               );
             })}

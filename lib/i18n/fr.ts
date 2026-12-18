@@ -227,7 +227,7 @@ export const fr: Messages = {
     pendingNote: (seconds) => `Le chrono de ${seconds} secondes démarre dès que tu appuies sur Commencer.`,
     otherGame: "Choisir un autre jeu",
     play: "Jouer",
-    playHint: (questions: number, seconds: number) => `${questions} questions · ${seconds}\u00a0s · sans inscription`,
+    playHint: (questions: number, seconds: number) => `${questions} questions · ${seconds}\u00a0s`,
     tagline: "Connais-tu bien la carte\u00a0?",
     tileNotes: { friends: "Créer, rejoindre" },
     daily: "Du jour",

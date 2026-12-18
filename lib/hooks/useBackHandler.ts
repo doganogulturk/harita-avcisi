@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Android'in geri tuşu (ve geri hareketi). Sitede tarayıcının kendi geri davranışı geçerlidir; bu kayıtlar yalnızca
- * Android uygulamasında (NativeBackButton) kullanılır.
+ * Android'in geri tuşu (ve geri hareketi) ile iOS'ta sol kenardan kaydırma. Sitede tarayıcının kendi geri davranışı
+ * geçerlidir; bu kayıtlar yalnızca uygulamada (NativeBackButton, NativeSwipeBack) kullanılır.
  *
  * Ekranlar ve pencereler geri tuşunda ne olacağını buraya kaydeder; en yüksek öncelikli, eşitse en son kaydolan
  * çalışır. Kayıt yoksa uygulama geçmişte geri gider (ör. ayar ekranından oyun seçimine, düellodan ana sayfaya);
@@ -47,4 +47,27 @@ export function useBackHandler(onBack: () => void, priority: number, isEnabled =
       handlers.delete(handler);
     };
   }, [isEnabled, priority]);
+}
+
+/** Kaydırarak geri (iOS) şu an kapalı mı; açık turlar ve yarım kalmış haritalar kapatır. */
+const swipeBlocks = new Set<symbol>();
+
+export function isSwipeBackBlocked(): boolean {
+  return swipeBlocks.size > 0;
+}
+
+/**
+ * `isBlocked` doğruyken iOS'ta sol kenardan kaydırma geri götürmez. Oyun sürerken parmak haritayı kenara yakın
+ * sürükleyebilir; yanlışlıkla turu ya da yarım haritayı kaybetmek kolay olurdu. Turdan çıkmak için ekrandaki tuş var.
+ * Android'in geri tuşu etkilenmez: o bilerek basılır.
+ */
+export function useSwipeBackBlock(isBlocked: boolean) {
+  useEffect(() => {
+    if (!isBlocked) return;
+    const token = Symbol("swipe-back-block");
+    swipeBlocks.add(token);
+    return () => {
+      swipeBlocks.delete(token);
+    };
+  }, [isBlocked]);
 }

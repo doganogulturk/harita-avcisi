@@ -8,7 +8,7 @@ import { duelChoice, questionForLocation } from "@/lib/duel";
 import { flagUrl, isFlagChoice, type Player, type Question } from "@/lib/game";
 import { useMapMarkup } from "@/lib/hooks/useMapMarkup";
 import { useRoundPlay } from "@/lib/hooks/useRoundPlay";
-import { BACK_PRIORITY, useBackHandler } from "@/lib/hooks/useBackHandler";
+import { BACK_PRIORITY, useBackHandler, useSwipeBackBlock } from "@/lib/hooks/useBackHandler";
 import { type RoomState } from "@/lib/room";
 import { getSupabaseClient } from "@/lib/supabase";
 
@@ -76,6 +76,7 @@ export function RoomRound({ state, player, round, roundId, questionIds, onDone, 
   };
   // Android geri tuşu turdan çıkış tuşuyla aynı işi yapar (onay sorar).
   useBackHandler(exitRound, BACK_PRIORITY.screen, play.status === "playing");
+  useSwipeBackBlock(play.status === "playing");
 
   const celebration = streakCelebration(play.answerState, play.streak);
   const wrongPick = wrongPickNotice(choice, play.answerState, play.selectedLocation);

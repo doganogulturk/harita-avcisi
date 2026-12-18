@@ -10,6 +10,7 @@ import {
   useNeighborsStyleSeen,
   type AnswerStyle,
 } from "@/lib/intro-preferences";
+import { type DemoMap } from "@/lib/style-demo";
 import { StyleDemo } from "./StyleDemo";
 
 type StyleOption = { id: AnswerStyle; label: string };
@@ -56,7 +57,7 @@ function StyleGlyph({ id }: { id: AnswerStyle }) {
  * renginde doldurulur. Şıklı ve Komşuluk'ta, oyuncu o biçimi bir kez seçene kadar "YENİ" rozeti görünür (yalnızca cihazda bir bayrak).
  * Seçim hatırlanır (useAnswerStyle) ve bundan sonraki turlara taşınır.
  */
-export function StylePicker({ selectedClass, isSaved }: { selectedClass: string; isSaved: boolean }) {
+export function StylePicker({ map, selectedClass, isSaved }: { map: DemoMap; selectedClass: string; isSaved: boolean }) {
   const { setup } = messages();
   const style = useAnswerStyle();
   const isChooseSeen = useChooseStyleSeen();
@@ -110,10 +111,10 @@ export function StylePicker({ selectedClass, isSaved }: { selectedClass: string;
           );
         })}
       </div>
-      {/* Seçili biçimin kısa animasyonu ve açıklaması (StyleDemo); biçim değişince baştan oynar. Alçak ekranda (yatay telefon) yer
+      {/* Seçili biçimin kısa animasyonu ve açıklaması (StyleDemo), ülke seçicide gösterilen ülkenin haritasıyla; biçim ya da ülke değişince baştan oynar. Alçak ekranda (yatay telefon) yer
           olmadığı için animasyon gizlenir, açıklama tek satır olarak kalır. Oyna'da komşulukta açıklama turun kaydedilmediğini de söyler. */}
       <div className="mt-2 short:hidden lg:mt-3">
-        <StyleDemo hint={hint} key={style} style={style} />
+        <StyleDemo hint={hint} key={`${map}-${style}`} map={map} style={style} />
       </div>
       <p className="mt-1.5 hidden text-xs text-cyan-100/70 short:block">{hint}</p>
     </section>

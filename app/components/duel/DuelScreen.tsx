@@ -15,7 +15,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { DuelGame } from "./DuelGame";
 import { DuelLobby } from "./DuelLobby";
 import { DuelResult } from "./DuelResult";
-import { BACK_PRIORITY, useBackHandler } from "@/lib/hooks/useBackHandler";
+import { BACK_PRIORITY, useBackHandler, useSwipeBackBlock } from "@/lib/hooks/useBackHandler";
 
 /** Düellonun çerçevesi; bağlantı, giriş, lobi, oyun ve sonuç ekranları dikeyde de kullanılır. */
 function Shell({ children, header }: { children: React.ReactNode; header?: React.ReactNode }) {
@@ -60,6 +60,7 @@ export function DuelScreen({ code }: { code: string }) {
   };
   // Android geri tuşu oyun sırasında çıkış tuşuyla aynı işi yapar (onay sorar); lobide ve sonuçta geçmişte geri gidilir.
   useBackHandler(exitDuel, BACK_PRIORITY.screen, state?.status === "playing");
+  useSwipeBackBlock(state?.status === "playing");
 
   const header = (
     <header className="flex shrink-0 items-center gap-3 px-4 pt-3 lg:px-8 lg:pt-5">

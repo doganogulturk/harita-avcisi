@@ -135,7 +135,7 @@ export const en: Messages = {
     pendingNote: (seconds) => `The ${seconds}-second timer starts as soon as you press Start.`,
     otherGame: "Choose another game",
     play: "Play",
-    playHint: (questions: number, seconds: number) => `${questions} questions · ${seconds} s · no sign-in needed`,
+    playHint: (questions: number, seconds: number) => `${questions} questions · ${seconds} s`,
     tagline: "How well do you know the map?",
     tileNotes: { friends: "Host or join" },
     daily: "Daily",

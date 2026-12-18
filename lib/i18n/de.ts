@@ -224,7 +224,7 @@ export const de: Messages = {
     pendingNote: (seconds) => `Die ${seconds}-Sekunden-Uhr läuft, sobald du auf Start tippst.`,
     otherGame: "Anderes Spiel wählen",
     play: "Spielen",
-    playHint: (questions: number, seconds: number) => `${questions} Fragen · ${seconds} s · ohne Anmeldung`,
+    playHint: (questions: number, seconds: number) => `${questions} Fragen · ${seconds} s`,
     tagline: "Wie gut kennst du die Karte?",
     tileNotes: { friends: "Neu · mit Code" },
     daily: "Täglich",

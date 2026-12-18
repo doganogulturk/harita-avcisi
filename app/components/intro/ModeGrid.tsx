@@ -21,7 +21,7 @@ type ModeGridProps = {
 };
 
 /**
- * Adım 1, oyun menüsü: büyük OYNA tuşu (10 soru, 120 saniye; giriş gerekmez), altında yan yana Antrenman (süresiz) ve
+ * Adım 1, oyun menüsü: büyük OYNA tuşu (10 soru, 120 saniye), altında yan yana Antrenman (süresiz) ve
  * Arkadaşlarla (Düello, Oda ve kodla katılma) tuşları, Haritayı tamamla kutusu (Ülkeler, İller, İlçeler) ve en altta
  * günün meydan okuması girişi: bugünün özetini gösteren, açık sayfanın kapalı başlığı gibi görünen tek bir şerit;
  * dokununca alttan açılan sayfada (DailySheet) Türkiye ve Dünya bölümleri ve modlar seçilir. Geniş ve yatay ekranda şerit

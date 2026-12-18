@@ -220,7 +220,7 @@ export const it: Messages = {
     pendingNote: (seconds) => `Il timer di ${seconds} secondi parte appena premi Inizia.`,
     otherGame: "Scegli un altro gioco",
     play: "Gioca",
-    playHint: (questions: number, seconds: number) => `${questions} domande · ${seconds} s · senza accesso`,
+    playHint: (questions: number, seconds: number) => `${questions} domande · ${seconds} s`,
     tagline: "Quanto conosci la mappa?",
     tileNotes: { friends: "Crea o entra" },
     daily: "Del giorno",

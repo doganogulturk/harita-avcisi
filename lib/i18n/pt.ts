@@ -213,7 +213,7 @@ export const pt: Messages = {
     pendingNote: (seconds) => `O cronômetro de ${seconds} segundos começa assim que você tocar em Começar.`,
     otherGame: "Escolher outro jogo",
     play: "Jogar",
-    playHint: (questions: number, seconds: number) => `${questions} perguntas · ${seconds} s · sem login`,
+    playHint: (questions: number, seconds: number) => `${questions} perguntas · ${seconds} s`,
     tagline: "Quanto você conhece o mapa?",
     tileNotes: { friends: "Criar ou entrar" },
     daily: "Diário",

@@ -1,0 +1,51 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { locationName } from "@/lib/game";
+import { applyLocale, LOCALES } from "@/lib/i18n";
+import { neighborIds } from "@/lib/neighbors";
+import { isPackId, packPlaces, PACK_IDS } from "@/lib/packs";
+import { provinces } from "@/lib/turkish-plates";
+import { DEMO_PLACES, type DemoMap, demoOptionName, demoScenes } from "@/lib/style-demo";
+
+/** Haritada olan yerler: paketin bölümleri ya da 81 il. */
+function placeIds(map: DemoMap): Set<string> {
+  return new Set(isPackId(map) ? packPlaces(map).map((place) => place.id) : provinces.map((province) => String(province.plate)));
+}
+
+describe("soru biçimi demosu", () => {
+  afterEach(() => applyLocale("tr"));
+
+  it("Türkiye ve her paket için sahnesi var", () => {
+    expect(Object.keys(DEMO_PLACES).sort()).toEqual(["turkey", ...PACK_IDS].sort());
+  });
+
+  it.each(Object.keys(DEMO_PLACES) as DemoMap[])("%s: yerler haritada, şıklarda tek doğru cevap", (map) => {
+    const ids = placeIds(map);
+    const scenes = demoScenes(map);
+    for (const scene of Object.values(scenes)) {
+      for (const id of [scene.answer, scene.subject, ...(scene.options ?? []), ...scene.focus].filter(Boolean)) expect(ids.has(id as string), `${map} ${id}`).toBe(true);
+      if (scene.options) {
+        expect(new Set(scene.options).size).toBe(4);
+        expect(scene.options).toContain(scene.answer);
+      }
+    }
+    const { subject, answer, options } = DEMO_PLACES[map].neighbors;
+    const neighbors = new Set(neighborIds(map, subject));
+    expect(options.filter((id) => neighbors.has(id))).toEqual([answer]);
+    // Dokunma ve komşuluk sahnesi haritayı yakınlaştırabilsin diye yerlerin komşusu var.
+    expect(neighborIds(map, DEMO_PLACES[map].tap).length).toBeGreaterThan(0);
+  });
+
+  it("şıkların adları her dilde kısa (dar telefonda iki sütuna sığar)", () => {
+    for (const locale of LOCALES) {
+      applyLocale(locale);
+      for (const [map, places] of Object.entries(DEMO_PLACES) as [DemoMap, (typeof DEMO_PLACES)[DemoMap]][]) {
+        for (const id of [...places.choose.options, ...places.neighbors.options]) {
+          const name = demoOptionName(locationName(map, id));
+          // Japonca karakter Latin harfinin neredeyse iki katı yer kaplar.
+          const width = [...name].reduce((sum, char) => sum + (/[\u3000-\u9fff\uff00-\uffef]/.test(char) ? 1.6 : 1), 0);
+          expect(width, `${locale} ${map} ${name}`).toBeLessThanOrEqual(10);
+        }
+      }
+    }
+  });
+});

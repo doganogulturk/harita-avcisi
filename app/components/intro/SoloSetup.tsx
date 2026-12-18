@@ -150,7 +150,7 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
 
       {/* Soru biçimi: üç büyük kart. Seçim hatırlanır; seçili kart oyunun renginde dolar. Eskiden küçük bir pil satırıydı
           ve ayar olduğu anlaşılmıyordu. */}
-      <StylePicker isSaved={!isPractice} selectedClass={game.theme.selected} />
+      <StylePicker isSaved={!isPractice} map={country} selectedClass={game.theme.selected} />
 
       {/* Ülke ve Dünya, her biri tek renkli (Türkiye kırmızı, paketler mor, Dünya mavi) gruplanmış bir liste: solda modun görseli,
           ortada adı, sağda Başla. Alçak ve geniş ekranda iki bölüm yan yana; sütunlar satır sayısıyla orantılı. */}
