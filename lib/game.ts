@@ -2,6 +2,7 @@ import { provinces, type Province } from "@/lib/turkish-plates";
 import { currentLocale, messages } from "@/lib/i18n";
 import { isPackId, packPlaceName, PACK_IDS, PACKS, type PackId, type PackPlace } from "@/lib/packs";
 import { continentInfo, countryName, isContinentScope, type Continent, type Country, type WorldDifficulty, type WorldScope } from "@/lib/world-countries";
+import { provinceCity } from "@/lib/province-names";
 
 export type AnswerState = "correct" | "incorrect" | null;
 /** Oyun modu: Türkiye, Dünya ya da bir ülke paketi (lib/packs, docs/ULKELER.md). */
@@ -253,7 +254,7 @@ export const LOCATION_SELECTOR: Record<GameMode, string> = {
 
 export function questionName(question: Question): string {
   if ("pack" in question) return packPlaceName(question.pack, question.id, currentLocale());
-  return "city" in question ? question.city : countryName(question);
+  return "city" in question ? provinceCity(question.plate) : countryName(question);
 }
 
 export function correctLocationId(question: Question): string {
@@ -308,10 +309,9 @@ export function normalizeLocationId(mode: GameMode, locationId: string): string 
   return mode === "turkey" ? String(Number(locationId)) : locationId;
 }
 
-const PROVINCE_NAMES = new Map(provinces.map((province) => [String(province.plate), province.city]));
 export function locationName(mode: GameMode, locationId: string): string {
   if (isPackId(mode)) return packPlaceName(mode, locationId, currentLocale());
-  return mode === "turkey" ? (PROVINCE_NAMES.get(locationId) ?? locationId.toUpperCase()) : countryName(locationId);
+  return mode === "turkey" ? provinceCity(Number(locationId)) : countryName(locationId);
 }
 
 export function formatTime(seconds: number): string {

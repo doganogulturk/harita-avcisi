@@ -1,4 +1,5 @@
 import { currentLocale, messages } from "@/lib/i18n";
+import { LOCALE_PLACES } from "@/lib/i18n/places";
 import { COUNTRY_NAMES_EN } from "@/lib/i18n/places-en";
 
 export type CountryTier = "common" | "rare";
@@ -252,10 +253,11 @@ export function countriesIn(continent: Continent): Country[] {
   return countries.filter((country) => continentCodes[continent].has(country.code));
 }
 
-/** Ülkenin arayüz dilindeki adı (Türkçe ya da İngilizce). */
+/** Ülkenin arayüz dilindeki adı; Türkçe bu dosyada, İngilizce places-en.ts'te, diğer diller lib/i18n/places'te. */
 export function countryName(country: Country | string): string {
   const code = typeof country === "string" ? country : country.code;
-  if (currentLocale() === "en") return COUNTRY_NAMES_EN[code] ?? code.toUpperCase();
+  const locale = currentLocale();
+  if (locale !== "tr") return LOCALE_PLACES[locale]?.countries[code] ?? COUNTRY_NAMES_EN[code] ?? code.toUpperCase();
   return typeof country === "string" ? (COUNTRIES_BY_CODE.get(code)?.name ?? code.toUpperCase()) : country.name;
 }
 

@@ -7,6 +7,7 @@ import { vibrate } from "@/lib/haptics";
 import { playSound, primeSound } from "@/lib/sound";
 import { canLockLandscape, keepLandscapeLock, lockLandscape, releaseLandscapeLock } from "@/lib/orientation";
 import { useMapZoom } from "@/lib/hooks/useMapZoom";
+import { compareNames } from "@/lib/map-puzzle";
 import { tappedPlace } from "@/lib/map-tap";
 import {
   correctLocationId,
@@ -381,7 +382,7 @@ export function GameMap({
               <span className="font-bold">{neighborsLabel ?? messages().game.neighborsOf}:</span>{" "}
               {[...neighborIds]
                 .map((id) => locationName(mode, id))
-                .sort((a, b) => a.localeCompare(b, "tr"))
+                .sort(compareNames)
                 .join(" · ")}
             </p>
           )}

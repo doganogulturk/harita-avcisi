@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: "Harita Avcısı'nın kullanım koşulları, oyun kuralları ve kaynak lisansları.",
 };
 
-/** Haritalar, ilçe sınırları, bayraklar ve yazı tipinin kaynakları; iki dilde aynı tablo. */
-function SourcesTable({ headers, rows }: { headers: [string, string, string]; rows: [string, string, string, string, string, string, string, string, string] }) {
+/** Haritalar, sınırlar, bayraklar, yer adları ve yazı tipinin kaynakları; iki dilde aynı tablo. */
+function SourcesTable({ headers, rows }: { headers: [string, string, string]; rows: [string, string, string, string, string, string, string, string, string, string] }) {
   return (
     <table>
       <thead>
@@ -95,6 +95,27 @@ function SourcesTable({ headers, rows }: { headers: [string, string, string]; ro
           </td>
         </tr>
         <tr>
+          <td>{rows[9]}</td>
+          <td>
+            <a href="https://www.wikidata.org/" rel="noreferrer" target="_blank">
+              Wikidata
+            </a>
+            {" · "}
+            <a href="https://cldr.unicode.org/" rel="noreferrer" target="_blank">
+              Unicode CLDR
+            </a>
+          </td>
+          <td>
+            <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noreferrer" target="_blank">
+              CC0 1.0
+            </a>
+            {" · "}
+            <a href="https://www.unicode.org/license.txt" rel="noreferrer" target="_blank">
+              Unicode License v3
+            </a>
+          </td>
+        </tr>
+        <tr>
           <td>{rows[3]}</td>
           <td>
             <a href="https://fonts.google.com/specimen/Stack+Sans+Notch" rel="noreferrer" target="_blank">
@@ -153,10 +174,10 @@ const TURKISH = (
 
     <h2>Fikri mülkiyet ve kaynaklar</h2>
     <p>
-      Oyunun tasarımı ve kodu {DATA_CONTROLLER}&apos;e aittir. Haritalar, bayraklar ve yazı tipi aşağıdaki açık
+      Oyunun tasarımı ve kodu {DATA_CONTROLLER}&apos;e aittir. Haritalar, bayraklar, yer adları ve yazı tipi aşağıdaki açık
       lisanslı kaynaklardan alınmıştır:
     </p>
-    <SourcesTable headers={["Varlık", "Kaynak", "Lisans"]} rows={["Türkiye haritası", "Dünya haritası", "Bayraklar", "Başlık yazı tipi", "İlçe sınırları (sadeleştirildi)", "ABD eyalet sınırları (sadeleştirildi)", "Kamu malı", "Fransa, Almanya, İspanya, Meksika, Japonya ve Brezilya sınırları (sadeleştirildi)", "İtalya il sınırları (sadeleştirildi)"]} />
+    <SourcesTable headers={["Varlık", "Kaynak", "Lisans"]} rows={["Türkiye haritası", "Dünya haritası", "Bayraklar", "Başlık yazı tipi", "İlçe sınırları (sadeleştirildi)", "ABD eyalet sınırları (sadeleştirildi)", "Kamu malı", "Fransa, Almanya, İspanya, Meksika, Japonya ve Brezilya sınırları (sadeleştirildi)", "İtalya il sınırları (sadeleştirildi)", "Diğer dillerdeki yer adları"]} />
     <p>
       Haritalar oyun amacıyla kullanılır; gösterilen sınırlar resmî sınırları ya da herhangi bir siyasi görüşü temsil
       etmez.
@@ -227,10 +248,10 @@ const ENGLISH = (
 
     <h2>Intellectual property and sources</h2>
     <p>
-      The game&apos;s design and code belong to {DATA_CONTROLLER}. The maps, flags and font come from the following
+      The game&apos;s design and code belong to {DATA_CONTROLLER}. The maps, flags, place names and font come from the following
       openly licensed sources:
     </p>
-    <SourcesTable headers={["Asset", "Source", "License"]} rows={["Map of Türkiye", "World map", "Flags", "Heading font", "District boundaries (simplified)", "US state boundaries (simplified)", "Public domain", "Boundaries of France, Germany, Spain, Mexico, Japan and Brazil (simplified)", "Italy's province boundaries (simplified)"]} />
+    <SourcesTable headers={["Asset", "Source", "License"]} rows={["Map of Türkiye", "World map", "Flags", "Heading font", "District boundaries (simplified)", "US state boundaries (simplified)", "Public domain", "Boundaries of France, Germany, Spain, Mexico, Japan and Brazil (simplified)", "Italy's province boundaries (simplified)", "Place names in other languages"]} />
     <p>
       The maps are used for the purposes of the game; the borders shown don&apos;t represent official borders or any
       political position.
@@ -258,8 +279,8 @@ const ENGLISH = (
 export default function TermsPage() {
   return (
     <LegalPage
-      en={{ title: "Terms of Use", updated: "30 October 2026", body: ENGLISH }}
-      tr={{ title: "Kullanım Koşulları", updated: "30 Ekim 2026", body: TURKISH }}
+      en={{ title: "Terms of Use", updated: "18 December 2026", body: ENGLISH }}
+      tr={{ title: "Kullanım Koşulları", updated: "18 Aralık 2026", body: TURKISH }}
     />
   );
 }

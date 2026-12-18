@@ -1,4 +1,5 @@
 import { currentLocale } from "@/lib/i18n";
+import { LOCALE_PLACES } from "@/lib/i18n/places";
 import { CAPITALS_EN } from "@/lib/i18n/places-en";
 
 /**
@@ -191,5 +192,7 @@ export const CAPITALS: Readonly<Record<string, string>> = {
 /** Başkentin arayüz dilindeki adı; başkenti listede olmayan ülkede yok. */
 export function capitalOf(countryCode: string): string | undefined {
   if (!CAPITALS[countryCode]) return undefined;
-  return currentLocale() === "en" ? CAPITALS_EN[countryCode] : CAPITALS[countryCode];
+  const locale = currentLocale();
+  if (locale === "tr") return CAPITALS[countryCode];
+  return LOCALE_PLACES[locale]?.capitals[countryCode] ?? CAPITALS_EN[countryCode];
 }

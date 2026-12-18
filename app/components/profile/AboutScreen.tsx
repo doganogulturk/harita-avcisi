@@ -7,7 +7,7 @@ import { BackLink, LegalFooter, PROFILE_CARD, PROFILE_EYEBROW } from "./PagePart
 import { useRef, useState } from "react";
 import { messages, useLocale } from "@/lib/i18n";
 import { gelistiriciIsaretiniDegistir } from "@/lib/olcum";
-import { CURRENT_VERSION, VERSIONS } from "@/lib/versions";
+import { CURRENT_VERSION, versionText, VERSIONS } from "@/lib/versions";
 
 /**
  * Hakkında: ad, sürüm, geliştiren, iletişim ve sürüm geçmişi (lib/versions.ts). Girişsiz açılır; Profil'den gelinir.
@@ -57,10 +57,10 @@ export function AboutScreen() {
                 <li key={entry.version}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-display text-xl font-bold">{entry.version}</span>
-                    <span className="text-xs font-semibold text-cyan-100/70">{entry.date[locale]}</span>
+                    <span className="text-xs font-semibold text-cyan-100/70">{versionText(entry, locale).date}</span>
                   </div>
                   <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm text-cyan-50/80 marker:text-cyan-300">
-                    {entry.notes[locale].map((note) => (
+                    {versionText(entry, locale).notes.map((note) => (
                       <li key={note}>{note}</li>
                     ))}
                   </ul>

@@ -40,7 +40,8 @@ type LegalVariant = {
  * dilinde gösterilir.
  */
 export function LegalPage({ tr, en }: { tr: LegalVariant; en?: LegalVariant }) {
-  const isEnglish = currentLocale() === "en";
+  // Türkçe dışındaki dillerde İngilizce metin gösterilir (yasal metin altı dile çoğaltılmaz).
+  const isEnglish = currentLocale() !== "tr";
   const page = isEnglish && en ? en : tr;
   const text = messages().legal;
   return (
@@ -56,6 +57,8 @@ export function LegalPage({ tr, en }: { tr: LegalVariant; en?: LegalVariant }) {
             {text.backToGame}
           </Link>
         </header>
+
+        {isEnglish && en && text.englishOnly && <p className="mt-8 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-cyan-50">{text.englishOnly}</p>}
 
         {isEnglish && en?.isCourtesyTranslation && (
           <p className="mt-8 rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-sm text-amber-100">

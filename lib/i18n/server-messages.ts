@@ -1,11 +1,22 @@
-import { currentLocale } from "./index";
+import { currentLocale, type Locale } from "./index";
 
 /**
- * Sunucunun (supabase/schema.sql) ürettiği hata mesajları Türkçedir; oyuncu İngilizce arayüzdeyse burada karşılığı
- * gösterilir. Türkçe arayüzde mesaj olduğu gibi kalır. Tanınmayan bir mesaj İngilizcede genel bir hata metnine düşer.
- * Sunucuya yeni bir mesaj eklenince buraya da eklenmeli (tests/i18n.test.ts listeyi schema.sql ile karşılaştırır).
+ * Sunucunun (supabase/schema.sql) ürettiği hata mesajları Türkçedir; oyuncu başka dildeyse burada karşılığı gösterilir.
+ * Türkçe arayüzde mesaj olduğu gibi kalır. Tanınmayan bir mesaj o dilin genel hata metnine düşer. Sunucuya yeni bir
+ * mesaj eklenince her dile eklenmeli (tests/i18n.test.ts listeyi schema.sql ile karşılaştırır).
  */
-export const SERVER_MESSAGES_EN: Readonly<Record<string, string>> = {
+type ServerTexts = {
+  /** Türkçe mesaj → karşılığı. */
+  exact: Readonly<Record<string, string>>;
+  /** "Aynı anda en fazla 3 açık odan olabilir." */
+  openRooms: (count: string) => string;
+  /** "Geçersiz meydan okuma: …", "Geçersiz mod: …" */
+  invalidChallenge: string;
+  invalidMode: string;
+  generic: string;
+};
+
+const EN_EXACT: Readonly<Record<string, string>> = {
   "Başlatmak için en az 2 oyuncu gerekir.": "You need at least 2 players to start.",
   "Bu düello dolu.": "This duel is full.",
   "Bu düellonun oyuncusu değilsin.": "You're not a player in this duel.",
@@ -46,23 +57,307 @@ export const SERVER_MESSAGES_EN: Readonly<Record<string, string>> = {
   "Oda dolu.": "The room is full.",
 };
 
-/** Sayı ya da tür içeren sunucu mesajları ("Aynı anda en fazla 3 açık odan olabilir."). */
-const PATTERNS_EN: [RegExp, (match: RegExpMatchArray) => string][] = [
-  [/^Aynı anda en fazla (\d+) açık odan olabilir\.$/, (match) => `You can have at most ${match[1]} open rooms at a time.`],
-  [/^Geçersiz meydan okuma: /, () => "Invalid challenge."],
-  [/^Geçersiz mod: /, () => "Invalid mode."],
-  [/^Geçersiz tur: /, () => "Invalid round."],
-];
+const EN: ServerTexts = {
+  exact: EN_EXACT,
+  openRooms: (count) => `You can have at most ${count} open rooms at a time.`,
+  invalidChallenge: "Invalid challenge.",
+  invalidMode: "Invalid mode.",
+  generic: "Something went wrong. Please try again.",
+};
 
-const GENERIC_EN = "Something went wrong. Please try again.";
+const DE: ServerTexts = {
+  exact: {
+    "Başlatmak için en az 2 oyuncu gerekir.": "Zum Starten braucht es mindestens 2 Spieler.",
+    "Bu düello dolu.": "Dieses Duell ist voll.",
+    "Bu düellonun oyuncusu değilsin.": "Du spielst in diesem Duell nicht mit.",
+    "Bu odanın oyuncusu değilsin.": "Du spielst in diesem Raum nicht mit.",
+    "Bu rövanş başka bir oyuncuya ait.": "Diese Revanche gehört einem anderen Spieler.",
+    "Bu turun sonucu zaten kaydedildi.": "Das Ergebnis dieser Runde wurde schon gespeichert.",
+    "Bugünün meydan okumasını oynadın.": "Du hast die heutige Challenge schon gespielt.",
+    "Düello bitmeden rövanş istenemez.": "Eine Revanche geht erst nach dem Duell.",
+    "Düello bulunamadı.": "Duell nicht gefunden.",
+    "Düello için giriş gerekir.": "Für Duelle musst du dich anmelden.",
+    "Düello kurmak için giriş gerekir.": "Zum Erstellen eines Duells musst du dich anmelden.",
+    "Düelloya katılmak için giriş gerekir.": "Zum Beitreten musst du dich anmelden.",
+    "Geçersiz düello ayarı.": "Ungültige Duell-Einstellungen.",
+    "Geçersiz oda ayarı.": "Ungültige Raum-Einstellungen.",
+    "Geçersiz sonuç.": "Ungültiges Ergebnis.",
+    "Geçersiz tur.": "Ungültige Runde.",
+    "Günlük olay sınırı aşıldı.": "Tageslimit für Ereignisse überschritten.",
+    "Günlük meydan okuma için giriş gerekir.": "Für die Tages-Challenge musst du dich anmelden.",
+    "Hesabı silmek için giriş gerekir.": "Zum Löschen des Kontos musst du dich anmelden.",
+    "Oda bulunamadı.": "Raum nicht gefunden.",
+    "Olaylar 1 ile 50 arasında bir dizi olmalı.": "Ereignisse müssen eine Liste mit 1 bis 50 Einträgen sein.",
+    "Oda için giriş gerekir.": "Für Räume musst du dich anmelden.",
+    "Oda kurmak için giriş gerekir.": "Zum Erstellen eines Raums musst du dich anmelden.",
+    "Oda zaten başladı.": "Der Raum hat schon begonnen.",
+    "Oda şu an oynanmıyor.": "Im Raum wird gerade nicht gespielt.",
+    "Odayı yalnızca oda sahibi başlatabilir.": "Nur der Raumbesitzer kann den Raum starten.",
+    "Profil için giriş gerekir.": "Für dein Profil musst du dich anmelden.",
+    "Rozetler için giriş gerekir.": "Für Abzeichen musst du dich anmelden.",
+    "Zayıf yerler için giriş gerekir.": "Für deine Schwachstellen musst du dich anmelden.",
+    "Sonuç kaydetmek için giriş gerekir.": "Zum Speichern von Ergebnissen musst du dich anmelden.",
+    "Tur başlatmak için giriş gerekir.": "Zum Starten einer Runde musst du dich anmelden.",
+    "Tur bitmeden sonuç kaydedilemez.": "Vor dem Rundenende kann kein Ergebnis gespeichert werden.",
+    "Tur bu kadar kısa sürede bitirilemez.": "So schnell lässt sich eine Runde nicht beenden.",
+    "Tur bulunamadı.": "Runde nicht gefunden.",
+    "Turlar sırayla ve birer kez oynanır.": "Runden werden der Reihe nach und je einmal gespielt.",
+    "Turun süresi çoktan doldu.": "Die Zeit dieser Runde ist schon abgelaufen.",
+    "Oda başladı; yeni oyuncu katılamaz.": "Der Raum hat begonnen; neue Spieler können nicht mehr beitreten.",
+    "Oda dolu.": "Der Raum ist voll.",
+  },
+  openRooms: (count) => `Du kannst höchstens ${count} offene Räume gleichzeitig haben.`,
+  invalidChallenge: "Ungültige Challenge.",
+  invalidMode: "Ungültiger Modus.",
+  generic: "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
+};
+
+const FR: ServerTexts = {
+  exact: {
+    "Başlatmak için en az 2 oyuncu gerekir.": "Il faut au moins 2 joueurs pour commencer.",
+    "Bu düello dolu.": "Ce duel est complet.",
+    "Bu düellonun oyuncusu değilsin.": "Tu ne joues pas dans ce duel.",
+    "Bu odanın oyuncusu değilsin.": "Tu ne joues pas dans ce salon.",
+    "Bu rövanş başka bir oyuncuya ait.": "Cette revanche appartient à un autre joueur.",
+    "Bu turun sonucu zaten kaydedildi.": "Le résultat de cette manche est déjà enregistré.",
+    "Bugünün meydan okumasını oynadın.": "Tu as déjà joué le défi du jour.",
+    "Düello bitmeden rövanş istenemez.": "Impossible de demander une revanche avant la fin du duel.",
+    "Düello bulunamadı.": "Duel introuvable.",
+    "Düello için giriş gerekir.": "Connecte-toi pour les duels.",
+    "Düello kurmak için giriş gerekir.": "Connecte-toi pour créer un duel.",
+    "Düelloya katılmak için giriş gerekir.": "Connecte-toi pour rejoindre un duel.",
+    "Geçersiz düello ayarı.": "Réglages du duel invalides.",
+    "Geçersiz oda ayarı.": "Réglages du salon invalides.",
+    "Geçersiz sonuç.": "Résultat invalide.",
+    "Geçersiz tur.": "Manche invalide.",
+    "Günlük olay sınırı aşıldı.": "Limite quotidienne d'événements dépassée.",
+    "Günlük meydan okuma için giriş gerekir.": "Connecte-toi pour le défi du jour.",
+    "Hesabı silmek için giriş gerekir.": "Connecte-toi pour supprimer ton compte.",
+    "Oda bulunamadı.": "Salon introuvable.",
+    "Olaylar 1 ile 50 arasında bir dizi olmalı.": "Les événements doivent être une liste de 1 à 50 éléments.",
+    "Oda için giriş gerekir.": "Connecte-toi pour les salons.",
+    "Oda kurmak için giriş gerekir.": "Connecte-toi pour créer un salon.",
+    "Oda zaten başladı.": "Le salon a déjà commencé.",
+    "Oda şu an oynanmıyor.": "Le salon n'est pas en cours de jeu.",
+    "Odayı yalnızca oda sahibi başlatabilir.": "Seul le propriétaire peut lancer le salon.",
+    "Profil için giriş gerekir.": "Connecte-toi pour voir ton profil.",
+    "Rozetler için giriş gerekir.": "Connecte-toi pour voir tes badges.",
+    "Zayıf yerler için giriş gerekir.": "Connecte-toi pour voir tes points faibles.",
+    "Sonuç kaydetmek için giriş gerekir.": "Connecte-toi pour enregistrer tes résultats.",
+    "Tur başlatmak için giriş gerekir.": "Connecte-toi pour lancer une manche.",
+    "Tur bitmeden sonuç kaydedilemez.": "Impossible d'enregistrer un résultat avant la fin de la manche.",
+    "Tur bu kadar kısa sürede bitirilemez.": "Impossible de finir une manche aussi vite.",
+    "Tur bulunamadı.": "Manche introuvable.",
+    "Turlar sırayla ve birer kez oynanır.": "Les manches se jouent dans l'ordre, une fois chacune.",
+    "Turun süresi çoktan doldu.": "Le temps de cette manche est déjà écoulé.",
+    "Oda başladı; yeni oyuncu katılamaz.": "Le salon a commencé ; plus personne ne peut rejoindre.",
+    "Oda dolu.": "Le salon est complet.",
+  },
+  openRooms: (count) => `Tu peux avoir au plus ${count} salons ouverts à la fois.`,
+  invalidChallenge: "Défi invalide.",
+  invalidMode: "Mode invalide.",
+  generic: "Un problème est survenu. Réessaie.",
+};
+
+const IT: ServerTexts = {
+  exact: {
+    "Başlatmak için en az 2 oyuncu gerekir.": "Per iniziare servono almeno 2 giocatori.",
+    "Bu düello dolu.": "Questo duello è al completo.",
+    "Bu düellonun oyuncusu değilsin.": "Non giochi in questo duello.",
+    "Bu odanın oyuncusu değilsin.": "Non giochi in questa stanza.",
+    "Bu rövanş başka bir oyuncuya ait.": "Questa rivincita appartiene a un altro giocatore.",
+    "Bu turun sonucu zaten kaydedildi.": "Il risultato di questo round è già stato salvato.",
+    "Bugünün meydan okumasını oynadın.": "Hai già giocato la sfida di oggi.",
+    "Düello bitmeden rövanş istenemez.": "Non puoi chiedere la rivincita prima della fine del duello.",
+    "Düello bulunamadı.": "Duello non trovato.",
+    "Düello için giriş gerekir.": "Per i duelli devi accedere.",
+    "Düello kurmak için giriş gerekir.": "Per creare un duello devi accedere.",
+    "Düelloya katılmak için giriş gerekir.": "Per entrare in un duello devi accedere.",
+    "Geçersiz düello ayarı.": "Impostazioni del duello non valide.",
+    "Geçersiz oda ayarı.": "Impostazioni della stanza non valide.",
+    "Geçersiz sonuç.": "Risultato non valido.",
+    "Geçersiz tur.": "Round non valido.",
+    "Günlük olay sınırı aşıldı.": "Limite giornaliero di eventi superato.",
+    "Günlük meydan okuma için giriş gerekir.": "Per la sfida del giorno devi accedere.",
+    "Hesabı silmek için giriş gerekir.": "Per eliminare l'account devi accedere.",
+    "Oda bulunamadı.": "Stanza non trovata.",
+    "Olaylar 1 ile 50 arasında bir dizi olmalı.": "Gli eventi devono essere un elenco da 1 a 50.",
+    "Oda için giriş gerekir.": "Per le stanze devi accedere.",
+    "Oda kurmak için giriş gerekir.": "Per creare una stanza devi accedere.",
+    "Oda zaten başladı.": "La stanza è già iniziata.",
+    "Oda şu an oynanmıyor.": "Nella stanza non si sta giocando.",
+    "Odayı yalnızca oda sahibi başlatabilir.": "Solo il proprietario può avviare la stanza.",
+    "Profil için giriş gerekir.": "Per vedere il profilo devi accedere.",
+    "Rozetler için giriş gerekir.": "Per vedere i badge devi accedere.",
+    "Zayıf yerler için giriş gerekir.": "Per vedere i punti deboli devi accedere.",
+    "Sonuç kaydetmek için giriş gerekir.": "Per salvare i risultati devi accedere.",
+    "Tur başlatmak için giriş gerekir.": "Per iniziare un round devi accedere.",
+    "Tur bitmeden sonuç kaydedilemez.": "Non puoi salvare un risultato prima della fine del round.",
+    "Tur bu kadar kısa sürede bitirilemez.": "Un round non si può finire così in fretta.",
+    "Tur bulunamadı.": "Round non trovato.",
+    "Turlar sırayla ve birer kez oynanır.": "I round si giocano in ordine, una volta ciascuno.",
+    "Turun süresi çoktan doldu.": "Il tempo di questo round è già scaduto.",
+    "Oda başladı; yeni oyuncu katılamaz.": "La stanza è iniziata; non possono entrare nuovi giocatori.",
+    "Oda dolu.": "La stanza è piena.",
+  },
+  openRooms: (count) => `Puoi avere al massimo ${count} stanze aperte alla volta.`,
+  invalidChallenge: "Sfida non valida.",
+  invalidMode: "Modalità non valida.",
+  generic: "Qualcosa è andato storto. Riprova.",
+};
+
+const ES: ServerTexts = {
+  exact: {
+    "Başlatmak için en az 2 oyuncu gerekir.": "Para empezar hacen falta al menos 2 jugadores.",
+    "Bu düello dolu.": "Este duelo está completo.",
+    "Bu düellonun oyuncusu değilsin.": "No juegas en este duelo.",
+    "Bu odanın oyuncusu değilsin.": "No juegas en esta sala.",
+    "Bu rövanş başka bir oyuncuya ait.": "Esta revancha pertenece a otro jugador.",
+    "Bu turun sonucu zaten kaydedildi.": "El resultado de esta ronda ya se guardó.",
+    "Bugünün meydan okumasını oynadın.": "Ya jugaste el reto de hoy.",
+    "Düello bitmeden rövanş istenemez.": "No se puede pedir la revancha antes de que termine el duelo.",
+    "Düello bulunamadı.": "No se encontró el duelo.",
+    "Düello için giriş gerekir.": "Inicia sesión para jugar duelos.",
+    "Düello kurmak için giriş gerekir.": "Inicia sesión para crear un duelo.",
+    "Düelloya katılmak için giriş gerekir.": "Inicia sesión para unirte a un duelo.",
+    "Geçersiz düello ayarı.": "Ajustes del duelo no válidos.",
+    "Geçersiz oda ayarı.": "Ajustes de la sala no válidos.",
+    "Geçersiz sonuç.": "Resultado no válido.",
+    "Geçersiz tur.": "Ronda no válida.",
+    "Günlük olay sınırı aşıldı.": "Se superó el límite diario de eventos.",
+    "Günlük meydan okuma için giriş gerekir.": "Inicia sesión para el reto del día.",
+    "Hesabı silmek için giriş gerekir.": "Inicia sesión para eliminar tu cuenta.",
+    "Oda bulunamadı.": "No se encontró la sala.",
+    "Olaylar 1 ile 50 arasında bir dizi olmalı.": "Los eventos deben ser una lista de 1 a 50.",
+    "Oda için giriş gerekir.": "Inicia sesión para las salas.",
+    "Oda kurmak için giriş gerekir.": "Inicia sesión para crear una sala.",
+    "Oda zaten başladı.": "La sala ya empezó.",
+    "Oda şu an oynanmıyor.": "Ahora no se está jugando en la sala.",
+    "Odayı yalnızca oda sahibi başlatabilir.": "Solo el dueño de la sala puede empezarla.",
+    "Profil için giriş gerekir.": "Inicia sesión para ver tu perfil.",
+    "Rozetler için giriş gerekir.": "Inicia sesión para ver tus insignias.",
+    "Zayıf yerler için giriş gerekir.": "Inicia sesión para ver tus puntos débiles.",
+    "Sonuç kaydetmek için giriş gerekir.": "Inicia sesión para guardar resultados.",
+    "Tur başlatmak için giriş gerekir.": "Inicia sesión para empezar una ronda.",
+    "Tur bitmeden sonuç kaydedilemez.": "No se puede guardar un resultado antes de que termine la ronda.",
+    "Tur bu kadar kısa sürede bitirilemez.": "Una ronda no se puede terminar tan rápido.",
+    "Tur bulunamadı.": "No se encontró la ronda.",
+    "Turlar sırayla ve birer kez oynanır.": "Las rondas se juegan en orden, una vez cada una.",
+    "Turun süresi çoktan doldu.": "El tiempo de esta ronda ya se acabó.",
+    "Oda başladı; yeni oyuncu katılamaz.": "La sala ya empezó; no pueden unirse jugadores nuevos.",
+    "Oda dolu.": "La sala está llena.",
+  },
+  openRooms: (count) => `Puedes tener como máximo ${count} salas abiertas a la vez.`,
+  invalidChallenge: "Reto no válido.",
+  invalidMode: "Modo no válido.",
+  generic: "Algo salió mal. Inténtalo de nuevo.",
+};
+
+const PT: ServerTexts = {
+  exact: {
+    "Başlatmak için en az 2 oyuncu gerekir.": "Para começar são precisos pelo menos 2 jogadores.",
+    "Bu düello dolu.": "Este duelo está cheio.",
+    "Bu düellonun oyuncusu değilsin.": "Você não joga neste duelo.",
+    "Bu odanın oyuncusu değilsin.": "Você não joga nesta sala.",
+    "Bu rövanş başka bir oyuncuya ait.": "Esta revanche pertence a outro jogador.",
+    "Bu turun sonucu zaten kaydedildi.": "O resultado desta rodada já foi salvo.",
+    "Bugünün meydan okumasını oynadın.": "Você já jogou o desafio de hoje.",
+    "Düello bitmeden rövanş istenemez.": "Não dá para pedir revanche antes de o duelo terminar.",
+    "Düello bulunamadı.": "Duelo não encontrado.",
+    "Düello için giriş gerekir.": "Entre para jogar duelos.",
+    "Düello kurmak için giriş gerekir.": "Entre para criar um duelo.",
+    "Düelloya katılmak için giriş gerekir.": "Entre para participar de um duelo.",
+    "Geçersiz düello ayarı.": "Configurações de duelo inválidas.",
+    "Geçersiz oda ayarı.": "Configurações de sala inválidas.",
+    "Geçersiz sonuç.": "Resultado inválido.",
+    "Geçersiz tur.": "Rodada inválida.",
+    "Günlük olay sınırı aşıldı.": "Limite diário de eventos excedido.",
+    "Günlük meydan okuma için giriş gerekir.": "Entre para o desafio do dia.",
+    "Hesabı silmek için giriş gerekir.": "Entre para excluir sua conta.",
+    "Oda bulunamadı.": "Sala não encontrada.",
+    "Olaylar 1 ile 50 arasında bir dizi olmalı.": "Os eventos devem ser uma lista de 1 a 50.",
+    "Oda için giriş gerekir.": "Entre para jogar em salas.",
+    "Oda kurmak için giriş gerekir.": "Entre para criar uma sala.",
+    "Oda zaten başladı.": "A sala já começou.",
+    "Oda şu an oynanmıyor.": "A sala não está em jogo agora.",
+    "Odayı yalnızca oda sahibi başlatabilir.": "Só o dono da sala pode começá-la.",
+    "Profil için giriş gerekir.": "Entre para ver seu perfil.",
+    "Rozetler için giriş gerekir.": "Entre para ver suas medalhas.",
+    "Zayıf yerler için giriş gerekir.": "Entre para ver seus pontos fracos.",
+    "Sonuç kaydetmek için giriş gerekir.": "Entre para salvar resultados.",
+    "Tur başlatmak için giriş gerekir.": "Entre para começar uma rodada.",
+    "Tur bitmeden sonuç kaydedilemez.": "Não dá para salvar um resultado antes de a rodada terminar.",
+    "Tur bu kadar kısa sürede bitirilemez.": "Não dá para terminar uma rodada tão rápido.",
+    "Tur bulunamadı.": "Rodada não encontrada.",
+    "Turlar sırayla ve birer kez oynanır.": "As rodadas são jogadas em ordem, uma vez cada.",
+    "Turun süresi çoktan doldu.": "O tempo desta rodada já acabou.",
+    "Oda başladı; yeni oyuncu katılamaz.": "A sala já começou; novos jogadores não podem entrar.",
+    "Oda dolu.": "A sala está cheia.",
+  },
+  openRooms: (count) => `Você pode ter no máximo ${count} salas abertas ao mesmo tempo.`,
+  invalidChallenge: "Desafio inválido.",
+  invalidMode: "Modo inválido.",
+  generic: "Algo deu errado. Tente de novo.",
+};
+
+const JA: ServerTexts = {
+  exact: {
+    "Başlatmak için en az 2 oyuncu gerekir.": "スタートするには2人以上必要です。",
+    "Bu düello dolu.": "この対戦は満員です。",
+    "Bu düellonun oyuncusu değilsin.": "この対戦のプレイヤーではありません。",
+    "Bu odanın oyuncusu değilsin.": "このルームのプレイヤーではありません。",
+    "Bu rövanş başka bir oyuncuya ait.": "この再戦は別のプレイヤーのものです。",
+    "Bu turun sonucu zaten kaydedildi.": "このラウンドの結果はすでに保存されています。",
+    "Bugünün meydan okumasını oynadın.": "今日のチャレンジはもうプレイしました。",
+    "Düello bitmeden rövanş istenemez.": "対戦が終わるまで再戦は申し込めません。",
+    "Düello bulunamadı.": "対戦が見つかりません。",
+    "Düello için giriş gerekir.": "対戦にはログインが必要です。",
+    "Düello kurmak için giriş gerekir.": "対戦を作るにはログインが必要です。",
+    "Düelloya katılmak için giriş gerekir.": "対戦に参加するにはログインが必要です。",
+    "Geçersiz düello ayarı.": "対戦の設定が無効です。",
+    "Geçersiz oda ayarı.": "ルームの設定が無効です。",
+    "Geçersiz sonuç.": "結果が無効です。",
+    "Geçersiz tur.": "ラウンドが無効です。",
+    "Günlük olay sınırı aşıldı.": "1日のイベント上限を超えました。",
+    "Günlük meydan okuma için giriş gerekir.": "今日のチャレンジにはログインが必要です。",
+    "Hesabı silmek için giriş gerekir.": "アカウントを削除するにはログインが必要です。",
+    "Oda bulunamadı.": "ルームが見つかりません。",
+    "Olaylar 1 ile 50 arasında bir dizi olmalı.": "イベントは1〜50件のリストである必要があります。",
+    "Oda için giriş gerekir.": "ルームにはログインが必要です。",
+    "Oda kurmak için giriş gerekir.": "ルームを作るにはログインが必要です。",
+    "Oda zaten başladı.": "ルームはすでに始まっています。",
+    "Oda şu an oynanmıyor.": "ルームは現在プレイ中ではありません。",
+    "Odayı yalnızca oda sahibi başlatabilir.": "ルームを開始できるのは作成者だけです。",
+    "Profil için giriş gerekir.": "プロフィールを見るにはログインが必要です。",
+    "Rozetler için giriş gerekir.": "バッジを見るにはログインが必要です。",
+    "Zayıf yerler için giriş gerekir.": "苦手なところを見るにはログインが必要です。",
+    "Sonuç kaydetmek için giriş gerekir.": "結果を保存するにはログインが必要です。",
+    "Tur başlatmak için giriş gerekir.": "ラウンドを始めるにはログインが必要です。",
+    "Tur bitmeden sonuç kaydedilemez.": "ラウンドが終わる前に結果は保存できません。",
+    "Tur bu kadar kısa sürede bitirilemez.": "そんなに速くラウンドを終えることはできません。",
+    "Tur bulunamadı.": "ラウンドが見つかりません。",
+    "Turlar sırayla ve birer kez oynanır.": "ラウンドは順番に1回ずつ遊びます。",
+    "Turun süresi çoktan doldu.": "このラウンドの時間はもう終わっています。",
+    "Oda başladı; yeni oyuncu katılamaz.": "ルームが始まったため、新しいプレイヤーは参加できません。",
+    "Oda dolu.": "ルームは満員です。",
+  },
+  openRooms: (count) => `同時に開けるルームは${count}つまでです。`,
+  invalidChallenge: "チャレンジが無効です。",
+  invalidMode: "モードが無効です。",
+  generic: "問題が発生しました。もう一度お試しください。",
+};
+export const SERVER_TEXTS: Record<Exclude<Locale, "tr">, ServerTexts> = { en: EN, de: DE, fr: FR, it: IT, es: ES, pt: PT, ja: JA };
 
 export function serverMessage(message: string): string {
-  if (currentLocale() === "tr") return message;
-  const exact = SERVER_MESSAGES_EN[message];
+  const locale = currentLocale();
+  if (locale === "tr") return message;
+  const texts = SERVER_TEXTS[locale];
+  const exact = texts.exact[message];
   if (exact) return exact;
-  for (const [pattern, translate] of PATTERNS_EN) {
-    const match = message.match(pattern);
-    if (match) return translate(match);
-  }
-  return GENERIC_EN;
+  const openRooms = message.match(/^Aynı anda en fazla (\d+) açık odan olabilir\.$/);
+  if (openRooms) return texts.openRooms(openRooms[1]);
+  if (message.startsWith("Geçersiz meydan okuma: ")) return texts.invalidChallenge;
+  if (message.startsWith("Geçersiz mod: ")) return texts.invalidMode;
+  if (message.startsWith("Geçersiz tur: ")) return texts.exact["Geçersiz tur."] ?? texts.generic;
+  return texts.generic;
 }

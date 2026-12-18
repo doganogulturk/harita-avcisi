@@ -3,7 +3,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import { useSyncExternalStore } from "react";
-import { currentLocale } from "@/lib/i18n";
+import { currentLocale, type Locale } from "@/lib/i18n";
 import { type GirisDurumu, type Olay, type OlayOzellikleri } from "@/lib/olcum-olaylar";
 import { getSupabaseClient } from "@/lib/supabase";
 import { CURRENT_VERSION } from "@/lib/versions";
@@ -40,7 +40,7 @@ export type Bekleyen = {
   ozellikler: object;
   zaman: string;
   oturum_id: string;
-  dil: "tr" | "en";
+  dil: Locale;
 };
 
 export type Oturum = { id: string; son: number };

@@ -1,11 +1,18 @@
 import { type Locale } from "@/lib/i18n";
 
-/** Bir sürüm: numarası, çıktığı ay ve öne çıkan değişiklikleri, iki dilde. */
+/**
+ * Bir sürüm: numarası, çıktığı ay ve öne çıkan değişiklikleri. Türkçe ve İngilizce her sürümde var; diğer diller
+ * çıktıkları sürümden (1.9.0) itibaren. Dili olmayan eski sürüm İngilizce gösterilir.
+ */
 export type Version = {
   version: string;
-  date: Record<Locale, string>;
-  notes: Record<Locale, string[]>;
+  date: Record<"tr" | "en", string> & Partial<Record<Locale, string>>;
+  notes: Record<"tr" | "en", string[]> & Partial<Record<Locale, string[]>>;
 };
+
+export function versionText(entry: Version, locale: Locale) {
+  return { date: entry.date[locale] ?? entry.date.en, notes: entry.notes[locale] ?? entry.notes.en };
+}
 
 /**
  * Sürüm geçmişi (Hakkında sayfası), en yenisi başta. Yeni sürümde başa bir kayıt eklenir; package.json'daki sürüm,

@@ -114,7 +114,8 @@ cihaza fark olmasın diye çalışma anında değil), başkent adları Wikidata'
 
 ## Durum (18 Aralık 2026, `ulkeler` dalı; commit edildi, push edilmedi)
 
-Sekiz paketin kod tarafı bitti; web'de denendi (ABD ayrıca iPhone simülatöründe). Sıradaki: altı dilin çevirisi.
+Sekiz paketin kod tarafı bitti; web'de denendi (ABD ayrıca iPhone simülatöründe). Altı dilin çevirisi de bitti (aşağıda
+"Diller"); commit edilmedi. Sıradaki: dil geçişini canlıda çalıştırmak, simülatörde denemek, sonra mağaza.
 
 | Paket | Bölüm | Kimlik | Kodlar | Merkezler | Harita |
 |---|---|---|---|---|---|
@@ -140,16 +141,32 @@ Sekiz paketin kod tarafı bitti; web'de denendi (ABD ayrıca iPhone simülatör�
   (`finish_round`). Tür denetimi lib/packs'teki hasCodes / hasSeats ile aynı; `tests/sql.test.ts` ikisini karşılaştırır.
   Havuzlar haritalardan üretilir (`scripts/generate-duel-pools.mjs`).
 
-### Sıradaki: diller (DE, FR, ES, IT, JA, PT-BR)
+### Diller (18 Aralık 2026; DE, FR, ES, IT, JA, PT-BR)
 
-1. **Altyapı:** `Locale` iki dilden sekize; dil seçici; `PlaceName`'e dil başına ad (yerel ad o ülkenin dilinde zaten var:
-   Japonca arayüzde 北海道, Almanca arayüzde Bayern).
-2. **Arayüz metinleri:** tr.ts/en.ts yapısında altı sözlük (~850 satır); paket kalıpları her dilin dilbilgisiyle.
-3. **Dünya modu:** ülke adları CLDR'den, başkentler Wikidata'dan (CC0) dosyaya üretilir, elle denetlenir.
-4. **Diğer paketlerin bölüm adları** her dilde (ör. Almanca arayüzde Fransa'nın département'ları Fransızca kalır,
-   ABD eyaletleri Almancada Kalifornien): yerel ad + gerektiğinde dil başına istisna.
-5. **Sunucu mesajları** (`lib/i18n/server-messages.ts`) ve yasal sayfalar (en azından İngilizceye bağlantı).
-6. Sonra mağaza: her dilde sayfa ve slaytlar, sürüm 1.9.0.
+Kararlar: logo alt yazısı ve mağaza adı her dilde "Map Hunter"; dil seçici profilde açılır liste (sekiz dil, iki sütun);
+yasal sayfalar yeni dillerde İngilizce gösterilir (üstte "bu sayfa İngilizce ve Türkçe" notu); Japoncada yer adları
+katakana, Türkiye'nin 973 ilçesi Latin harfle kalır, 81 il katakana ve ekisiz (イスタンブール).
+
+- **Altyapı:** `lib/i18n/index.ts` `LOCALES` sekiz dil, `LOCALE_INFO` (ad, bayrak, BCP 47 etiketi). Cihaz dili
+  `localeFromLanguage` ile (`de-AT` → de, `pt-PT` → pt, tanınmayan → en). `lang` özniteliği Portekizcede `pt-BR`.
+- **Sözlükler:** `lib/i18n/{de,fr,it,es,pt,ja}.ts`, yapısı tr.ts ile aynı (tip denetler; `tests/i18n.test.ts` anahtarları
+  karşılaştırır). Her dosyada o dilin paket kalıbı (`dePackText` vb.: cins, artikel, Japoncada sayaç 50州 / 47都道府県).
+  İspanyolca Meksika'da da doğal olsun diye "vosotros" yok; Portekizce Brezilya ("você").
+- **Yer adları:** `npm run places` (`scripts/build-place-names.mjs`) `lib/i18n/places/<dil>.ts` üretir: ülke adları CLDR
+  (`Intl.DisplayNames`), başkentler, paket bölümleri, merkezler ve Japonca il adları Wikidata'dan (CC0; SPARQL sonuçları
+  `.cache/wikidata/`). Elle düzeltmeler betikteki `OVERRIDES`. Paketin kendi dilindeki arayüzde yerel ad kullanılır
+  (Japonca arayüzde 宮崎県); dosyada ad yoksa İngilizce ad.
+- **Sıralama ve arama:** `compareNames` arayüz diline göre sıralar; `searchKey` aksan ve büyük/küçük harf farkını yok sayar.
+- **Sunucu mesajları:** `SERVER_TEXTS` her dil için; test her `raise exception` mesajının her dilde karşılığını arar.
+- **Ölçüm:** `olaylar.dil` sekiz dili kabul eder. **Yayından önce** `supabase/2026-12-diller.sql` SQL Editor'da
+  çalıştırılmalı (PGlite'ta eski şemaya karşı denendi; iki kez çalıştırılabilir); yoksa yeni dillerdeki cihazların
+  olay partileri reddedilir. Çalıştırıldıktan sonra dosya silinir.
+- **Kaynaklar:** Kullanım Koşulları tablosuna Wikidata (CC0) ve Unicode CLDR eklendi; tarih 18 Aralık 2026.
+- **Denendi:** web'de 375x812, 320x568, 800x380, 1280x800 (dil seçici, ana sayfa, Almanca bölge bulmacası, Japonca
+  Almanya turu); dar ekranda kesilen kısa notlar kısaltıldı.
+
+Kalan: simülatörde deneme; 1.9.0 sürüm notları (`lib/versions.ts`, yeni diller isteğe bağlı); mağaza sayfası ve
+slaytlar her dilde.
 
 ## Çalışma biçimi
 

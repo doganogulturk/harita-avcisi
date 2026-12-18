@@ -53,8 +53,6 @@ export const tr = {
   },
   language: {
     title: "Dil",
-    tr: "Türkçe",
-    en: "English",
   },
   menu: {
     signOut: "Çıkış yap",
@@ -569,7 +567,7 @@ export const tr = {
     version: (version: string) => `Sürüm ${version}`,
     developerDevice: (isOn: boolean): string => (isOn ? "Geliştirici cihazı: bu cihazdaki turlar istatistiklere girmez." : "Geliştirici işareti kaldırıldı."),
     developer: (name: string) => `${name} geliştiriyor.`,
-    description: "Türkiye'nin illerini, ilçelerini ve plakalarını; dünyanın ülkelerini, bayraklarını ve başkentlerini haritada bulduğun bir oyun.",
+    description: "Türkiye'nin illerini, ilçelerini ve plakalarını; sekiz ülkenin bölgelerini; dünyanın ülkelerini, bayraklarını ve başkentlerini haritada bulduğun bir oyun.",
     contact: "Görüş ve önerilerin için:",
     history: "Sürüm geçmişi",
   },
@@ -802,6 +800,8 @@ export const tr = {
     nav: "Yasal sayfalar",
     courtesy: "",
     readTurkish: "",
+    /** Türkçe ve İngilizce dışındaki dillerde: metnin İngilizce olduğunu söyleyen not (Türkçede ve İngilizcede boş). */
+    englishOnly: "",
   },
   deletion: {
     deleted: "Hesabın ve bütün verilerin silindi.",
@@ -824,6 +824,7 @@ export const tr = {
     "/ulkeler": "Ülkeler · Harita Avcısı",
     "/iller": "İller · Harita Avcısı",
     "/ilceler": "İlçeler · Harita Avcısı",
+    "/bolgeler": "Haritayı tamamla · Harita Avcısı",
     "/duello": "Düello · Harita Avcısı",
     "/oda": "Oda · Harita Avcısı",
     "/gizlilik": "Gizlilik Politikası · Harita Avcısı",

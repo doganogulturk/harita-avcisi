@@ -10,7 +10,7 @@ import { messages } from "@/lib/i18n";
 import { kaydet } from "@/lib/olcum";
 import { type BulmacaOzellikleri } from "@/lib/olcum-olaylar";
 import { tappedPlace } from "@/lib/map-tap";
-import { MAP_PENALTY_SECONDS, mapPuzzleScore } from "@/lib/map-puzzle";
+import { MAP_PENALTY_SECONDS, mapPuzzleScore, searchKey } from "@/lib/map-puzzle";
 import { playSound, primeSound } from "@/lib/sound";
 
 /** Koyu deniz zeminindeki küçük yuvarlak tuş (geri, ana menü). */
@@ -251,8 +251,8 @@ export function MapPuzzle({ title, mapUrl, transformMap, pieces, text, onBack, o
   };
 
   const remaining = pieces.filter((piece) => !placed.has(piece.id));
-  const search = query.trim().toLocaleLowerCase("tr");
-  const listed = search ? remaining.filter((piece) => piece.name.toLocaleLowerCase("tr").includes(search)) : remaining;
+  const search = searchKey(query.trim());
+  const listed = search ? remaining.filter((piece) => searchKey(piece.name).includes(search)) : remaining;
   const prompt = selectedName ? text.whereIs(selectedName) : selectedId ? text.whichName : text.hint;
 
   return (

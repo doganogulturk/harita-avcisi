@@ -15,6 +15,8 @@ import { NEIGHBORS as MX_NEIGHBORS } from "./mx-neighbors";
 import type { PlaceName, PlaceRow } from "./types";
 import { US_STATES } from "./us";
 import { NEIGHBORS as US_NEIGHBORS } from "./us-neighbors";
+import type { Locale } from "@/lib/i18n";
+import { LOCALE_PLACES } from "@/lib/i18n/places";
 
 /**
  * Ülke paketleri (docs/ULKELER.md): bir ülkenin birinci kademe bölümleri (eyalet, prefektür, département…) üzerinde aynı
@@ -26,6 +28,9 @@ export type PackId = "us" | "fr" | "de" | "it" | "es" | "mx" | "jp" | "br";
 
 /** Ülke seçicideki sıra. */
 export const PACK_IDS: PackId[] = ["us", "de", "fr", "it", "es", "mx", "br", "jp"];
+
+/** Paketin dili: o dilin arayüzünde bölümler yerel adıyla yazılır. */
+export const PACK_LANGUAGE: Record<PackId, Locale> = { us: "en", fr: "fr", de: "de", it: "it", es: "es", mx: "es", jp: "ja", br: "pt" };
 
 /** Bir paketin bölümü: kimlik, adı (arayüz dilinde ve yerel), varsa kodu ve merkezi. */
 export type PackPlace = { pack: PackId; id: string };
@@ -99,15 +104,25 @@ export function packPlaces(pack: PackId): PackPlace[] {
   return PACKS[pack].places.map((place) => ({ pack, id: place.id }));
 }
 
+/**
+ * Adın arayüz dilindeki hali. Türkçe ve İngilizce satırın kendisinde; diğer dillerde lib/i18n/places'teki üretilmiş
+ * tablodan, yoksa paket o dildeyse yerel ad (Almanca arayüzde Bayern), değilse İngilizce ad.
+ */
+function localized(pack: PackId, kind: "names" | "seats", id: string, names: Names, locale: Locale): string {
+  if (locale === "tr" || locale === "en") return names[locale];
+  return LOCALE_PLACES[locale]?.packs[pack]?.[kind]?.[id] ?? (PACK_LANGUAGE[pack] === locale ? names.local : names.en);
+}
+
 /** Bölümün arayüz dilindeki adı. Bilinmeyen kimlik büyük harfle döner. */
-export function packPlaceName(pack: PackId, id: string, locale: "tr" | "en"): string {
-  return placeData(pack, id)?.names[locale] ?? id.toUpperCase();
+export function packPlaceName(pack: PackId, id: string, locale: Locale): string {
+  const place = placeData(pack, id);
+  return place ? localized(pack, "names", id, place.names, locale) : id.toUpperCase();
 }
 
 /** Bölümün yerel adı; arayüz dilindeki adla aynıysa undefined (ekranda ikinci kez yazılmasın). */
-export function packPlaceLocalName(pack: PackId, id: string, locale: "tr" | "en"): string | undefined {
+export function packPlaceLocalName(pack: PackId, id: string, locale: Locale): string | undefined {
   const place = placeData(pack, id);
-  return place && place.names.local !== place.names[locale] ? place.names.local : undefined;
+  return place && place.names.local !== localized(pack, "names", id, place.names, locale) ? place.names.local : undefined;
 }
 
 export function packPlaceCode(pack: PackId, id: string): string {
@@ -115,6 +130,7 @@ export function packPlaceCode(pack: PackId, id: string): string {
 }
 
 /** Bölümün merkezi arayüz dilinde (Münih / Munich); paketin merkezler modu yoksa undefined. */
-export function packPlaceSeat(pack: PackId, id: string, locale: "tr" | "en"): string | undefined {
-  return placeData(pack, id)?.seat?.[locale];
+export function packPlaceSeat(pack: PackId, id: string, locale: Locale): string | undefined {
+  const seat = placeData(pack, id)?.seat;
+  return seat && localized(pack, "seats", id, seat, locale);
 }

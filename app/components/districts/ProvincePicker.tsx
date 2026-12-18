@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DISTRICT_PROVINCES, PROVINCE_SHAPES_URL, type DistrictProvince } from "@/lib/districts";
-import { compareTr } from "@/lib/map-puzzle";
+import { compareNames, searchKey } from "@/lib/map-puzzle";
 import { currentLocale, messages } from "@/lib/i18n";
 import { REGIONS, type RegionId } from "@/lib/turkish-regions";
 
@@ -53,7 +53,7 @@ function useProvinceShapes() {
 }
 
 function sortProvinces(list: DistrictProvince[], sort: SortId) {
-  const byName = (a: DistrictProvince, b: DistrictProvince) => compareTr(a.name, b.name);
+  const byName = (a: DistrictProvince, b: DistrictProvince) => compareNames(a.name, b.name);
   if (sort === "plate") return [...list].sort((a, b) => a.plate - b.plate);
   if (sort === "difficulty") return [...list].sort((a, b) => a.count - b.count || byName(a, b));
   return [...list].sort(byName);
@@ -176,8 +176,8 @@ export function ProvincePicker({ onPick }: { onPick: (plate: number) => void }) 
     }
   };
 
-  const search = query.trim().toLocaleLowerCase("tr");
-  const matching = DISTRICT_PROVINCES.filter((province) => province.name.toLocaleLowerCase("tr").includes(search) || String(province.plate) === search);
+  const search = searchKey(query.trim());
+  const matching = DISTRICT_PROVINCES.filter((province) => searchKey(province.name).includes(search) || String(province.plate) === search);
   const sorted = sortProvinces(matching, sort);
   const groups =
     sort === "region"

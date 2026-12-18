@@ -15,16 +15,11 @@ import { setHapticsEnabled, useHapticsEnabled, useHapticsSupported } from "@/lib
 import { flagUrl } from "@/lib/game";
 import { usePlayer } from "@/lib/hooks/usePlayer";
 import { useProfile } from "@/lib/hooks/useProfile";
-import { localeTag, messages, setLocale, useLocale } from "@/lib/i18n";
+import { type Locale, LOCALE_INFO, LOCALES, localeTag, messages, setLocale, useLocale } from "@/lib/i18n";
 import { setOlcumAcik, useOlcumAcik } from "@/lib/olcum";
 import { setSoundEnabled, useSoundEnabled } from "@/lib/sound";
 import { getSupabaseClient } from "@/lib/supabase";
 import { CURRENT_VERSION } from "@/lib/versions";
-
-const LANGUAGES = [
-  { id: "tr", flag: "tr", short: "TR" },
-  { id: "en", flag: "gb", short: "EN" },
-] as const;
 
 const ROW = "flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none lg:px-6";
 
@@ -34,6 +29,56 @@ function RowText({ title, note }: { title: string; note: string }) {
       <span className="font-bold text-white">{title}</span>
       <span className="truncate text-sm text-cyan-100/70">{note}</span>
     </span>
+  );
+}
+
+/**
+ * Dil satırı: seçili dilin bayrağı ve adı; dokununca sekiz dil satırın altında iki sütunda açılır. Her dil kendi adıyla
+ * yazılır (Deutsch, 日本語); seçim hatırlanır ve sayfa o dilde yeniden kurulur. Menü kartın içinde açılır, kartın
+ * yuvarlak kenarı onu kırpmaz.
+ */
+function LanguagePicker({ locale, title, note }: { locale: Locale; title: string; note: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const current = LOCALE_INFO[locale];
+  return (
+    <div>
+      <button aria-controls="language-options" aria-expanded={isOpen} className={ROW} onClick={() => setIsOpen((open) => !open)} type="button">
+        <RowText note={note} title={title} />
+        <span className="flex shrink-0 items-center gap-2 text-sm font-bold text-white">
+          <Image alt="" className="h-5 w-5 rounded-full object-cover ring-1 ring-white/20" height={20} src={flagUrl(current.flag)} unoptimized width={20} />
+          <span lang={locale}>{current.name}</span>
+          <svg aria-hidden="true" className={`h-4 w-4 text-cyan-100/70 transition-transform ${isOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+      {isOpen && (
+        <div aria-label={title} className="grid grid-cols-2 gap-1.5 px-4 pb-4 min-[360px]:px-5 lg:px-6" id="language-options" role="radiogroup">
+          {LOCALES.map((id) => {
+            const isCurrent = id === locale;
+            return (
+              <button
+                aria-checked={isCurrent}
+                className={`flex min-w-0 items-center gap-1.5 rounded-xl px-2.5 py-2.5 text-left min-[360px]:gap-2 min-[360px]:px-3 text-sm font-bold transition focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none ${
+                  isCurrent ? "bg-white text-slate-900 shadow-sm" : "bg-white/10 text-cyan-50 hover:bg-white/15"
+                }`}
+                key={id}
+                lang={id}
+                onClick={() => {
+                  setIsOpen(false);
+                  setLocale(id);
+                }}
+                role="radio"
+                type="button"
+              >
+                <Image alt="" className="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-white/20" height={20} src={flagUrl(LOCALE_INFO[id].flag)} unoptimized width={20} />
+                <span className="truncate">{LOCALE_INFO[id].name}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -151,30 +196,7 @@ export function ProfileHub() {
             <p className={`${PROFILE_EYEBROW} px-5 pt-4 pb-1 lg:px-6`} id="profile-settings">
               {text.settings}
             </p>
-            <div className="flex items-center gap-3 px-5 py-3 lg:px-6">
-              <RowText note={text.languageNote} title={text.language} />
-              {/* Dil: yuvarlak bayrak ve kısa ad (TR / EN); seçim hatırlanır, sayfa o dilde yeniden çizilir. */}
-              <div aria-label={t.language.title} className="grid shrink-0 grid-cols-2 gap-1 rounded-full bg-white/10 p-1" role="radiogroup">
-                {LANGUAGES.map(({ id, flag, short }) => (
-                  <button
-                    aria-checked={locale === id}
-                    aria-label={t.language[id]}
-                    className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none ${
-                      locale === id ? "bg-white text-slate-900 shadow-sm" : "text-cyan-100/70 hover:text-white"
-                    }`}
-                    key={id}
-                    lang={id}
-                    onClick={() => setLocale(id)}
-                    role="radio"
-                    title={t.language[id]}
-                    type="button"
-                  >
-                    <Image alt="" className={`h-5 w-5 rounded-full object-cover ring-1 ring-white/20 ${locale === id ? "" : "opacity-70 grayscale-[40%]"}`} height={20} src={flagUrl(flag)} unoptimized width={20} />
-                    {short}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <LanguagePicker locale={locale} note={text.languageNote} title={text.language} />
             {/* Ses efektleri: açılınca kısa bir ses duyulur. */}
             <button aria-pressed={isSoundOn} className={`${ROW} border-t border-white/10`} onClick={() => setSoundEnabled(!isSoundOn)} type="button">
               <RowText note={text.soundNote} title={text.sound} />

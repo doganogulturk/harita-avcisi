@@ -42,8 +42,6 @@ export const en: Messages = {
   },
   language: {
     title: "Language",
-    tr: "Türkçe",
-    en: "English",
   },
   menu: {
     signOut: "Sign out",
@@ -543,7 +541,7 @@ export const en: Messages = {
     version: (version: string) => `Version ${version}`,
     developerDevice: (isOn: boolean) => (isOn ? "Developer device: rounds on this device are left out of the statistics." : "Developer flag removed."),
     developer: (name: string) => `Made by ${name}.`,
-    description: "A game where you find Turkey's provinces, districts and plates, and the world's countries, flags and capitals on the map.",
+    description: "A game where you find Turkey's provinces, districts and plates, the regions of eight countries, and the world's countries, flags and capitals on the map.",
     contact: "Feedback and ideas:",
     history: "Version history",
   },
@@ -776,6 +774,7 @@ export const en: Messages = {
     nav: "Legal pages",
     courtesy: "This is a courtesy translation for information only. The Turkish version is the legally binding text.",
     readTurkish: "Read in Turkish",
+    englishOnly: "",
   },
   deletion: {
     deleted: "Your account and all your data have been deleted.",
@@ -798,6 +797,7 @@ export const en: Messages = {
     "/ulkeler": "Countries · Harita Avcısı",
     "/iller": "Provinces · Harita Avcısı",
     "/ilceler": "Districts · Harita Avcısı",
+    "/bolgeler": "Fill the map · Harita Avcısı",
     "/duello": "Duel · Harita Avcısı",
     "/oda": "Room · Harita Avcısı",
     "/gizlilik": "Privacy Policy · Harita Avcısı",

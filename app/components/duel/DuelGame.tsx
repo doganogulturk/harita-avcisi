@@ -22,6 +22,7 @@ import { flagUrl, isCapitalChoice, isFlagChoice, isPlateChoice, normalizeLocatio
 import { messages } from "@/lib/i18n";
 import { capitalOf } from "@/lib/world-capitals";
 import { DuelAvatar, TONE_TEXT, type DuelTone } from "./DuelParts";
+import { provinceCity } from "@/lib/province-names";
 
 /** Sunucu saatine göre akan saat; geri sayım ve kalan süre bununla çizilir. */
 function useServerClock(serverNow: () => number) {
@@ -223,7 +224,7 @@ export function DuelGame({ state, serverNow, onAnswer, onExit }: DuelGameProps) 
           <>
             <h1 className="sr-only">{messages().game.plateQuestion}</h1>
             <PlateBadge key={question.plate} plate={question.plate} />
-            {isEnded && <span className="truncate font-display text-xl font-bold text-cyan-700 lg:text-2xl">{question.city}</span>}
+            {isEnded && <span className="truncate font-display text-xl font-bold text-cyan-700 lg:text-2xl">{provinceCity(question.plate)}</span>}
           </>
         ) : (
           <h1 className="truncate font-display text-2xl font-bold text-cyan-700 lg:text-3xl">{questionName(question)}</h1>

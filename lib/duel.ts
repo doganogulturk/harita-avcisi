@@ -4,6 +4,7 @@ import { isPackId, packPlaceCode, packPlaces, packPlaceSeat } from "@/lib/packs"
 import { provinces } from "@/lib/turkish-plates";
 import { capitalOf } from "@/lib/world-capitals";
 import { countries, countryName } from "@/lib/world-countries";
+import { provinceCity } from "@/lib/province-names";
 
 /**
  * Düello: iki oyuncu aynı sorularla aynı anda yarışır. Hakem sunucudur (supabase/schema.sql, duel_*):
@@ -84,7 +85,7 @@ export function questionForLocation(mode: GameMode, locationId: string): Questio
 export function locationLabel(mode: GameMode, variant: BoardVariant, locationId: string): string {
   const question = questionForLocation(mode, locationId);
   if (!question) return locationId.toUpperCase();
-  if ("city" in question) return variant === "plates" ? `${formatPlate(question.plate)} ${question.city}` : question.city;
+  if ("city" in question) return variant === "plates" ? `${formatPlate(question.plate)} ${provinceCity(question.plate)}` : provinceCity(question.plate);
   if ("pack" in question) {
     const name = questionName(question);
     if (variant === "codes") return `${packPlaceCode(question.pack, question.id)} ${name}`;

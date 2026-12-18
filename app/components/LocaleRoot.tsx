@@ -15,7 +15,7 @@ export function LocaleRoot({ children }: { children: React.ReactNode }) {
   applyLocale(locale);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = locale === "pt" ? "pt-BR" : locale;
     const title = messages().pageTitles[pathname.replace(/\/$/, "") || "/"];
     if (!title) return;
     // Next.js sayfanın metadata başlığını bizden sonra da yazabilir; başlık değişirse dile uygun olanı geri konur.

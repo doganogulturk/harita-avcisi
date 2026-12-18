@@ -23,6 +23,7 @@ import { currentLocale, messages } from "@/lib/i18n";
 import { packPlaceLocalName } from "@/lib/packs";
 import { codeQuestionText, capitalQuestionText, locationCode, markedPromptText, neighborQuestionText, questionCapital } from "@/lib/mode-text";
 import { type NeighborAsk } from "@/lib/neighbors";
+import { provinceCity } from "@/lib/province-names";
 
 type GameTopBarProps = {
   player: Player | null;
@@ -268,7 +269,7 @@ function QuestionPrompt({
         <h1 className="sr-only">{messages().game.plateQuestion}</h1>
         <PlateBadge key={question.plate} plate={question.plate} />
         {/* İlin adı cevaptan sonra gösterilir; oyuncu yanlış bildiği plakayı da öğrensin. */}
-        {answerState && <span className={answerName}>{question.city}</span>}
+        {answerState && <span className={answerName}>{provinceCity(question.plate)}</span>}
       </>
     );
   }

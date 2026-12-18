@@ -2070,7 +2070,8 @@ create table if not exists do_harita_avcisi.olaylar (
   platform text not null check (platform in ('ios', 'android', 'web')),
   cihaz_tipi text not null check (cihaz_tipi in ('telefon', 'tablet', 'masaustu')),
   surum text not null check (char_length(surum) between 1 and 20),
-  dil text not null check (dil in ('tr', 'en')),
+  -- lib/i18n'deki LOCALES ile aynı liste.
+  dil text not null check (dil in ('tr', 'en', 'de', 'fr', 'it', 'es', 'pt', 'ja')),
   -- Geliştiricinin kendi denemeleri; özete ve analize girmez.
   gelistirici boolean not null default false,
   -- Olayın cihazdaki zamanı (cihazda bekleyip sonra gönderilen olay da kendi zamanını taşır) ve sunucuya varışı.

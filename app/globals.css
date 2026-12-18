@@ -704,6 +704,8 @@ body {
   padding: 0.5rem 0.75rem;
   text-align: left;
   vertical-align: top;
+  /* Bölünemeyen uzun bağlantılar (dnomak/svg-turkiye-haritasi) dar telefonda tabloyu taşırmasın. */
+  overflow-wrap: anywhere;
 }
 
 .legal th {
