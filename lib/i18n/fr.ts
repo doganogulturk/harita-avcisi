@@ -227,6 +227,8 @@ export const fr: Messages = {
     otherGame: "Choisir un autre jeu",
     play: "Jouer",
     playHint: "Trouve, choisis, remplis",
+    quickStart: "Démarrage rapide",
+    quickNotes: { tap: "Trouve sur la carte", choose: "Choisis parmi 4", neighbors: "Trouve le voisin", complete: "Remplis la carte" },
     tagline: "Connais-tu bien la carte\u00a0?",
     tileNotes: { friends: "Créer, rejoindre" },
     daily: "Du jour",

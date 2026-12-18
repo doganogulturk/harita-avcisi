@@ -151,6 +151,9 @@ export const tr = {
     /** Ana ekranın büyük tuşu; Oyna'nın ayar ekranını açar. */
     play: "Oyna",
     playHint: "Bul, seç, tamamla",
+    /** Ana ekrandaki hızlı başla kartları: Oyna ekranını o soru biçimiyle açar. */
+    quickStart: "Hızlı başla",
+    quickNotes: { tap: "Haritada bul", choose: "4 şıktan seç", neighbors: "Komşusunu bul", complete: "Haritayı doldur" },
     tagline: "Haritayı ne kadar iyi biliyorsun?",
     /** Ana ekrandaki oyun karolarının alt satırı. */
     tileNotes: { friends: "Kur ya da katıl" },

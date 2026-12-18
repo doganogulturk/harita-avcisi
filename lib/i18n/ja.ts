@@ -187,6 +187,8 @@ export const ja: Messages = {
     otherGame: "別のゲームを選ぶ",
     play: "プレイ",
     playHint: "探す・選ぶ・完成させる",
+    quickStart: "クイックスタート",
+    quickNotes: { tap: "地図で探す", choose: "4択から選ぶ", neighbors: "隣を探す", complete: "地図を埋める" },
     tagline: "地図、どれだけ知ってる？",
     tileNotes: { friends: "作成または参加" },
     daily: "デイリー",

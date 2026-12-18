@@ -220,6 +220,8 @@ export const it: Messages = {
     otherGame: "Scegli un altro gioco",
     play: "Gioca",
     playHint: "Trova, scegli, completa",
+    quickStart: "Avvio rapido",
+    quickNotes: { tap: "Trova sulla mappa", choose: "Scegli tra 4", neighbors: "Trova il confinante", complete: "Riempi la mappa" },
     tagline: "Quanto conosci la mappa?",
     tileNotes: { friends: "Crea o entra" },
     daily: "Del giorno",

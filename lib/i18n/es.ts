@@ -215,6 +215,8 @@ export const es: Messages = {
     otherGame: "Elegir otro juego",
     play: "Jugar",
     playHint: "Encuentra, elige, completa",
+    quickStart: "Inicio rápido",
+    quickNotes: { tap: "Encuéntralo en el mapa", choose: "Elige entre 4", neighbors: "Encuentra el vecino", complete: "Rellena el mapa" },
     tagline: "¿Cuánto conoces el mapa?",
     tileNotes: { friends: "Crear o unirse" },
     daily: "Diario",

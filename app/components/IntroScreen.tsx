@@ -270,6 +270,7 @@ export function IntroScreen({
       <ModeGrid
         introDelayMs={INTRO_CARD_DELAY_MS}
         introStepMs={INTRO_CARD_STEP_MS}
+        isIntroPlaying={isIntroPlaying}
         daily={supabaseConfigured ? { status: dailyStatus, onOpen: () => setIsDailyOpen(true) } : undefined}
         onSelect={selectGame}
       />

@@ -135,6 +135,8 @@ export const en: Messages = {
     otherGame: "Choose another game",
     play: "Play",
     playHint: "Find, pick, fill in",
+    quickStart: "Quick start",
+    quickNotes: { tap: "Find it on the map", choose: "Pick from 4", neighbors: "Find the neighbour", complete: "Fill the map" },
     tagline: "How well do you know the map?",
     tileNotes: { friends: "Host or join" },
     daily: "Daily",

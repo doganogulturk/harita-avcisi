@@ -224,6 +224,8 @@ export const de: Messages = {
     otherGame: "Anderes Spiel wählen",
     play: "Spielen",
     playHint: "Finden, wählen, füllen",
+    quickStart: "Schnellstart",
+    quickNotes: { tap: "Auf der Karte finden", choose: "Aus 4 wählen", neighbors: "Nachbarn finden", complete: "Karte füllen" },
     tagline: "Wie gut kennst du die Karte?",
     tileNotes: { friends: "Neu · mit Code" },
     daily: "Täglich",
