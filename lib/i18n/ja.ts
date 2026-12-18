@@ -141,7 +141,7 @@ export const ja: Messages = {
     practice: {
       title: "練習",
       description: "ログインも時間制限もなし。好きなだけ遊んで、大陸ごとに覚えよう。記録は保存されません。",
-      facts: ["問題数無制限", "時間制限なし", "保存なし"],
+      facts: ["時間制限なし", "問題数無制限"],
       action: "スタート",
     },
     duel: {
@@ -173,7 +173,6 @@ export const ja: Messages = {
     async: (min: number, max: number) => `好きなときにプレイ・${min}〜${max}人`,
   },
   home: {
-    practiceHint: "時間制限なし",
     mapGames: "地図を完成させよう",
     mapGamesNote: "時間制限なし・地図を埋めよう",
     haveCode: "コードをお持ちですか？",
@@ -797,7 +796,7 @@ export const ja: Messages = {
     gamesEyebrow: "ひとりでも、友だちとでも",
     gamesTitle: "好きなように遊ぼう",
     gamesBody: (questions, seconds) =>
-      `プレイは${seconds}秒で${questions}問、登録不要。練習は時間制限なしで、好きな大陸を学べます。友だちとは対戦かルームで。`,
+      `プレイは${seconds}秒で${questions}問。右上の練習をオンにすると時間制限がなくなり、好きな大陸を学べます。友だちとは対戦かルームで。`,
     friendsEyebrow: "友だちと",
     friendsTitle: "コードを送って勝負",
     friendsBody: "対戦かルームを作って、コードやリンクを共有しよう。友だちが開いたら、同じ問題に同時に答えます。",

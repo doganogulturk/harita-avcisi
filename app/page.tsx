@@ -15,7 +15,7 @@ import { useMostMissed } from "@/lib/hooks/useMostMissed";
 import { useWeakSpots } from "@/lib/hooks/useWeakSpots";
 import { loadMapMarkup, useMapMarkup } from "@/lib/hooks/useMapMarkup";
 import { usePlayer } from "@/lib/hooks/usePlayer";
-import { type IntroGame, readPlayTipsSeen, setPlayTipsSeen } from "@/lib/intro-preferences";
+import { type IntroGame, readPlayTipsSeen, setPlayKind, setPlayTipsSeen } from "@/lib/intro-preferences";
 import { canLockLandscape, isPortraitPhoneNow } from "@/lib/orientation";
 import { BACK_PRIORITY, useBackHandler, useSwipeBackBlock } from "@/lib/hooks/useBackHandler";
 import { noteRoundForReview } from "@/lib/review-prompt";
@@ -327,10 +327,11 @@ export default function Home() {
     setAuthError(null);
   }
 
-  /** Sonuç ekranından, oynanan oyunun (Oyna / Antrenman) ayar ekranına: başka bir tur orada seçilir. */
+  /** Sonuç ekranından Oyna'nın ayar ekranına, Antrenman anahtarı oynanan tura göre: başka bir tur orada seçilir. */
   function chooseAnother() {
     goHome();
-    setIntroStartGame(isPractice ? "practice" : "ranked");
+    setPlayKind(choice.kind);
+    setIntroStartGame("ranked");
   }
 
   function cancelPendingChoice() {

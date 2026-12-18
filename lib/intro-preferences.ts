@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { type GameMode, type TurkeyPrompt, type WorldPrompt } from "@/lib/game";
+import { type GameMode, type PlayKind, type TurkeyPrompt, type WorldPrompt } from "@/lib/game";
 import { type WorldScope } from "@/lib/world-countries";
 
 /**
@@ -46,7 +46,8 @@ function createPreference<T extends string>(key: string, isValid: (value: string
 
 /**
  * Giriş ekranının oyunları: Oyna ("ranked"), Antrenman, Düello ve Oda. "friends" ikisinin ortak kapısıdır: Düello ya da
- * Oda kurulur, ya da kodla katılınır. "ranked" kimliği eski adından kalmadır: 10 soru, 120 saniyelik turdur.
+ * Oda kurulur, ya da kodla katılınır. Oyna ve Antrenman aynı ayar ekranıdır (usePlayKind seçer); "practice" adımı eski
+ * geçmiş kayıtlarında kalmış olabilir ve aynı ekranı açar.
  */
 export type IntroGame = "ranked" | "practice" | "friends" | "duel" | "room";
 export type IntroGroup = "solo" | "friends";
@@ -66,6 +67,16 @@ export const [useAnswerStyle, setAnswerStyle] = createPreference<AnswerStyle>(
   "harita-avcisi:answer-style",
   (value): value is AnswerStyle => value === "tap" || value === "choose" || value === "neighbors",
   "tap",
+);
+
+/**
+ * Oyna ekranının sağ üstündeki Antrenman anahtarı: açıkken ("practice") tur süresiz, sınırsız ve kaydedilmez, Dünya'da
+ * kıta seçilir. Son seçim hatırlanır; antrenman yapan oyuncu her seferinde yeniden açmaz.
+ */
+export const [usePlayKind, setPlayKind] = createPreference<PlayKind>(
+  "harita-avcisi:play-kind",
+  (value): value is PlayKind => value === "ranked" || value === "practice",
+  "ranked",
 );
 
 /** İkinci adımdaki Türkiye / Dünya seçimi dört oyunda ortaktır. */

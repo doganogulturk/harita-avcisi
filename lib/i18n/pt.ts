@@ -167,7 +167,7 @@ export const pt: Messages = {
     practice: {
       title: "Treino",
       description: "Sem login, sem cronômetro. Jogue o quanto quiser, estude um continente por vez; nada é salvo.",
-      facts: ["Perguntas ilimitadas", "Sem cronômetro", "Não é salvo"],
+      facts: ["Sem cronômetro", "Perguntas ilimitadas"],
       action: "Começar",
     },
     duel: {
@@ -199,7 +199,6 @@ export const pt: Messages = {
     async: (min: number, max: number) => `Cada um joga quando quiser · ${min}–${max} jogadores`,
   },
   home: {
-    practiceHint: "Sem tempo",
     mapGames: "Complete o mapa",
     mapGamesNote: "Sem cronômetro · preencha o mapa",
     haveCode: "Tem um código?",
@@ -824,7 +823,7 @@ export const pt: Messages = {
     gamesEyebrow: "Sozinho ou com amigos",
     gamesTitle: "Jogue do seu jeito",
     gamesBody: (questions, seconds) =>
-      `JOGAR são ${questions} perguntas em ${seconds} segundos, sem login. O treino não tem cronômetro; estude qualquer continente. Com amigos: Duelo ou Sala.`,
+      `JOGAR são ${questions} perguntas em ${seconds} segundos. Ative Treino no canto superior direito para jogar sem cronômetro e estudar qualquer continente. Com amigos: Duelo ou Sala.`,
     friendsEyebrow: "Com amigos",
     friendsTitle: "Mande o código e dispute",
     friendsBody: "Crie um duelo ou uma sala e compartilhe o código ou o link. Quando seus amigos abrirem, vocês respondem às mesmas perguntas ao mesmo tempo.",

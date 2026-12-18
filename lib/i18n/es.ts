@@ -169,7 +169,7 @@ export const es: Messages = {
     practice: {
       title: "Práctica",
       description: "Sin sesión, sin reloj. Juega todo lo que quieras, estudia un continente a la vez; no se guarda nada.",
-      facts: ["Preguntas ilimitadas", "Sin reloj", "No se guarda"],
+      facts: ["Sin reloj", "Preguntas ilimitadas"],
       action: "Empezar",
     },
     duel: {
@@ -201,7 +201,6 @@ export const es: Messages = {
     async: (min: number, max: number) => `Cada uno juega cuando quiere · ${min}–${max} jugadores`,
   },
   home: {
-    practiceHint: "Sin reloj",
     mapGames: "Completa el mapa",
     mapGamesNote: "Sin reloj · rellena el mapa",
     haveCode: "¿Tienes un código?",
@@ -826,7 +825,7 @@ export const es: Messages = {
     gamesEyebrow: "Solo o con amigos",
     gamesTitle: "Juega a tu manera",
     gamesBody: (questions, seconds) =>
-      `JUGAR son ${questions} preguntas en ${seconds} segundos, sin registro. La práctica no tiene reloj; estudia cualquier continente. Con amigos: Duelo o Sala.`,
+      `JUGAR son ${questions} preguntas en ${seconds} segundos. Activa Práctica arriba a la derecha para jugar sin reloj y estudiar cualquier continente. Con amigos: Duelo o Sala.`,
     friendsEyebrow: "Con amigos",
     friendsTitle: "Envía el código y a competir",
     friendsBody: "Crea un duelo o una sala y comparte el código o el enlace. Cuando tus amigos lo abran, todos responden las mismas preguntas a la vez.",

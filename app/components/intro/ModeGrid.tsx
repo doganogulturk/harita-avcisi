@@ -7,7 +7,7 @@ import { messages } from "@/lib/i18n";
 import { type IntroGame } from "@/lib/intro-preferences";
 import { isPackId, type PackId } from "@/lib/packs";
 import { dailyProgress, hoursMinutes, useNextDailyCountdown } from "./DailyChallenge";
-import { gameInfo, GameIcon, groupInfo } from "./games";
+import { GameIcon, groupInfo } from "./games";
 import { type DailyStatus } from "@/lib/daily";
 
 type ModeGridProps = {
@@ -21,12 +21,12 @@ type ModeGridProps = {
 };
 
 /**
- * Adım 1, oyun menüsü: büyük OYNA tuşu (10 soru, 120 saniye), altında yan yana Antrenman (süresiz) ve
- * Arkadaşlarla (Düello, Oda ve kodla katılma) tuşları, Haritayı tamamla kutusu (Ülkeler, İller, İlçeler) ve en altta
+ * Adım 1, oyun menüsü: büyük OYNA tuşu (10 soru, 120 saniye; Antrenman onun ayar ekranındaki anahtardır), altında tam
+ * genişlikte Arkadaşlarla (Düello, Oda ve kodla katılma) tuşu, Haritayı tamamla kutusu (Ülkeler, İller, İlçeler) ve en altta
  * günün meydan okuması girişi: bugünün özetini gösteren, açık sayfanın kapalı başlığı gibi görünen tek bir şerit;
  * dokununca alttan açılan sayfada (DailySheet) Türkiye ve Dünya bölümleri ve modlar seçilir. Geniş ve yatay ekranda şerit
  * akışta, dikey telefonda ekranın altına sabittir (DailyDock).
- * Dikey telefonda hepsi alt alta, geniş ve yatay ekranda iki sütun (solda OYNA ile iki tuş, sağda Haritayı tamamla);
+ * Dikey telefonda hepsi alt alta, geniş ve yatay ekranda iki sütun (solda OYNA ile Arkadaşlarla, sağda Haritayı tamamla);
  * günlük iki sütunun altında bütün genişliği kaplar. Tuşlar basılabilir oyun tuşlarıdır (globals.css, .press). Ekran
  * yetmezse liste kayar.
  */
@@ -41,7 +41,7 @@ export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGri
       <div className="intro-focus flex min-w-0 flex-col items-center gap-5 short:gap-2 lg:gap-6" style={delay(0)}>
         {/* Alçak telefonda (SE gibi) slogan gizlenir: ana ekran kaydırmadan sığsın. */}
         <p className="text-center text-sm font-bold text-cyan-100/80 short:hidden [@media(max-height:40rem)]:hidden lg:text-lg">{home.tagline}</p>
-        <PlayHero onFriends={() => onSelect("friends")} onPlay={() => onSelect("ranked")} onPractice={() => onSelect("practice")} />
+        <PlayHero onFriends={() => onSelect("friends")} onPlay={() => onSelect("ranked")} />
       </div>
 
       <div className="intro-focus flex min-w-0 flex-col gap-5 short:gap-2 lg:gap-6" style={delay(1)}>
@@ -86,15 +86,15 @@ export function ModeGrid({ introDelayMs, introStepMs, onSelect, daily }: ModeGri
 
 /**
  * Ana ekranın asıl kutusu: büyük, hafifçe nabız gibi atan yeşil OYNA ve altındaki kuralı (10 soru, 120 saniye); tuş Oyna'nın
- * ayar ekranını açar. Altında yan yana iki daha küçük tuş: sarı Antrenman (süre yok, istediğin kadar; giriş istemez) ve
- * turuncu Arkadaşlarla (Düello, Oda ve kodla katılma).
+ * ayar ekranını açar (Antrenman orada bir anahtardır). Altında tam genişlikte turuncu Arkadaşlarla (Düello, Oda ve kodla
+ * katılma).
  */
-function PlayHero({ onPlay, onPractice, onFriends }: { onPlay: () => void; onPractice: () => void; onFriends: () => void }) {
+function PlayHero({ onPlay, onFriends }: { onPlay: () => void; onFriends: () => void }) {
   const { home } = messages();
   // xl'de başlıklar büyür (TITLE_CLASS); blok da genişler ki "Arkadaşlarla" karoya sığsın.
   return (
     <div className="flex w-full max-w-md flex-col gap-3 short:gap-2 lg:gap-4 xl:max-w-lg">
-      {/* Simge solda, başlık ve kural sağında sola yaslı: Antrenman ve Arkadaşlarla tuşlarıyla aynı düzen. Simge iki satırın yüksekliğine
+      {/* Simge solda, başlık ve kural sağında sola yaslı: Arkadaşlarla tuşuyla aynı düzen. Simge iki satırın yüksekliğine
           yayıldığı için eskisinden büyüktür. */}
       <button
         className="press play-breathe flex w-full cursor-pointer items-center gap-4 rounded-3xl border-2 border-emerald-300/60 bg-emerald-500 px-6 pt-4 pb-3.5 text-left text-white transition-colors [--press-depth:7px] [--press-edge:#047857] focus-visible:ring-4 focus-visible:ring-emerald-200 focus-visible:outline-none short:gap-3 short:pt-2.5 short:pb-2 lg:gap-6 lg:pt-6 lg:pb-5"
@@ -109,20 +109,7 @@ function PlayHero({ onPlay, onPractice, onFriends }: { onPlay: () => void; onPra
           <span className="mt-2 text-xs font-bold text-emerald-50/90 short:mt-1 lg:text-base">{home.playHint(QUESTIONS_PER_ROUND, GAME_DURATION_SECONDS)}</span>
         </span>
       </button>
-      <div className="grid grid-cols-2 gap-3 lg:gap-4">
-        <button
-          className="press press-sm flex min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-amber-200/70 bg-amber-400 px-3 py-2.5 text-left text-amber-950 [--press-edge:#b45309] focus-visible:ring-4 focus-visible:ring-amber-100 focus-visible:outline-none max-[23rem]:gap-1.5 max-[23rem]:px-2 short:py-1.5 lg:gap-3.5 lg:px-4 lg:py-4"
-          onClick={onPractice}
-          type="button"
-        >
-          <GameIcon className="h-7 w-7 shrink-0 short:h-5 short:w-5 lg:h-9 lg:w-9" game="practice" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className={TITLE_CLASS}>{gameInfo("practice").title}</span>
-            <span className="max-w-full truncate text-[11px] font-semibold text-amber-950/80 short:hidden lg:text-sm">{home.practiceHint}</span>
-          </span>
-        </button>
-        <FriendsTile onClick={onFriends} />
-      </div>
+      <FriendsTile onClick={onFriends} />
     </div>
   );
 }

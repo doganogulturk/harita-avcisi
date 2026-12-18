@@ -102,7 +102,7 @@ export const tr = {
     practice: {
       title: "Antrenman",
       description: "Giriş yok, süre yok. İstediğin kadar oyna, kıtaları tek tek çalış; hiçbir yere kaydedilmez.",
-      facts: ["Sınırsız soru", "Süre yok", "Kaydedilmez"],
+      facts: ["Süre yok", "Sınırsız soru"],
       action: "Başla",
     },
     duel: {
@@ -135,8 +135,6 @@ export const tr = {
     async: (min: number, max: number) => `Herkes kendi zamanında · ${min}–${max} kişi`,
   },
   home: {
-    /** Ana ekrandaki Antrenman tuşunun altındaki not. */
-    practiceHint: "Süre yok, sınır yok",
     /** Haritayı tamamla oyunlarının kutusu. */
     mapGames: "Haritayı tamamla",
     mapGamesNote: "Süre yok · haritayı doldur",
@@ -768,7 +766,7 @@ export const tr = {
     gamesEyebrow: "Tek başına ya da arkadaşlarla",
     gamesTitle: "Nasıl istersen öyle oyna",
     gamesBody: (questions: number, seconds: number) =>
-      `OYNA ${questions} soru ve ${seconds} saniyedir, giriş gerekmez. Antrenmanda süre yok, istediğin kıtayı çalışırsın. Arkadaşlarla: Düello ya da Oda.`,
+      `OYNA ${questions} soru ve ${seconds} saniyedir. Sağ üstteki Antrenman'ı açarsan süre kalkar, istediğin kıtayı çalışırsın. Arkadaşlarla: Düello ya da Oda.`,
     friendsEyebrow: "Arkadaşlarınla",
     friendsTitle: "Kodu gönder, yarışın",
     friendsBody: "Düello ya da oda kur, kodu veya bağlantıyı paylaş. Arkadaşların açınca aynı sorularla aynı anda yarışırsınız.",

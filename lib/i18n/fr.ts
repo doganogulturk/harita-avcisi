@@ -181,7 +181,7 @@ export const fr: Messages = {
     practice: {
       title: "S'entraîner",
       description: "Sans connexion, sans chrono. Joue autant que tu veux, révise un continent à la fois\u00a0; rien n'est enregistré.",
-      facts: ["Questions illimitées", "Sans chrono", "Non enregistré"],
+      facts: ["Sans chrono", "Questions illimitées"],
       action: "Commencer",
     },
     duel: {
@@ -213,7 +213,6 @@ export const fr: Messages = {
     async: (min: number, max: number) => `Chacun joue quand il veut · ${min}–${max} joueurs`,
   },
   home: {
-    practiceHint: "Sans chrono",
     mapGames: "Remplir la carte",
     mapGamesNote: "Sans chrono · remplis la carte",
     haveCode: "Tu as un code\u00a0?",
@@ -839,7 +838,7 @@ export const fr: Messages = {
     gamesEyebrow: "Seul ou entre amis",
     gamesTitle: "Joue à ta façon",
     gamesBody: (questions, seconds) =>
-      `JOUER, c'est ${questions} questions en ${seconds} secondes, sans inscription. L'entraînement n'a pas de chrono\u00a0; révise n'importe quel continent. Entre amis\u00a0: Duel ou Salon.`,
+      `JOUER, c'est ${questions} questions en ${seconds} secondes. Active l'entraînement en haut à droite\u00a0: pas de chrono, révise n'importe quel continent. Entre amis\u00a0: Duel ou Salon.`,
     friendsEyebrow: "Entre amis",
     friendsTitle: "Envoie le code, la course commence",
     friendsBody: "Crée un duel ou un salon et partage le code ou le lien. Quand tes amis l'ouvrent, vous répondez aux mêmes questions en même temps.",

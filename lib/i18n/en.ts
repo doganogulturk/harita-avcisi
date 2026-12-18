@@ -89,7 +89,7 @@ export const en: Messages = {
     practice: {
       title: "Practice",
       description: "No sign-in, no timer. Play as long as you like, study one continent at a time; nothing is saved.",
-      facts: ["Unlimited questions", "No timer", "Not saved"],
+      facts: ["No timer", "Unlimited questions"],
       action: "Start",
     },
     duel: {
@@ -121,7 +121,6 @@ export const en: Messages = {
     async: (min: number, max: number) => `Everyone plays in their own time · ${min}–${max} players`,
   },
   home: {
-    practiceHint: "No timer, no limit",
     mapGames: "Fill the map",
     mapGamesNote: "No timer · fill in the map",
     haveCode: "Got a code?",
@@ -742,7 +741,7 @@ export const en: Messages = {
     gamesEyebrow: "On my own or with friends",
     gamesTitle: "Play your way",
     gamesBody: (questions, seconds) =>
-      `PLAY is ${questions} questions in ${seconds} seconds, no sign-in needed. Practice has no timer; study any continent. With friends: Duel or Room.`,
+      `PLAY is ${questions} questions in ${seconds} seconds. Turn on Practice at the top right to drop the timer and study any continent. With friends: Duel or Room.`,
     friendsEyebrow: "With friends",
     friendsTitle: "Send the code, race",
     friendsBody: "Create a duel or a room and share the code or link. When your friends open it, you race on the same questions at the same time.",

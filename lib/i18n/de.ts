@@ -178,7 +178,7 @@ export const de: Messages = {
     practice: {
       title: "Training",
       description: "Keine Anmeldung, keine Zeit. Spiel so lange du willst, übe Kontinent für Kontinent; nichts wird gespeichert.",
-      facts: ["Unbegrenzte Fragen", "Keine Zeit", "Wird nicht gespeichert"],
+      facts: ["Keine Zeit", "Unbegrenzte Fragen"],
       action: "Start",
     },
     duel: {
@@ -210,7 +210,6 @@ export const de: Messages = {
     async: (min: number, max: number) => `Jeder spielt, wann er will · ${min}–${max} Spieler`,
   },
   home: {
-    practiceHint: "Ohne Zeitlimit",
     mapGames: "Karte füllen",
     mapGamesNote: "Keine Zeit · fülle die Karte",
     haveCode: "Hast du einen Code?",
@@ -835,7 +834,7 @@ export const de: Messages = {
     gamesEyebrow: "Allein oder mit Freunden",
     gamesTitle: "Spiel, wie du willst",
     gamesBody: (questions, seconds) =>
-      `SPIELEN heißt ${questions} Fragen in ${seconds} Sekunden, ohne Anmeldung. Training hat keine Zeit; übe jeden Kontinent. Mit Freunden: Duell oder Raum.`,
+      `SPIELEN heißt ${questions} Fragen in ${seconds} Sekunden. Schalte oben rechts Training ein: ohne Zeitlimit, übe jeden Kontinent. Mit Freunden: Duell oder Raum.`,
     friendsEyebrow: "Mit Freunden",
     friendsTitle: "Code schicken, losrennen",
     friendsBody: "Erstelle ein Duell oder einen Raum und teile den Code oder Link. Wenn deine Freunde ihn öffnen, tretet ihr gleichzeitig bei denselben Fragen an.",

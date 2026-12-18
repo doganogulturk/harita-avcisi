@@ -1,10 +1,10 @@
 "use client";
 
-import { BOARDS, packChoice, turkeyChoice, worldChoice, type BoardId, type GameMode, type PlayChoice, type PlayKind, type WorldPrompt } from "@/lib/game";
+import { BOARDS, packChoice, turkeyChoice, worldChoice, type BoardId, type GameMode, type PlayChoice, type WorldPrompt } from "@/lib/game";
 import { setHomeCountry, useHomeCountry } from "@/lib/home-country";
 import { isPackId, packPlaces } from "@/lib/packs";
 import { messages } from "@/lib/i18n";
-import { setIntroMap, setQuestionPrompt, setTurkeyPrompt, setWorldScope, useAnswerStyle } from "@/lib/intro-preferences";
+import { setIntroMap, setPlayKind, setQuestionPrompt, setTurkeyPrompt, setWorldScope, useAnswerStyle, usePlayKind } from "@/lib/intro-preferences";
 import { provinces } from "@/lib/turkish-plates";
 import { capitalOf } from "@/lib/world-capitals";
 import { neighborPool } from "@/lib/neighbors";
@@ -47,7 +47,6 @@ function columnsFor(home: string, countryRows: number): string {
 const SUGGESTED_COUNTRY = "us";
 
 type SoloSetupProps = {
-  kind: PlayKind;
   scope: WorldScope;
   /** Haritası yüklenmiş modlar; yüklenmeyen haritanın karosu "hazırlanıyor" der. */
   readyModes: GameMode[];
@@ -56,11 +55,13 @@ type SoloSetupProps = {
 };
 
 /**
- * Adım 2, Oyna ve Antrenman: beş mod karosu; dokunulan karonun turu hemen başlar. Ayar paneli yoktur. Antrenmanda dünya
- * modları için kıta seçimi karoların üstünde tek satırdır. Seçilen mod hatırlanır (sonuç ekranındaki "başka tur"). Her ikisi de
- * giriş istemez ve bağlantı olmadan da oynanır.
+ * Adım 2, Oyna: sağ üstteki Antrenman anahtarı, soru biçimi ve mod listesi; dokunulan modun turu hemen başlar. Anahtar
+ * kapalıyken tur 10 soru ve 120 saniyedir ve kaydedilir; açıkken süresiz, sınırsız ve kaydedilmez, dünya modları için kıta
+ * seçimi Dünya başlığının altında tek satırdır. Anahtar başlığın altındaki kuralı ve rozetin rengini değiştirir, seçim
+ * hatırlanır (usePlayKind). İkisi de giriş istemez ve bağlantı olmadan da oynanır.
  */
-export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetupProps) {
+export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps) {
+  const kind = usePlayKind();
   const game = gameInfo(kind);
   const { setup } = messages();
   const isPractice = kind === "practice";
@@ -139,13 +140,29 @@ export function SoloSetup({ kind, scope, readyModes, onBack, onPlay }: SoloSetup
             <path d="M19 12H5M11 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl short:h-8 short:w-8 lg:h-14 lg:w-14 lg:rounded-2xl ${game.theme.badge}`}>
+        {/* Dar telefonda (SE) rozet gizlenir: başlık ve anahtar yan yana sığsın. */}
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl max-[22.5rem]:hidden short:h-8 short:w-8 lg:h-14 lg:w-14 lg:rounded-2xl ${game.theme.badge}`}>
           <GameIcon className="h-6 w-6 short:h-5 short:w-5 lg:h-8 lg:w-8" game={kind} />
         </span>
-        <div className="min-w-0">
-          <h2 className="font-display text-3xl leading-none font-bold text-white short:text-2xl lg:text-5xl">{game.title}</h2>
-          <p className="mt-1 truncate text-xs font-semibold text-cyan-100/75 short:mt-0.5 lg:text-base">{game.facts.join(" · ")}</p>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-display text-3xl leading-none font-bold text-white short:text-2xl lg:text-5xl">{gameInfo("ranked").title}</h2>
+          <p className={`mt-1 line-clamp-2 text-xs font-semibold short:mt-0.5 short:truncate lg:text-base ${isPractice ? "text-amber-200" : "text-cyan-100/75"}`}>{game.facts.join(" · ")}</p>
         </div>
+        {/* Antrenman anahtarı: açıkken süre ve soru sınırı kalkar, tur kaydedilmez; rozet konisiyle sarıya döner. */}
+        <button
+          aria-checked={isPractice}
+          className="hit-area flex shrink-0 items-center gap-2 rounded-full text-white/85 max-[24rem]:flex-col max-[24rem]:gap-1 transition hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none lg:gap-3"
+          onClick={() => setPlayKind(isPractice ? "ranked" : "practice")}
+          role="switch"
+          type="button"
+        >
+          <span className={`text-xs font-bold max-[24rem]:text-[11px] max-[24rem]:leading-none lg:text-base ${isPractice ? "text-amber-200" : ""}`}>{gameInfo("practice").title}</span>
+          <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors lg:h-8 lg:w-14 ${isPractice ? "bg-amber-400" : "bg-white/20"}`}>
+            <span
+              className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none lg:h-7 lg:w-7 ${isPractice ? "translate-x-4 lg:translate-x-6" : ""}`}
+            />
+          </span>
+        </button>
       </div>
 
       {/* Soru biçimi: üç büyük kart. Seçim hatırlanır; seçili kart oyunun renginde dolar. Eskiden küçük bir pil satırıydı

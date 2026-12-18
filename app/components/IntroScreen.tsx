@@ -18,7 +18,7 @@ import { SoloSetup } from "./intro/SoloSetup";
 import { messages } from "@/lib/i18n";
 import { isAppleSignInAvailable, startAppleSignIn } from "@/lib/auth";
 import { joinPathFor } from "@/lib/join-code";
-import { choiceLabel, GAME_DURATION_SECONDS, type GameMode, type PlayChoice, type PlayKind, type Player } from "@/lib/game";
+import { choiceLabel, GAME_DURATION_SECONDS, type GameMode, type PlayChoice, type Player } from "@/lib/game";
 import { setGuideSeen, setIntroMap, useGuideSeen, useIntroMap, useWorldScope, type IntroGame } from "@/lib/intro-preferences";
 
 type IntroScreenProps = {
@@ -147,8 +147,6 @@ export function IntroScreen({
     setIsGuideRequested(false);
   };
 
-  const kind: PlayKind = selectedGame === "practice" ? "practice" : "ranked";
-
   // Adım 2 tarayıcı geçmişine bir kayıt olarak eklenir (adres değişmez): telefonda geri hareketi ve Android'in geri
   // tuşu siteden çıkmak yerine oyun seçimine döner. Kayıttan dönülünce (geri / ileri) adım kayıttaki oyuna uyar.
   useEffect(() => {
@@ -250,7 +248,7 @@ export function IntroScreen({
 
     if (selectedGame) {
       return (
-        <SoloSetup kind={kind} onBack={goBack} onPlay={onPlay} readyModes={readyModes} scope={storedScope} />
+        <SoloSetup onBack={goBack} onPlay={onPlay} readyModes={readyModes} scope={storedScope} />
       );
     }
 
