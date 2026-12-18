@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DISTRICT_PROVINCES, PROVINCE_SHAPES_URL, type DistrictProvince } from "@/lib/districts";
 import { compareNames, searchKey } from "@/lib/map-puzzle";
+import { PUZZLE_BACK_HREF } from "@/lib/puzzle-rows";
 import { currentLocale, messages } from "@/lib/i18n";
 import { REGIONS, type RegionId } from "@/lib/turkish-regions";
 
@@ -202,10 +203,10 @@ export function ProvincePicker({ onPick }: { onPick: (plate: number) => void }) 
     <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-3 short:gap-2 lg:px-8 lg:pt-5">
       <div className="flex shrink-0 items-center gap-3">
         <Link
-          aria-label={common.home}
+          aria-label={messages().common.back}
           className="hit-area flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 text-white/85 transition hover:border-white/60 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none"
-          href="/"
-          title={common.home}
+          href={PUZZLE_BACK_HREF}
+          title={messages().common.back}
         >
           <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
             <path d="M19 12H5M11 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />

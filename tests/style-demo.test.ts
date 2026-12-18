@@ -24,10 +24,14 @@ describe("soru biçimi demosu", () => {
     for (const scene of Object.values(scenes)) {
       for (const id of [scene.answer, scene.subject, ...(scene.options ?? []), ...scene.focus].filter(Boolean)) expect(ids.has(id as string), `${map} ${id}`).toBe(true);
       if (scene.options) {
-        expect(new Set(scene.options).size).toBe(4);
+        expect(new Set(scene.options).size).toBe(scene === scenes.complete ? 2 : 4);
         expect(scene.options).toContain(scene.answer);
       }
     }
+    // Tamamlamada boş kalan iki parça cevap ve ikinci şıktır; yerine oturmuşlar ikisini içermez.
+    const placed = new Set(scenes.complete.steps[0].placed);
+    expect(scenes.complete.options?.some((id) => placed.has(id))).toBe(false);
+    expect(placed.size).toBeGreaterThan(0);
     const { subject, answer, options } = DEMO_PLACES[map].neighbors;
     const neighbors = new Set(neighborIds(map, subject));
     expect(options.filter((id) => neighbors.has(id))).toEqual([answer]);
@@ -39,7 +43,7 @@ describe("soru biçimi demosu", () => {
     for (const locale of LOCALES) {
       applyLocale(locale);
       for (const [map, places] of Object.entries(DEMO_PLACES) as [DemoMap, (typeof DEMO_PLACES)[DemoMap]][]) {
-        for (const id of [...places.choose.options, ...places.neighbors.options]) {
+        for (const id of [...places.choose.options, ...places.neighbors.options, ...(demoScenes(map).complete.options ?? [])]) {
           const name = demoOptionName(locationName(map, id));
           // Japonca karakter Latin harfinin neredeyse iki katı yer kaplar.
           const width = [...name].reduce((sum, char) => sum + (/[\u3000-\u9fff\uff00-\uffef]/.test(char) ? 1.6 : 1), 0);

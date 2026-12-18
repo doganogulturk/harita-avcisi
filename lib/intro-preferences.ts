@@ -59,13 +59,17 @@ const TURKEY_PROMPTS: TurkeyPrompt[] = ["name", "plate"];
 const SCOPES: WorldScope[] = ["all", "africa", "america", "asia", "europe"];
 
 /**
- * Oyna ve Antrenman'ın soru biçimi: haritaya dokunarak ("tap") ya da haritada işaretli yeri dört şıktan bularak ("choose").
- * Seçim hatırlanır; sonuç ekranındaki "tekrar oyna" da aynı biçimle başlar.
+ * Oyna ekranının "Nasıl oynamak istersin?" seçimi: haritaya dokunarak ("tap"), haritada işaretli yeri dört şıktan bularak
+ * ("choose"), işaretli yerin komşusunu şıklardan bularak ("neighbors") ya da haritayı tamamlayarak ("complete": bütün
+ * parçaları yerine yerleştirme; ayrı sayfalarda oynanır, süresizdir). Seçim hatırlanır; sonuç ekranındaki "tekrar oyna"
+ * da aynı biçimle başlar.
  */
-export type AnswerStyle = "tap" | "choose" | "neighbors";
+export type AnswerStyle = "tap" | "choose" | "neighbors" | "complete";
+/** Soru soran biçimler: turu page.tsx oynatır. "complete" bunların dışındadır. */
+export type QuizStyle = Exclude<AnswerStyle, "complete">;
 export const [useAnswerStyle, setAnswerStyle] = createPreference<AnswerStyle>(
   "harita-avcisi:answer-style",
-  (value): value is AnswerStyle => value === "tap" || value === "choose" || value === "neighbors",
+  (value): value is AnswerStyle => value === "tap" || value === "choose" || value === "neighbors" || value === "complete",
   "tap",
 );
 

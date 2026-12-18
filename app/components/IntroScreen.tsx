@@ -154,9 +154,23 @@ export function IntroScreen({
     if (window.history.state?.[INTRO_STEP_KEY]) window.history.replaceState({ [INTRO_STEP_KEY]: null }, "");
     // Doğrudan adım 2 ile açıldıysa o adım da geçmişe eklenir; geri hareketi oyun seçimine dönsün.
     if (openedAtGame) window.history.pushState({ [INTRO_STEP_KEY]: openedAtGame }, "");
+    // Bulmaca sayfalarının geri tuşu ana sayfayı /?oyna ile açar (lib/puzzle-rows.ts): Oyna ekranı açılır, adres temizlenir.
+    // Kayıt, yönlendiricinin kendi geçmiş kaydından sonra yazılır (bir sonraki görev); yoksa yönlendirici onu ezer.
+    let oynaTimer: number | undefined;
+    if (!openedAtGame && new URLSearchParams(window.location.search).has("oyna")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- adres yalnızca tarayıcıda okunabilir.
+      setSelectedGame("ranked");
+      oynaTimer = window.setTimeout(() => {
+        window.history.replaceState({ ...window.history.state, [INTRO_STEP_KEY]: null }, "", window.location.pathname);
+        window.history.pushState({ ...window.history.state, [INTRO_STEP_KEY]: "ranked" }, "");
+      }, 0);
+    }
     const syncWithHistory = (event: PopStateEvent) => setSelectedGame((event.state?.[INTRO_STEP_KEY] as IntroGame | undefined) ?? null);
     window.addEventListener("popstate", syncWithHistory);
-    return () => window.removeEventListener("popstate", syncWithHistory);
+    return () => {
+      window.clearTimeout(oynaTimer);
+      window.removeEventListener("popstate", syncWithHistory);
+    };
   }, [openedAtGame]);
 
   const goBack = () => {

@@ -1,3 +1,4 @@
+import { locationName } from "@/lib/game";
 import type { AnswerStyle } from "@/lib/intro-preferences";
 import { neighborIds } from "@/lib/neighbors";
 import type { PackId } from "@/lib/packs";
@@ -8,9 +9,19 @@ export type DemoMap = "turkey" | PackId;
 /**
  * Bir sahnenin adımı. Her adım haritanın ve şıkların o anki hâlini tarif eder; adımlar sırayla oynar.
  * `marked`: turuncu işaretli yer (şıklı ve komşuluk sorusunun konusu). `correct`: yeşil yanan yer. `picked`: basılan şık.
- * `finger`: parmağın durduğu yer (dokunma sahnesi). `neighbors`: konunun komşuları kesik çizgiyle.
+ * `finger`: parmağın durduğu yer (dokunma sahnesi). `neighbors`: konunun komşuları kesik çizgiyle. `placed`: yerine oturmuş
+ * parçalar (tamamlama sahnesi), yeşil.
  */
-export type DemoStep = { ms: number; marked?: string; correct?: string; picked?: string; finger?: "start" | "target" | "tap"; neighbors?: boolean; revealed?: boolean };
+export type DemoStep = {
+  ms: number;
+  marked?: string;
+  correct?: string;
+  picked?: string;
+  finger?: "start" | "target" | "tap";
+  neighbors?: boolean;
+  revealed?: boolean;
+  placed?: string[];
+};
 
 /**
  * Bir soru biçiminin sahnesi: haritada hangi yerin sorulduğu, varsa dört şık ve adımlar. Haritanın görünümü `focus` yerlerini
@@ -60,9 +71,19 @@ export function demoOptionName(name: string): string {
   return name.replace(/(?<=..)[州県]$/, "");
 }
 
-/** Ülkenin üç sahnesi; adımlar her ülkede aynıdır. */
+/** Tamamlama sahnesinde boş kalan ikinci parça: yerin en kısa adlı komşusu (şık dar telefona sığsın). */
+function completeOther(map: DemoMap, place: string): string {
+  return [...neighborIds(map, place)].sort((a, b) => locationName(map, a).length - locationName(map, b).length || a.localeCompare(b))[0];
+}
+
+/** Ülkenin dört sahnesi; adımlar her ülkede aynıdır. */
 export function demoScenes(map: DemoMap): Record<AnswerStyle, DemoScene> {
   const { tap, choose, neighbors } = DEMO_PLACES[map];
+  // Tamamlamanın yeri şıklı sahnenin yeridir: adı şıkka sığacak kadar kısa seçildi.
+  const piece = choose.answer;
+  const around = neighborIds(map, piece);
+  const other = completeOther(map, piece);
+  const placed = around.filter((id) => id !== other);
   return {
     // Yer sorulur, parmak haritada ona gider ve dokunur, yer yeşil yanar.
     tap: {
@@ -97,6 +118,20 @@ export function demoScenes(map: DemoMap): Record<AnswerStyle, DemoScene> {
         { ms: 500, marked: neighbors.subject, picked: neighbors.answer },
         { ms: 1000, marked: neighbors.subject, correct: neighbors.answer, picked: neighbors.answer, revealed: true },
         { ms: 2200, marked: neighbors.subject, correct: neighbors.answer, picked: neighbors.answer, revealed: true, neighbors: true },
+      ],
+    },
+    // Haritayı tamamla: çevredeki parçalar yerinde (yeşil), iki parça boş. Parmak boş parçaya dokunur, aşağıdaki adlardan onunki
+    // seçilir, parça yeşile döner.
+    complete: {
+      answer: piece,
+      options: [other, piece],
+      focus: [piece, ...around],
+      steps: [
+        { ms: 1000, finger: "start", placed },
+        { ms: 800, finger: "target", placed },
+        { ms: 700, finger: "tap", marked: piece, placed },
+        { ms: 600, marked: piece, picked: piece, placed },
+        { ms: 1800, correct: piece, picked: piece, revealed: true, placed },
       ],
     },
   };

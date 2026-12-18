@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { BOARDS, packChoice, turkeyChoice, worldChoice, type BoardId, type GameMode, type PlayChoice, type WorldPrompt } from "@/lib/game";
 import { setHomeCountry, useHomeCountry } from "@/lib/home-country";
 import { isPackId, packPlaces } from "@/lib/packs";
@@ -8,12 +9,13 @@ import { setIntroMap, setPlayKind, setQuestionPrompt, setTurkeyPrompt, setWorldS
 import { provinces } from "@/lib/turkish-plates";
 import { capitalOf } from "@/lib/world-capitals";
 import { neighborPool } from "@/lib/neighbors";
+import { countryPuzzleRows, type PuzzleRow, worldPuzzleRows } from "@/lib/puzzle-rows";
 import { CONTINENTS, countries, countriesIn, isContinentScope, scopeCountryCount, scopeLocationIds, type WorldScope } from "@/lib/world-countries";
 import { CountryPicker } from "./CountryPicker";
 import { SectionTitle } from "./SetupParts";
 import { type ModeBoard } from "./ModeTiles";
-import { ModeList } from "./ModeList";
-import { StylePicker } from "./StylePicker";
+import { ModeList, PuzzleList } from "./ModeList";
+import { StyleGlyph, StylePicker } from "./StylePicker";
 import { GameIcon, gameInfo } from "./games";
 
 /**
@@ -55,17 +57,23 @@ type SoloSetupProps = {
 };
 
 /**
- * Adım 2, Oyna: sağ üstteki Antrenman anahtarı, soru biçimi ve mod listesi; dokunulan modun turu hemen başlar. Anahtar
+ * Adım 2, Oyna: sağ üstteki Antrenman anahtarı, soru biçimi ve mod listesi; dokunulan modun turu hemen başlar. "Tamamla"
+ * seçiliyken liste tamamlanabilen haritalardır (İller, İlçeler, paketin bölümleri, Ülkeler) ve Başla bulmaca sayfasını açar;
+ * bu oyun zaten süresiz olduğu için Antrenman anahtarı gizlenir. Anahtar
  * kapalıyken tur 10 soru ve 120 saniyedir ve kaydedilir; açıkken süresiz, sınırsız ve kaydedilmez, dünya modları için kıta
  * seçimi Dünya başlığının altında tek satırdır. Anahtar başlığın altındaki kuralı ve rozetin rengini değiştirir, seçim
  * hatırlanır (usePlayKind). İkisi de giriş istemez ve bağlantı olmadan da oynanır.
  */
 export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps) {
-  const kind = usePlayKind();
-  const game = gameInfo(kind);
-  const { setup } = messages();
-  const isPractice = kind === "practice";
+  const router = useRouter();
+  const storedKind = usePlayKind();
   const style = useAnswerStyle();
+  const isComplete = style === "complete";
+  // Tamamla süresizdir; anahtarın konumu korunur ama ekran Oyna'nın renginde kalır.
+  const kind = isComplete ? "ranked" : storedKind;
+  const game = gameInfo(kind);
+  const { setup, home: homeText } = messages();
+  const isPractice = kind === "practice";
 
   // Komşuluk Oyna'da da Antrenman'da da seçilebilir ve beş modun hepsinde açıktır. Oyna'da komşuluk turu 10 soru ve 120
   // saniyedir ama kaydedilmez (sonuç ekranı söyler): kayıt, sorunun konusunu bilmediği için rozetleri ve zayıf yer listesini bozardı.
@@ -114,7 +122,17 @@ export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps)
     return readyModes.includes(mode) ? null : setup.preparing;
   };
 
-  const countrySection = (
+  const openPuzzle = (row: PuzzleRow) => {
+    // Paket bulmacası da ev ülkesini belirler, Oyna'daki gibi.
+    if (home === "none" && isPackId(row.id)) setHomeCountry(row.id);
+    router.push(row.href);
+  };
+
+  const countryTitle = <CountryPicker home={home} onPick={setHomeCountry} shown={country} />;
+  const countryRows = isComplete ? countryPuzzleRows(country) : null;
+  const countrySection = countryRows ? (
+    <PuzzleList key="country" map={country} onPick={openPuzzle} rows={countryRows} title={countryTitle} />
+  ) : (
     <ModeList
       countFor={countFor}
       disabledReasonFor={disabledReasonFor}
@@ -122,7 +140,7 @@ export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps)
       key="country"
       map={country}
       onPick={pick}
-      title={<CountryPicker home={home} onPick={setHomeCountry} shown={country} />}
+      title={countryTitle}
     />
   );
 
@@ -142,66 +160,76 @@ export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps)
         </button>
         {/* Dar telefonda (SE) rozet gizlenir: başlık ve anahtar yan yana sığsın. */}
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl max-[22.5rem]:hidden short:h-8 short:w-8 lg:h-14 lg:w-14 lg:rounded-2xl ${game.theme.badge}`}>
-          <GameIcon className="h-6 w-6 short:h-5 short:w-5 lg:h-8 lg:w-8" game={kind} />
+          {isComplete ? (
+            <StyleGlyph className="h-6 w-6 short:h-5 short:w-5 lg:h-8 lg:w-8" id="complete" />
+          ) : (
+            <GameIcon className="h-6 w-6 short:h-5 short:w-5 lg:h-8 lg:w-8" game={kind} />
+          )}
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-3xl leading-none font-bold text-white short:text-2xl lg:text-5xl">{gameInfo("ranked").title}</h2>
-          <p className={`mt-1 line-clamp-2 text-xs font-semibold short:mt-0.5 short:truncate lg:text-base ${isPractice ? "text-amber-200" : "text-cyan-100/75"}`}>{game.facts.join(" · ")}</p>
+          <p className={`mt-1 line-clamp-2 text-xs font-semibold short:mt-0.5 short:truncate lg:text-base ${isPractice ? "text-amber-200" : "text-cyan-100/75"}`}>{isComplete ? homeText.mapGamesNote : game.facts.join(" · ")}</p>
         </div>
-        {/* Antrenman anahtarı: açıkken süre ve soru sınırı kalkar, tur kaydedilmez; rozet konisiyle sarıya döner. */}
-        <button
-          aria-checked={isPractice}
-          className="hit-area flex shrink-0 items-center gap-2 rounded-full text-white/85 max-[24rem]:flex-col max-[24rem]:gap-1 transition hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none lg:gap-3"
-          onClick={() => setPlayKind(isPractice ? "ranked" : "practice")}
-          role="switch"
-          type="button"
-        >
-          <span className={`text-xs font-bold max-[24rem]:text-[11px] max-[24rem]:leading-none lg:text-base ${isPractice ? "text-amber-200" : ""}`}>{gameInfo("practice").title}</span>
-          <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors lg:h-8 lg:w-14 ${isPractice ? "bg-amber-400" : "bg-white/20"}`}>
-            <span
-              className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none lg:h-7 lg:w-7 ${isPractice ? "translate-x-4 lg:translate-x-6" : ""}`}
-            />
-          </span>
-        </button>
+        {/* Antrenman anahtarı: açıkken süre ve soru sınırı kalkar, tur kaydedilmez; rozet konisiyle sarıya döner. Tamamla'da gizlidir. */}
+        {!isComplete && (
+          <button
+            aria-checked={isPractice}
+            className="hit-area flex shrink-0 items-center gap-2 rounded-full text-white/85 max-[24rem]:flex-col max-[24rem]:gap-1 transition hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none lg:gap-3"
+            onClick={() => setPlayKind(isPractice ? "ranked" : "practice")}
+            role="switch"
+            type="button"
+          >
+            <span className={`text-xs font-bold max-[24rem]:text-[11px] max-[24rem]:leading-none lg:text-base ${isPractice ? "text-amber-200" : ""}`}>{gameInfo("practice").title}</span>
+            <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors lg:h-8 lg:w-14 ${isPractice ? "bg-amber-400" : "bg-white/20"}`}>
+              <span
+                className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none lg:h-7 lg:w-7 ${isPractice ? "translate-x-4 lg:translate-x-6" : ""}`}
+              />
+            </span>
+          </button>
+        )}
       </div>
 
-      {/* Soru biçimi: üç büyük kart. Seçim hatırlanır; seçili kart oyunun renginde dolar. Eskiden küçük bir pil satırıydı
+      {/* Soru biçimi: dört kart. Seçim hatırlanır; seçili kart oyunun renginde dolar. Eskiden küçük bir pil satırıydı
           ve ayar olduğu anlaşılmıyordu. */}
       <StylePicker isSaved={!isPractice} map={country} selectedClass={game.theme.selected} />
 
       {/* Ülke ve Dünya, her biri tek renkli (Türkiye kırmızı, paketler mor, Dünya mavi) gruplanmış bir liste: solda modun görseli,
           ortada adı, sağda Başla. Alçak ve geniş ekranda iki bölüm yan yana; sütunlar satır sayısıyla orantılı. */}
-      <div className={`grid shrink-0 gap-5 short:gap-4 lg:gap-8 ${columnsFor(home, countryBoards(country).length)}`}>
+      <div className={`grid shrink-0 gap-5 short:gap-4 lg:gap-8 ${columnsFor(home, countryRows ? countryRows.length : countryBoards(country).length)}`}>
         {home !== "none" && countrySection}
 
-        <ModeList
-          countFor={countFor}
-          disabledReasonFor={disabledReasonFor}
-          belowTitle={
-            isPractice ? (
-              <div aria-label={setup.worldScope} className="flex flex-wrap gap-1.5 lg:gap-2" role="radiogroup">
-                {[{ id: "all" as WorldScope, label: setup.all }, ...CONTINENTS.map((continent) => ({ id: continent.id as WorldScope, label: continent.label }))].map((option) => (
-                  <button
-                    aria-checked={scope === option.id}
-                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold transition focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none sm:px-3 lg:px-3.5 lg:py-1.5 lg:text-sm ${
-                      scope === option.id ? "border-amber-300 bg-amber-400 text-amber-950" : "border-white/20 text-white/80 hover:border-white/50 hover:text-white"
-                    }`}
-                    key={option.id}
-                    onClick={() => setWorldScope(option.id)}
-                    role="radio"
-                    type="button"
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            ) : null
-          }
-          ids={WORLD_BOARDS}
-          map="world"
-          onPick={pick}
-          title={<SectionTitle map="world" />}
-        />
+        {isComplete ? (
+          <PuzzleList map="world" onPick={openPuzzle} rows={worldPuzzleRows()} title={<SectionTitle map="world" />} />
+        ) : (
+          <ModeList
+            countFor={countFor}
+            disabledReasonFor={disabledReasonFor}
+            belowTitle={
+              isPractice ? (
+                <div aria-label={setup.worldScope} className="flex flex-wrap gap-1.5 lg:gap-2" role="radiogroup">
+                  {[{ id: "all" as WorldScope, label: setup.all }, ...CONTINENTS.map((continent) => ({ id: continent.id as WorldScope, label: continent.label }))].map((option) => (
+                    <button
+                      aria-checked={scope === option.id}
+                      className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold transition focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none sm:px-3 lg:px-3.5 lg:py-1.5 lg:text-sm ${
+                        scope === option.id ? "border-amber-300 bg-amber-400 text-amber-950" : "border-white/20 text-white/80 hover:border-white/50 hover:text-white"
+                      }`}
+                      key={option.id}
+                      onClick={() => setWorldScope(option.id)}
+                      role="radio"
+                      type="button"
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null
+            }
+            ids={WORLD_BOARDS}
+            map="world"
+            onPick={pick}
+            title={<SectionTitle map="world" />}
+          />
+        )}
 
         {home === "none" && countrySection}
       </div>

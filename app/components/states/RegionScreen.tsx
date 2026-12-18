@@ -6,6 +6,7 @@ import { DarkSystemBars } from "../NativeSystemBars";
 import { MapPuzzle } from "../map-puzzle/MapPuzzle";
 import { currentLocale, messages } from "@/lib/i18n";
 import { isPackId, packPlaceName, packPlaces, PACKS, type PackId } from "@/lib/packs";
+import { PUZZLE_BACK_HREF } from "@/lib/puzzle-rows";
 
 /** /bolgeler?ulke=fr: sorgudaki ülke; bilinmeyen ya da eksikse ABD. */
 export function RegionScreenFromQuery() {
@@ -15,7 +16,7 @@ export function RegionScreenFromQuery() {
 
 /**
  * Bir ülke paketinin bütün bölümleriyle "Haritayı tamamla" (docs/ULKELER.md). İller'den farklı olarak bölge seçimi yok;
- * harita doğrudan açılır, geri tuşu ana ekrana döner. Tur kaydedilmez.
+ * harita doğrudan açılır, geri tuşu Oyna ekranına döner. Tur kaydedilmez.
  */
 export function RegionScreen({ pack }: { pack: PackId }) {
   const router = useRouter();
@@ -29,7 +30,7 @@ export function RegionScreen({ pack }: { pack: PackId }) {
   return (
     <main className="safe-area sea-backdrop flex h-[100dvh] flex-col text-white">
       <DarkSystemBars />
-      <MapPuzzle key={pack} mapUrl={PACKS[pack].mapUrl} olcum={{ tur: "bolgeler", kume: pack }} onBack={() => router.push("/")} pieces={pieces} text={text.puzzle} title={text.country} />
+      <MapPuzzle key={pack} mapUrl={PACKS[pack].mapUrl} olcum={{ tur: "bolgeler", kume: pack }} onBack={() => router.push(PUZZLE_BACK_HREF)} pieces={pieces} text={text.puzzle} title={text.country} />
     </main>
   );
 }

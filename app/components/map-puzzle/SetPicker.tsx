@@ -4,14 +4,15 @@ import Link from "next/link";
 import { CornerLabel, LABEL_COLOR } from "../districts/ProvincePicker";
 import { BackArrow, ROUND_BUTTON } from "./MapPuzzle";
 import { messages } from "@/lib/i18n";
+import { PUZZLE_BACK_HREF } from "@/lib/puzzle-rows";
 
 /** Harita seçimi (İller: Türkiye ve bölgeler, Ülkeler: dünya ve kıtalar): başlık, altında kartlar (telefonda tek sütun). */
 export function SetPicker({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
-  const { mapPuzzle: common } = messages();
+  const { common } = messages();
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-3 short:gap-2 lg:px-8 lg:pt-5">
       <div className="flex shrink-0 items-center gap-3">
-        <Link aria-label={common.home} className={ROUND_BUTTON} href="/" title={common.home}>
+        <Link aria-label={common.back} className={ROUND_BUTTON} href={PUZZLE_BACK_HREF} title={common.back}>
           <BackArrow />
         </Link>
         <div className="min-w-0">

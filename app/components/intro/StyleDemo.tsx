@@ -45,7 +45,8 @@ function useSceneStep(steps: DemoStep[]): DemoStep {
  * komşudur?") cevaptan sonra da kalır: cevap şıkta ve haritada yeşil yanar, soru satırı sahnenin sonuna kadar neyin sorulduğunu söyler.
  */
 function questionText(map: DemoMap, style: AnswerStyle, scene: DemoScene, isRevealed: boolean): string {
-  const { demo, game, packs } = messages();
+  const { demo, game, packs, provinces } = messages();
+  if (style === "complete" && !isRevealed) return isPackId(map) ? packs[map].puzzle.whichName : provinces.whichName;
   if (style === "neighbors") return demo.neighborQuestion(locationName(map, scene.subject ?? ""));
   if (isRevealed) return `✓ ${locationName(map, scene.answer)}`;
   if (style === "tap") return demo.where(locationName(map, scene.answer));
@@ -69,8 +70,8 @@ function focusBox(svg: SVGSVGElement, map: DemoMap, ids: string[]): string | nul
 }
 
 /**
- * Oyna ve Antrenman ayar ekranında, soru biçimi kartlarının altında seçilen biçimin kısa animasyonu: haritada bir soru, varsa
- * dört şık ve cevap. Kartlardaki tek satırlık açıklama "ne seçtim"i söylüyordu, "nasıl oynanır"ı göstermiyordu. Yanında biçimin
+ * Oyna ekranında, soru biçimi kartlarının altında seçilen biçimin kısa animasyonu: haritada bir soru, varsa dört şık ve
+ * cevap; tamamlamada boş bir parçaya dokunup adını seçmek. Kartlardaki tek satırlık açıklama "ne seçtim"i söylüyordu, "nasıl oynanır"ı göstermiyordu. Yanında biçimin
  * açıklaması yazar (Oyna'da komşulukta "bu tur kaydedilmez" de). Tanıtımdaki harita döngüsüyle aynı görsel dil: beyaz kart,
  * oyun haritasının renkleri, soru çipi. Ekran okuyucudan gizlidir; açıklama metni onlar için de okunur.
  */
@@ -90,20 +91,21 @@ export function StyleDemo({ map, style, hint }: { map: DemoMap; style: AnswerSty
     if (box) svg.setAttribute("viewBox", box);
   }, [focusKey, map, mapMarkup]);
 
-  // Adımın renkleri: işaretli, doğru ve komşu iller.
+  // Adımın renkleri: işaretli, doğru (ve tamamlamada yerine oturmuş) ve komşu iller.
   useEffect(() => {
     const container = mapRef.current;
     if (!container) return;
     const neighbors = new Set(step.neighbors && scene.subject ? neighborIds(map, scene.subject) : []);
+    const placed = new Set(step.placed);
     container.querySelectorAll<SVGGraphicsElement>(LOCATION_SELECTOR[map]).forEach((location) => {
       const id = normalizeLocationId(map, locationIdOf(location, map) ?? "");
       location.classList.toggle("map-marked", id === step.marked);
-      location.classList.toggle("map-correct", id === step.correct);
+      location.classList.toggle("map-correct", id === step.correct || placed.has(id));
       location.classList.toggle("map-neighbor", neighbors.has(id));
     });
   }, [map, mapMarkup, scene.subject, step]);
 
-  // Parmak: köşeden sorulan ile kayar ve dokunur. Konumu çizilen ilin ekrandaki kutusundan okunur.
+  // Parmak: köşeden sorulan (tamamlamada boş parçaya) kayar ve dokunur. Konumu çizilen ilin ekrandaki kutusundan okunur.
   useEffect(() => {
     const finger = fingerRef.current;
     const container = mapRef.current;

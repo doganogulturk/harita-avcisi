@@ -15,9 +15,9 @@ import { StyleDemo } from "./StyleDemo";
 
 type StyleOption = { id: AnswerStyle; label: string };
 
-/** Her kartın küçük çizimi: dokunma, şıklar, komşular. Çizimler küçük ve durağandır; kartın anlamını bir bakışta verir. */
-function StyleGlyph({ id }: { id: AnswerStyle }) {
-  const common = { "aria-hidden": true, className: "h-7 w-7 lg:h-9 lg:w-9", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 1.8, viewBox: "0 0 24 24" } as const;
+/** Her kartın küçük çizimi: dokunma, şıklar, komşular, yap boz parçası. Çizimler küçük ve durağandır; kartın anlamını bir bakışta verir. */
+export function StyleGlyph({ id, className = "h-7 w-7 lg:h-9 lg:w-9" }: { id: AnswerStyle; className?: string }) {
+  const common = { "aria-hidden": true, className, fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 1.8, viewBox: "0 0 24 24" } as const;
   if (id === "tap") {
     // Parmak işareti: haritaya dokunma
     return (
@@ -37,6 +37,14 @@ function StyleGlyph({ id }: { id: AnswerStyle }) {
       </svg>
     );
   }
+  if (id === "complete") {
+    // Yap boz parçası: haritanın parçalarını yerine yerleştirme
+    return (
+      <svg {...common}>
+        <path d="M5 8h3.2a2.3 2.3 0 1 1 4.6 0H16v3.2a2.3 2.3 0 1 1 0 4.6V19h-3.2a2.3 2.3 0 1 0-4.6 0H5v-3.2a2.3 2.3 0 1 0 0-4.6Z" />
+      </svg>
+    );
+  }
   // Komşuluk: ortada bir nokta ve çevresinde komşular
   return (
     <svg {...common}>
@@ -52,7 +60,7 @@ function StyleGlyph({ id }: { id: AnswerStyle }) {
 }
 
 /**
- * Oyna ve Antrenman ayar ekranının en üstündeki soru biçimi seçicisi: üç büyük kart (Haritaya dokun, Şıklı, Komşuluk). Eskiden
+ * Oyna ekranının en üstündeki soru biçimi seçicisi: dört kart (Dokun, Şıklı, Komşuluk, Tamamla). Eskiden
  * küçük bir pil satırıydı ve ayar olduğu anlaşılmıyordu. Kartlar yalnızca simge ve başlık taşır (biçimin ne olduğunu altındaki StyleDemo gösterir); seçili olan oyunun
  * renginde doldurulur. Şıklı ve Komşuluk'ta, oyuncu o biçimi bir kez seçene kadar "YENİ" rozeti görünür (yalnızca cihazda bir bayrak).
  * Seçim hatırlanır (useAnswerStyle) ve bundan sonraki turlara taşınır.
@@ -67,9 +75,10 @@ export function StylePicker({ map, selectedClass, isSaved }: { map: DemoMap; sel
     { id: "tap", label: setup.styleTap },
     { id: "choose", label: setup.styleChoose },
     { id: "neighbors", label: setup.styleNeighbors },
+    { id: "complete", label: setup.styleComplete },
   ];
 
-  const hint = style === "neighbors" ? (isSaved ? setup.styleNeighborsRankedHint : setup.styleNeighborsHint) : style === "choose" ? setup.styleChooseHint : setup.styleTapHint;
+  const hint = style === "complete" ? setup.styleCompleteHint : style === "neighbors" ? (isSaved ? setup.styleNeighborsRankedHint : setup.styleNeighborsHint) : style === "choose" ? setup.styleChooseHint : setup.styleTapHint;
 
   const pick = (id: AnswerStyle) => {
     setAnswerStyle(id);
@@ -82,16 +91,16 @@ export function StylePicker({ map, selectedClass, isSaved }: { map: DemoMap; sel
       <h3 className="mb-2 text-sm font-bold text-cyan-100 lg:mb-3 lg:text-lg" id="style-picker">
         {setup.answerStyle}
       </h3>
-      {/* Sütun sayısı kartın en küçük genişliğine (rem) göre belirlenir: normal yazıda üç sütun, telefonda büyük yazı ayarı açıkken iki ya da bir
-          sütun. Kart başlığı böylece kelime ortasından bölünmez ve hiçbir yazı kırpılmaz. */}
-      <div aria-labelledby="style-picker" className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2 lg:gap-4" role="radiogroup">
+      {/* Sütun sayısı kartın en küçük genişliğine (rem) göre belirlenir: normal yazıda dört sütun (320 genişlikte de), telefonda büyük yazı
+          ayarı açıkken daha az. Kart başlığı böylece kelime ortasından bölünmez ve hiçbir yazı kırpılmaz. */}
+      <div aria-labelledby="style-picker" className="grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-2 max-[22.5rem]:gap-1.5 lg:gap-4" role="radiogroup">
         {options.map((option) => {
           const isSelected = style === option.id;
           const isNew = (option.id === "choose" && !isChooseSeen) || (option.id === "neighbors" && !isNeighborsSeen);
           return (
             <button
               aria-checked={isSelected}
-              className={`relative flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 px-1.5 pt-3 pb-2.5 text-center transition focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none short:flex-row short:justify-center short:gap-2 short:px-2 short:py-1.5 lg:gap-2 lg:rounded-3xl lg:px-3 lg:pt-5 lg:pb-4 ${
+              className={`relative flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 px-1 pt-3 pb-2.5 sm:px-1.5 text-center transition focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none short:flex-row short:justify-center short:gap-2 short:px-2 short:py-1.5 lg:gap-2 lg:rounded-3xl lg:px-3 lg:pt-5 lg:pb-4 ${
                 isSelected ? `${selectedClass} shadow-lg` : "border-white/20 bg-white/5 text-white/85 hover:border-white/50 hover:bg-white/10"
               }`}
               key={option.id}
@@ -106,7 +115,7 @@ export function StylePicker({ map, selectedClass, isSaved }: { map: DemoMap; sel
               )}
               <StyleGlyph id={option.id} />
               {/* Başlık kırpılmaz, gerekirse iki satıra iner ("Haritaya dokun"); kartlar aynı satırda eşit yükseklikte kalır. */}
-              <span className="max-w-full font-display text-sm leading-tight font-bold break-words max-[22.5rem]:text-xs lg:text-xl">{option.label}</span>
+              <span className="max-w-full font-display text-xs leading-tight font-bold break-words max-[22.5rem]:text-[11px] sm:text-sm lg:text-xl">{option.label}</span>
             </button>
           );
         })}
