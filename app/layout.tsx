@@ -9,7 +9,7 @@ import { NativeSwipeBack } from "./components/NativeSwipeBack";
 import { NativeSystemBars } from "./components/NativeSystemBars";
 import { Olcum } from "./components/Olcum";
 import { WebAnalytics } from "./components/WebAnalytics";
-import { SITE_URL } from "@/lib/site";
+import { APP_STORE_ID, SITE_URL } from "@/lib/site";
 
 // Yalnızca logo başlığında kullanılır; next/font derleme sırasında indirip siteyle birlikte sunar.
 const displayFont = Stack_Sans_Notch({
@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Harita Avcısı", locale: "tr_TR", title: "Harita Avcısı", description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: "Harita Avcısı", description: DESCRIPTION },
   applicationName: "Harita Avcısı",
+  // iPhone ve iPad'de Safari'nin üstünde çıkan App Store bandı (yüklüyse "Aç"). Uygulamanın içinde etkisi yok.
+  itunes: { appId: APP_STORE_ID },
   // iOS'ta "Ana Ekrana Ekle" ile eklenen uygulamanın adı ve tam ekran açılması; simge app/apple-icon.png.
   appleWebApp: { capable: true, title: "Harita Avcısı", statusBarStyle: "default" },
 };

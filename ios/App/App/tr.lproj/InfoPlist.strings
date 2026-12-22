@@ -1,0 +1,2 @@
+/* Simgenin altındaki ad. Bu klasör aynı zamanda dili pakete bildirir: App Store'daki "Diller" ve sistem pencereleri buna bakar. */
+"CFBundleDisplayName" = "Harita Avcısı";

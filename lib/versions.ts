@@ -2,7 +2,7 @@ import { type Locale } from "@/lib/i18n";
 
 /**
  * Bir sürüm: numarası, çıktığı ay ve öne çıkan değişiklikleri. Türkçe ve İngilizce her sürümde var; diğer diller
- * çıktıkları sürümden (1.9.0) itibaren. Dili olmayan eski sürüm İngilizce gösterilir.
+ * çıktıkları sürümden (2.0.0) itibaren. Dili olmayan eski sürüm İngilizce gösterilir.
  */
 export type Version = {
   version: string;
@@ -20,6 +20,106 @@ export function versionText(entry: Version, locale: Locale) {
  * package.json'ı denetler). Maddeler mağaza sürüm notlarından (docs/GOOGLE-PLAY.md, docs/APP-STORE.md) kısaltılır.
  */
 export const VERSIONS: Version[] = [
+  {
+    version: "2.0.1",
+    date: { tr: "Aralık 2026", en: "December 2026", de: "Dezember 2026", fr: "Décembre 2026", it: "Dicembre 2026", es: "Diciembre de 2026", pt: "Dezembro de 2026", ja: "2026年12月" },
+    notes: {
+      tr: [
+        "Simgenin altındaki ad artık telefonunun dilinde: Türkçede Harita Avcısı, diğer dillerde Map Hunter.",
+        "Oyunun dilini artık iPhone Ayarları'ndan da seçebilirsin.",
+      ],
+      en: [
+        "The name under the icon now follows your phone's language: Harita Avcısı in Turkish, Map Hunter in every other language.",
+        "You can now choose the game's language in iPhone Settings too.",
+      ],
+      de: [
+        "Der Name unter dem Symbol richtet sich jetzt nach der Sprache deines Telefons: Harita Avcısı auf Türkisch, Map Hunter in allen anderen Sprachen.",
+        "Die Sprache des Spiels lässt sich jetzt auch in den iPhone-Einstellungen wählen.",
+      ],
+      fr: [
+        "Le nom sous l'icône suit maintenant la langue de ton téléphone : Harita Avcısı en turc, Map Hunter dans les autres langues.",
+        "Tu peux maintenant choisir la langue du jeu aussi dans les réglages de l'iPhone.",
+      ],
+      it: [
+        "Il nome sotto l'icona ora segue la lingua del telefono: Harita Avcısı in turco, Map Hunter nelle altre lingue.",
+        "Ora puoi scegliere la lingua del gioco anche dalle Impostazioni dell'iPhone.",
+      ],
+      es: [
+        "El nombre bajo el icono ahora sigue el idioma de tu teléfono: Harita Avcısı en turco, Map Hunter en los demás idiomas.",
+        "Ahora también puedes elegir el idioma del juego en los Ajustes del iPhone.",
+      ],
+      pt: [
+        "O nome sob o ícone agora segue o idioma do seu telefone: Harita Avcısı em turco, Map Hunter nos outros idiomas.",
+        "Agora você também pode escolher o idioma do jogo nos Ajustes do iPhone.",
+      ],
+      ja: [
+        "アイコンの下の名前が端末の言語に合わせて表示されます:トルコ語では「Harita Avcısı」、その他の言語では「Map Hunter」。",
+        "ゲームの言語をiPhoneの「設定」からも選べるようになりました。",
+      ],
+    },
+  },
+  {
+    version: "2.0.0",
+    date: { tr: "Aralık 2026", en: "December 2026", de: "Dezember 2026", fr: "Décembre 2026", it: "Dicembre 2026", es: "Diciembre de 2026", pt: "Dezembro de 2026", ja: "2026年12月" },
+    notes: {
+      tr: [
+        "Dokuz ülkenin haritası: Türkiye, ABD, Fransa, Almanya, İtalya, İspanya, Meksika, Japonya ve Brezilya.",
+        "Sekiz dil: Türkçe, İngilizce, Almanca, Fransızca, İtalyanca, İspanyolca, Portekizce ve Japonca.",
+        "Yeni ana ekran: canlı harita ve dört soru biçimine hızlı başla kartları.",
+        "Haritayı tamamla, Oyna ekranında dördüncü soru biçimi; Antrenman orada bir anahtar.",
+        "iPhone'da ekranın sol kenarından çekerek geri dönülür.",
+      ],
+      en: [
+        "Maps of nine countries: Turkey, the US, France, Germany, Italy, Spain, Mexico, Japan and Brazil.",
+        "Eight languages: English, Turkish, German, French, Italian, Spanish, Portuguese and Japanese.",
+        "New home screen: a live map and quick-start cards for the four question styles.",
+        "Fill the map is now the fourth question style on the Play screen; Practice is a switch there.",
+        "On iPhone, swipe from the left edge to go back.",
+      ],
+      de: [
+        "Karten von neun Ländern: Türkei, USA, Frankreich, Deutschland, Italien, Spanien, Mexiko, Japan und Brasilien.",
+        "Acht Sprachen: Deutsch, Englisch, Türkisch, Französisch, Italienisch, Spanisch, Portugiesisch und Japanisch.",
+        "Neuer Startbildschirm: eine lebendige Karte und Schnellstart-Karten für die vier Fragearten.",
+        "Karte füllen ist jetzt die vierte Frageart auf dem Spielen-Bildschirm; Training ist dort ein Schalter.",
+        "Auf dem iPhone geht es mit einem Wisch vom linken Rand zurück.",
+      ],
+      fr: [
+        "Les cartes de neuf pays : Turquie, États-Unis, France, Allemagne, Italie, Espagne, Mexique, Japon et Brésil.",
+        "Huit langues : français, anglais, turc, allemand, italien, espagnol, portugais et japonais.",
+        "Nouvel écran d'accueil : une carte animée et des cartes de démarrage rapide pour les quatre types de questions.",
+        "Remplir la carte devient le quatrième type de question de l'écran Jouer ; l'Entraînement y est un interrupteur.",
+        "Sur iPhone, balaie depuis le bord gauche pour revenir en arrière.",
+      ],
+      it: [
+        "Le mappe di nove paesi: Turchia, Stati Uniti, Francia, Germania, Italia, Spagna, Messico, Giappone e Brasile.",
+        "Otto lingue: italiano, inglese, turco, tedesco, francese, spagnolo, portoghese e giapponese.",
+        "Nuova schermata iniziale: una mappa animata e schede di avvio rapido per i quattro tipi di domanda.",
+        "Completa la mappa è ora il quarto tipo di domanda nella schermata Gioca; l'Allenamento è lì un interruttore.",
+        "Su iPhone, scorri dal bordo sinistro per tornare indietro.",
+      ],
+      es: [
+        "Los mapas de nueve países: Turquía, Estados Unidos, Francia, Alemania, Italia, España, México, Japón y Brasil.",
+        "Ocho idiomas: español, inglés, turco, alemán, francés, italiano, portugués y japonés.",
+        "Nueva pantalla de inicio: un mapa animado y tarjetas de inicio rápido para los cuatro tipos de pregunta.",
+        "Completar el mapa es ahora el cuarto tipo de pregunta en la pantalla Jugar; el Entrenamiento es allí un interruptor.",
+        "En iPhone, desliza desde el borde izquierdo para volver.",
+      ],
+      pt: [
+        "Os mapas de nove países: Turquia, Estados Unidos, França, Alemanha, Itália, Espanha, México, Japão e Brasil.",
+        "Oito idiomas: português, inglês, turco, alemão, francês, italiano, espanhol e japonês.",
+        "Nova tela inicial: um mapa animado e cartões de início rápido para os quatro tipos de pergunta.",
+        "Completar o mapa agora é o quarto tipo de pergunta na tela Jogar; o Treino é um botão ali.",
+        "No iPhone, deslize da borda esquerda para voltar.",
+      ],
+      ja: [
+        "9か国の地図:トルコ、アメリカ、フランス、ドイツ、イタリア、スペイン、メキシコ、日本、ブラジル。",
+        "8言語:日本語、英語、トルコ語、ドイツ語、フランス語、イタリア語、スペイン語、ポルトガル語。",
+        "新しいホーム画面:動く地図と、4つの出題形式のクイックスタート。",
+        "「地図を埋める」はプレイ画面の4つ目の出題形式に。練習はそこでスイッチ一つ。",
+        "iPhoneでは画面の左端からスワイプして戻れます。",
+      ],
+    },
+  },
   {
     version: "1.8.0",
     date: { tr: "Aralık 2026", en: "December 2026" },

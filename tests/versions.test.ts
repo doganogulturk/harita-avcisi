@@ -19,6 +19,7 @@ describe("sürüm geçmişi", () => {
     for (const entry of VERSIONS) {
       expect(entry.notes.tr.length, entry.version).toBeGreaterThan(0);
       expect(entry.notes.en.length, entry.version).toBe(entry.notes.tr.length);
+      for (const notes of Object.values(entry.notes)) expect(notes.length, entry.version).toBe(entry.notes.tr.length);
     }
   });
 });

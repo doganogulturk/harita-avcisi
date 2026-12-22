@@ -199,6 +199,76 @@ Derlenmiş site (out/) yerelde sunularak Chrome'da (puppeteer-core) çekildi. S�
 yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına bir şey yazılmadı. App Store Connect'te
 "iPhone" ve "iPad 13" display" bölümlerine, Türkçe ve İngilizce sayfalara ayrı ayrı yüklenir.
 
+## Sürüm 2.0.1 (yapı 11): bulunabilirlik
+
+2.0.0 18 Aralık 2026'da yayına girdi. 22 Aralık ölçümü: Türkiye'de 21 aramadan yalnız "harita avcısı"nda 1. sıradayız,
+"türkiye haritası" 114, "dünya haritası" 144, kalan 18 aramada listede yok. Son 30 gün (21 Kasım - 20 Aralık): 773
+gösterim (746'sı aramadan), 55 sayfa görüntüleme, 12 ilk indirme; Türkiye 514 / 34 / 9. Yeni özellik yok; değişenler:
+
+- **Dil bildirimi:** pakette yalnız `en` vardı, mağaza "Diller: İngilizce" gösteriyordu. `ios/App/App/<dil>.lproj/
+  InfoPlist.strings` (tr, en, de, fr, it, es, pt-BR, ja) sekiz dili bildirir ve simgenin altındaki adı verir: Türkçede
+  "Harita Avcısı", diğerlerinde "Map Hunter". Arayüze yeni dil eklenince buraya ve `knownRegions`a da eklenir.
+- **Türkçe mağaza metinleri** (`scripts/magaza/sayfalar.py`): ad "Harita Avcısı: Coğrafya Oyunu", alt başlık "İl, şehir,
+  ülke, bayrak bulma", yeni anahtar kelimeler. Diğer dillerin metinleri, tanıtım metni, açıklama ve ekran görüntüleri
+  bilerek aynı: hangi değişikliğin işe yaradığı ayrılabilsin.
+- **Sitede App Store bandı:** `app/layout.tsx` `itunes.appId` (Safari, iPhone ve iPad). Site `main`'den yayınlandığı için
+  bant main'e alınınca görünür.
+
+**Ölçüt:** yayından 3-4 hafta sonra Türkiye'de günlük gösterim 17'den 50'ye çıkmalı. Gösterim artar, indirme artmazsa
+sıradaki iş ilk üç ekran görüntüsü ve puan sayısı; gösterim de artmazsa kelimeler yeniden seçilir.
+
+## Sürüm 2.0.0 (yapı 10): dokuz ülke, sekiz dil
+
+Ülke paketleri (docs/ULKELER.md), sekiz dil, yeni ana ekran (canlı harita, hızlı başla), Haritayı tamamla Oyna
+ekranında, Antrenman anahtarı, iOS'ta sol kenardan geri, mağaza puanı isteği. 1.9.0 diye planlanmıştı; kapsam büyük
+olduğu için 2.0.0 oldu.
+
+**Mağaza sayfaları on dilde.** Metinlerin kaynağı `scripts/magaza/sayfalar.py` (ad, alt başlık, tanıtım, açıklama,
+anahtar kelimeler; `python3 scripts/magaza/sayfalar.py` sınırları denetler). Bu belgenin yukarıdaki Türkçe/İngilizce
+metinleri 1.x içindir. App Store Connect dilleri ve slayt takımları:
+
+| App Store Connect | Takım | Slaytlardaki ülke |
+|---|---|---|
+| Turkish (birincil) | tr | Türkiye (ilçe bulmacası) |
+| English (U.K.), English (U.S.) | en | ABD |
+| German | de | Almanya |
+| French | fr | Fransa |
+| Italian | it | İtalya |
+| Spanish (Spain) | es | İspanya |
+| Spanish (Mexico) | mx | Meksika |
+| Portuguese (Brazil) | pt | Brezilya |
+| Japanese | ja | Japonya |
+
+Adlar: Türkçe "Harita Avcısı", diğerleri "Map Hunter: …" (İngilizce "Map Hunter: Geography Quiz"). App Store Connect
+aynı adı ikinci kez kaydetmeye çalışınca "already being used" diyor: kaydettikten sonra sayfa yenilenmeden başka bir dil
+kaydedilirse önceki dil yeniden gönderilip bu hatayı veriyor. Her dilden sonra sayfayı yenile.
+
+Slaytlar: `npm run build`, `node scripts/magaza/cek.mjs [takım ...]` (ham ekranlar; her takım kendi tarayıcı
+oturumunda, ev ülkesi ve dil o takımınki), `python3 scripts/magaza/ciz.py [takım ...]` (başlıklar
+`scripts/magaza/metinler.py`). Çıktı `release/app-store/slayt/<takım>/iphone-<takım>-NN-….png`. Sıra: ana ekran, haritaya
+dokun (seri), Şıklı (dünya), Komşuluk, Oyna ekranı, sonuç, Haritayı tamamla (Türkiye'de Ankara ilçeleri, diğerlerinde
+ülkenin bulmacası), ülke menüsü, Arkadaşlarla, Günün meydan okuması. iPad görüntüleri eski (Türkçe/İngilizce) kalır.
+
+Sürüm notları ("What's New") `lib/versions.ts`'teki 2.0.0 maddeleri, başlarına "• " konarak; İngilizce iki sayfada aynı.
+**18 Aralık 2026**: App Store Connect'te 2.0.0 açıldı; App Information'a English (U.S.), German, French, Italian,
+Spanish (Spain), Spanish (Mexico), Portuguese (Brazil), Japanese eklendi, ad ve alt başlıklar girildi; English (U.K.)
+adı "Map Hunter: Geography Quiz" oldu. Sürüm sayfasında on dilin hepsine tanıtım metni, açıklama, anahtar kelimeler,
+sürüm notları, destek/pazarlama adresi ve kendi takımının 10 iPhone slaytı girildi (Türkçe ve İngilizce U.K.'deki
+1.8.0 görüntüleri kaldırıldı; Asset Library'de duruyorlar). Aynı gün yapı 10 komut satırından yüklendi
+(arşiv `release/HaritaAvcisi-2.0.0-10.xcarchive`), TestFlight'ta iç test grubuna kendiliğinden geçti; App Review notu
+2.0.0'a göre yeniden yazıldı (yenilikler, Oyna ekranındaki ülke seçici ve dört soru biçimi, Antrenman anahtarı,
+puan isteği, kaynaklar), yayın otomatik; 16.50'de **incelemeye gönderildi** ("Waiting for Review").
+
+İki engel çıktı: App Privacy'de yeni dillerin gizlilik politikası adresi boştu (hepsine
+`https://haritaavcisi.com/gizlilik`; alan JS ile değil klavyeyle doldurulunca kaydediliyor), ve İngilizce (U.K.)
+setinde bir görüntü `AWAITING_UPLOAD`da asılı kalmıştı. Asılı görüntüyü sayfa göstermiyor; şu salt okunur sorgu
+buluyor: `/iris/v1/appScreenshotSets?include=appScreenshots&filter[appStoreVersionLocalization]=<id>` →
+`assetDeliveryState.state`. Çözüm: o dilde Remove All, onu yeniden yükle.
+
+App Store Connect'te dil menüsü tıklanınca bazen kayıp başka bir dili açıyor: yüklemeden ya da metin girmeden önce
+sağ üstteki dil adını denetle. Yüklenen görüntülerin dosya adı sayfada `aria-label="Screenshot iphone-…png"` olarak
+duruyor; sırayı tarayıcı konsolundan bununla doğrulamak kolay.
+
 ## Sürüm 1.8.0 (yapı 9)
 
 Küçük yerlere dokunma payı (`lib/map-tap.ts`; testçi geri bildirimi). Android'de 6 Aralık 2026'dan beri Alpha'da.

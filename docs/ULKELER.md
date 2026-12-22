@@ -100,7 +100,7 @@ cihaza fark olmasın diye çalışma anında değil), başkent adları Wikidata'
 ## Kararlar (18 Aralık 2026)
 
 - **Mağazadan önce bütün ülkeler:** ABD tek başına çıkmaz; sekiz paket (ABD + yedi ülke) ve altı yeni dilin çevirisi
-  bitince tek sürümde mağazaya (1.9.0, yalnız iOS). Ölçüm (Faz 1'deki ABD denemesi) bu yüzden ayrı yapılmaz.
+  bitince tek sürümde mağazaya (2.0.0, yalnız iOS; 1.9.0 diye planlanmıştı). Ölçüm (Faz 1'deki ABD denemesi) bu yüzden ayrı yapılmaz.
 - **Seviye:** ilk sürümde her ülkenin tek ana haritası; kolay/zor seviyeler (Fransa'nın 13 région'u, İtalya'nın 20 bölgesi,
   İspanya'nın 17 özerk bölgesi) sonra.
 - **Veri:** Natural Earth admin-1 (5.1.1, kamu malı) Fransa, Almanya, İspanya, Meksika, Japonya ve Brezilya için. İtalya
@@ -158,15 +158,14 @@ katakana, Türkiye'nin 973 ilçesi Latin harfle kalır, 81 il katakana ve ekisiz
   (Japonca arayüzde 宮崎県); dosyada ad yoksa İngilizce ad.
 - **Sıralama ve arama:** `compareNames` arayüz diline göre sıralar; `searchKey` aksan ve büyük/küçük harf farkını yok sayar.
 - **Sunucu mesajları:** `SERVER_TEXTS` her dil için; test her `raise exception` mesajının her dilde karşılığını arar.
-- **Ölçüm:** `olaylar.dil` sekiz dili kabul eder. **Yayından önce** `supabase/2026-12-diller.sql` SQL Editor'da
-  çalıştırılmalı (PGlite'ta eski şemaya karşı denendi; iki kez çalıştırılabilir); yoksa yeni dillerdeki cihazların
-  olay partileri reddedilir. Çalıştırıldıktan sonra dosya silinir.
+- **Ölçüm:** `olaylar.dil` sekiz dili kabul eder. Tek seferlik geçiş (`supabase/2026-12-diller.sql`) PGlite'ta eski
+  şemaya karşı denendi, 18 Aralık 2026'da canlıda çalıştırıldı ve silindi.
 - **Kaynaklar:** Kullanım Koşulları tablosuna Wikidata (CC0) ve Unicode CLDR eklendi; tarih 18 Aralık 2026.
 - **Denendi:** web'de 375x812, 320x568, 800x380, 1280x800 (dil seçici, ana sayfa, Almanca bölge bulmacası, Japonca
   Almanya turu); dar ekranda kesilen kısa notlar kısaltıldı.
 
-Kalan: simülatörde deneme; 1.9.0 sürüm notları (`lib/versions.ts`, yeni diller isteğe bağlı); mağaza sayfası ve
-slaytlar her dilde.
+Sürüm 2.0.0 oldu: sürüm notları sekiz dilde (`lib/versions.ts`); mağaza sayfası ve slaytlar on App Store Connect
+dilinde girildi (docs/APP-STORE.md, "Sürüm 2.0.0"). Yapı 10 yüklendi, TestFlight'ta; 18 Aralık 2026'da incelemeye gönderildi. Kalan: commit ve main'e alma.
 
 ## Çalışma biçimi
 

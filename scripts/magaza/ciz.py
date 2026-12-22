@@ -5,9 +5,12 @@ uygulamanın başlık yazı tipiyle (Stack Sans Notch, out/ derlemesinden). Ham 
 telefonun içinde 09:41'li bir durum çubuğu çizilir; zemini ham ekranın en üst satırının rengidir.
 Boyut 6,3 inç (iPhone 17 Pro): 1206x2622. Tasarım 1320x2868 ızgarasında yapılır, sayfa küçültülerek çizilir.
 
-Kullanım: python3 scripts/magaza/ciz.py [dil ...]   (önce npm run build ve node scripts/magaza/cek.mjs)
-  release/app-store/slayt/ham/<dil>/<ekran>.png  ->  release/app-store/slayt/<dil>/iphone-<dil>-<ekran>.png
-  (+ release/app-store/slayt/<dil>-pafta.png, göz kontrolü için)
+Takım = mağaza sayfası (dil + ülke; metinler.py). Japonca başlıklar boşluksuz yazıldığı için kelime değil karakter
+sınırında bölünür ve Hiragino ile çizilir (başlık yazı tipinde Japonca yok).
+
+Kullanım: python3 scripts/magaza/ciz.py [takım ...]   (önce npm run build ve node scripts/magaza/cek.mjs)
+  release/app-store/slayt/ham/<takım>/<ekran>.png  ->  release/app-store/slayt/<takım>/iphone-<takım>-<ekran>.png
+  (+ release/app-store/slayt/<takım>-pafta.png, göz kontrolü için)
 """
 import html
 import subprocess
@@ -16,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from metinler import METIN, SIRA, ZEMIN
+from metinler import DIL, METIN, SIRA, ZEMIN
 
 BURASI = Path(__file__).parent
 KOK = BURASI.parent.parent
@@ -62,6 +65,8 @@ h1 {{
   font-size: 124px; line-height: 1.04; font-weight: 700; letter-spacing: -0.015em; color: #0c2d48;
   text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
 }}
+:lang(ja) h1 {{ font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 800;
+  word-break: normal; line-break: strict; letter-spacing: 0; line-height: 1.18; }}
 h1 em {{
   font-style: normal; white-space: nowrap;
   background: linear-gradient(135deg, #0fb5d4 0%, #0e8fc6 50%, #1767c9 100%);
@@ -100,7 +105,8 @@ SIGDIR = """<script>
 
 
 def baslik_html(metin: str) -> str:
-    return html.escape(metin).replace("[", "<em>").replace("]", "</em>")
+    """[…] vurgulu kısım, | satır sonu (Japoncada kelime araları olmadığından satırı elle kırmak için)."""
+    return html.escape(metin).replace("[", "<em>").replace("]", "</em>").replace("|", "<br>")
 
 
 def ust_renk(ham: Path) -> str:
@@ -120,7 +126,7 @@ def ciz(dil: str, ekran: str) -> Path:
         f'<div class="telefon"><div class="ekran">{DURUM}<img src="{ham.as_uri()}"></div></div>'
     )
     bas = BAS.format(
-        dil=dil, zoom=W / DW, DW=DW, DH=DH, fontlar=FONTLAR, simge=SIMGE,
+        dil=DIL[dil], zoom=W / DW, DW=DW, DH=DH, fontlar=FONTLAR, simge=SIMGE,
         ust=ust, alt=alt, parilti=parilti, durum=ust_renk(ham),
     )
     sayfa.write_text(bas + govde + SIGDIR, encoding="utf-8")
