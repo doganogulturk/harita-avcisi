@@ -165,7 +165,8 @@ katakana, Türkiye'nin 973 ilçesi Latin harfle kalır, 81 il katakana ve ekisiz
   Almanya turu); dar ekranda kesilen kısa notlar kısaltıldı.
 
 Sürüm 2.0.0 oldu: sürüm notları sekiz dilde (`lib/versions.ts`); mağaza sayfası ve slaytlar on App Store Connect
-dilinde girildi (docs/APP-STORE.md, "Sürüm 2.0.0"). Yapı 10 yüklendi, TestFlight'ta; 18 Aralık 2026'da incelemeye gönderildi. Kalan: commit ve main'e alma.
+dilinde girildi (docs/APP-STORE.md, "Sürüm 2.0.0"). Yapı 10 yüklendi, TestFlight'ta; 18 Aralık 2026'da incelemeye gönderildi ve yayına girdi.
+Siteye 2.0.1 ile, 22 Aralık 2026'da main'e alınarak çıktı.
 
 ## Çalışma biçimi
 

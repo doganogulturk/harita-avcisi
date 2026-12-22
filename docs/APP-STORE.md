@@ -217,6 +217,9 @@ gösterim (746'sı aramadan), 55 sayfa görüntüleme, 12 ilk indirme; Türkiye 
 **Ölçüt:** yayından 3-4 hafta sonra Türkiye'de günlük gösterim 17'den 50'ye çıkmalı. Gösterim artar, indirme artmazsa
 sıradaki iş ilk üç ekran görüntüsü ve puan sayısı; gösterim de artmazsa kelimeler yeniden seçilir.
 
+**22 Aralık 2026**: yapı 11 yüklendi, on dilin sürüm notları `lib/versions.ts`'ten girildi, yeni Türkçe ad kabul edildi;
+11.25'te incelemeye gönderildi ("Waiting for Review", otomatik yayın). Arşiv `release/HaritaAvcisi-2.0.1-11.xcarchive`.
+
 ## Sürüm 2.0.0 (yapı 10): dokuz ülke, sekiz dil
 
 Ülke paketleri (docs/ULKELER.md), sekiz dil, yeni ana ekran (canlı harita, hızlı başla), Haritayı tamamla Oyna
