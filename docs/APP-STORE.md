@@ -201,8 +201,8 @@ yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına
 
 ## Sürüm 2.1.0 (yapı 12): düello ve odada dokuz ülke
 
-Hazır, yüklenmedi. Sıra: Supabase geçişi (`supabase/2026-12-oda-duello-ulkeleri.sql`) → main (site) → 2.0.1 yayına
-girince yapı 12. Sürüm notları `lib/versions.ts`'teki 2.1.0 maddeleri. 2.0.1'in mağaza ölçümü karışmasın diye mağaza
+Hazır, yüklenmedi. Supabase geçişi 23 Aralık 2026'da canlıda çalıştırıldı. Sıra: main (site) → 2.0.1 yayına girince
+yapı 12. Sürüm notları `lib/versions.ts`'teki 2.1.0 maddeleri. 2.0.1'in mağaza ölçümü karışmasın diye mağaza
 metinleri ve görüntüler aynı kalır.
 
 ## Sürüm 2.0.1 (yapı 11): bulunabilirlik
