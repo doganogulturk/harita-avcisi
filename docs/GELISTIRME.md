@@ -14,7 +14,7 @@ yazı renkleri `app/components/profile/PageParts.tsx`, yasal metin `globals.css`
 Giriş ekranı iki adımlıdır (`intro/ModeGrid.tsx`). İlk adımda en üstte büyük, yeşil ve hafifçe nabız gibi atan
 **OYNA** tuşu durur: simgesi solda, "OYNA" ve altında kuralı ("10 soru · 120 sn · giriş gerekmez") sola yaslı, yani Antrenman ve
 Arkadaşlarla tuşlarıyla aynı düzende (simge iki satıra yayıldığı için onlardan büyüktür). OYNA, Oyna'nın mod ekranını açar.
-Hemen altında yan yana iki tuş durur: sarı **Antrenman** (alt satırı "Süre yok, sınır yok"; simgesi antrenman konisidir ve ayar ekranının rozetinde ile tanıtımda da aynıdır, tek tanım `GameIcon`'un `practice` dalı; Antrenman'ın mod ekranını açar) ve
+Hemen altında yan yana iki tuş durur: sarı **Antrenman** (alt satırı "Süre yok, sınır yok"; simgesi antrenman konisidir ve ayar ekranının rozetinde de aynıdır, tek tanım `GameIcon`'un `practice` dalı; Antrenman'ın mod ekranını açar) ve
 turuncu **Arkadaşlarla** (Düello, Oda ve kodla katılma). Genel sıralama ve liderler panosu yoktur. Davetle gelen oyuncu
 kodu Arkadaşlarla ekranındaki alana yazıp **Katıl**'a basar; düello ve oda kodları aynı biçimde olduğu için kodun
 hangisine ait olduğunu sunucu söyler (`code_kind`, `lib/join-code.ts`), kod bulunamazsa alanın altında yazar.
@@ -66,10 +66,10 @@ seçicisi (`intro/StylePicker.tsx`); altında **Türkiye** ve **Dünya** listele
   oyunun renginde dolar. Şıklı ve Komşuluk'ta, oyuncu o biçimi bir kez seçene kadar **YENİ** rozeti görünür; bu yalnızca cihazda bir
   bayraktır (`harita-avcisi:style-choose-seen`, `style-neighbors-seen`), sunucuya ya da analitiğe bir şey gitmez. Kartlar rem tabanlı otomatik ızgarada durur (`repeat(auto-fit, minmax(5.5rem, 1fr))`): normal yazıda üç sütun, telefonda büyük yazı ayarı
   açıkken iki ya da bir sütun; böylece başlık ("Haritaya dokun") kelime ortasından bölünmez ve kırpılmaz, dar ekranda gerekirse iki satıra iner.
-- **Biçim animasyonu** (`intro/StyleDemo.tsx`): kartların altında seçili biçimin kısa bir sahnesi ve açıklaması durur. Tanıtımdaki harita
-  döngüsüyle aynı görsel dil (beyaz kart, oyun haritasının renkleri, soru çipi); sahneler Türkiye illeriyle kurulur ve harita sahnenin
-  illerine yakınlaşır. **Haritaya dokun:** "Ankara nerede?", parmak Ankara'ya kayıp dokunur, Ankara yeşil yanar. **Şıklı:** Konya işaretlenir,
-  dört şıktan Konya seçilir. **Komşuluk:** Kayseri işaretlenir, "Kayseri ile komşu olan hangisi?", Sivas seçilir, ardından Kayseri'nin bütün
+- **Biçim animasyonu** (`intro/StyleDemo.tsx`): kartların altında seçili biçimin kısa bir sahnesi ve açıklaması durur. Tanıtımın ikinci ekranıyla aynı
+  sahneler ve aynı görsel dil (beyaz kart, oyun haritasının renkleri, soru çipi); sahneler oyuncunun ev ülkesinin bilinen yerleriyle kurulur (aşağısı Türkiye) ve harita sahnenin
+  illerine yakınlaşır. **Haritaya dokun:** "İzmir nerede?", parmak İzmir'e kayıp dokunur, İzmir yeşil yanar. **Şıklı:** Antalya işaretlenir,
+  dört şıktan Antalya seçilir. **Komşuluk:** Ankara işaretlenir, "Hangisi Ankara ile komşudur?", Konya seçilir, ardından Ankara'nın bütün
   komşuları kesik çizgiyle belirir. Biçim değişince sahne baştan oynar, üç kez döndükten sonra son karede durur; hareket azaltma açıksa
   doğrudan son kare gösterilir. Animasyon ekran okuyucudan gizlidir, açıklama metni okunur (Oyna'da komşulukta "bu tur kaydedilmez" de).
   Alçak ekranda (yatay telefon) yer olmadığı için animasyon gizlenir, açıklama tek satır kalır. Biçim seçimine bağlıdır, moda bağlı değildir:
@@ -110,12 +110,22 @@ Sayfa açılınca deniz zemininde kısa (~2,4 sn) bir açılış animasyonu oyna
 (`public/maps/turkey-outline.svg`, ~10 KB, `npm run maps:districts` üretir); büyük nişangah simgesi haritanın batısından
 gelip üzerinde hedef arar gibi kayar, İç Anadolu'ya kilitlenir ve etrafından bir halka yayılır; hemen altında "harita
 avcısı" açılır (alt alta, `Logo size="curtain"`), ekranın en
-altında küçük ve soluk "doğan oğultürk" imzası gelir, sonra katman çekilir (`IntroCurtain`). İlk ziyarette açılış animasyonundan sonra bir tanıtım açılır (`intro/Guide.tsx`): nasıl oynanır (gerçek
-Türkiye ve dünya haritalarında isim, plaka, bayrak ve başkent soruları; sorulan yer yeşil yanar), dokunmatik cihazda **Telefonda**
-(yan çevir ve iki parmakla yakınlaştır animasyonları), tek başına ve arkadaşlarla oynanan oyunlar, arkadaşlarla oynamak. Kaydırarak, ok tuşlarıyla ya da alttaki
-tuşlarla gezilir; **Geç** her ekranda durur. Son ekranın asıl tuşu **Başlayalım** ana ekrandaki oyun seçimine döner; giriş
-yapılmamışsa Google ve misafir girişi seçenek olarak sunulur. Görüldüğü tarayıcıda hatırlanır, giriş yapmış oyuncuya
-gösterilmez; başlıktaki hesap menüsünde **Nasıl oynanır?** ile yeniden açılır.
+altında küçük ve soluk "doğan oğultürk" imzası gelir, sonra katman çekilir (`IntroCurtain`). İlk ziyarette açılış animasyonundan sonra izlenen değil, oynanan üç ekranlık bir tanıtım açılır
+(`intro/Guide.tsx`, ekranlar `intro/guide/`). Harita oyuncunun ev ülkesidir; ev ülkesi yoksa dünya.
+
+1. **Haritada bul** (`GuideTap`): "İstanbul nerede?". Harita sorulan yere yakınlaşır, oyuncu yere kendisi dokunur. Doğruda yer yeşil yanar,
+   "+1", ses ve titreşim gelir; yanlışta dokunduğu yerin adı görünür. 5 saniye dokunmayana ve yanlış yapana parmak yeri gösterir.
+   **Bir tane daha** yeni soru getirir.
+2. **Dört şekilde oyna** (`GuideStyles`): Dokun, Şıklı, Komşuluk ve Tamamla'nın sahneleri sırayla oynar (üç tur, sonra durur); karoya dokunan
+   o biçime geçer.
+3. **Kodu gönder, yarışın** (`GuideFriends`): düellonun tamamı birkaç saniyede. Kod yazılır, rakip katılır, 3-2-1, on soru, 6–4. Son tuş
+   **Oyna**, Oyna'nın ayar ekranını açar.
+
+Kaydırarak, ok tuşlarıyla ya da üstteki noktalarla gezilir; **Geç** her ekranda durur. Tanıtımda giriş istenmez (düello ve oda kurarken
+sorulur). Sorulan yerler `lib/style-demo.ts` içindeki `DEMO_PLACES` listesindedir ve Oyna ekranının biçim animasyonuyla ortaktır: her ülkenin en
+bilinen, parmakla dokunulacak kadar büyük yerleri (Paris bu yüzden yok). Kameranın hesabı `lib/guide-camera.ts`. Hareket azaltma açıksa
+sahneler oynamaz, cevaplı son kareleri görünür. Görüldüğü tarayıcıda hatırlanır, giriş yapmış oyuncuya gösterilmez; başlıktaki hesap
+menüsünde **Nasıl oynanır?** ile yeniden açılır.
 
 Sayfa ilk açıldığında oyunun adı ekranın ortasında belirir, ardından bu katman çekilerek seçim ekranı açılır.
 Açılış sayfa yaşamı boyunca bir kez oynar; oyundan ana menüye ya da **←** ile ilk adıma dönüşte
@@ -475,7 +485,7 @@ bir katmanda uygulamanın kartı, önce yan çevrilen telefonun içinde büyüye
 yakınlaşan harita animasyonu. Oyuncu ilk adımda telefonu yan çevirirse adım tamamlanmış sayılır ve kart iki parmak
 adımına geçer; mobil uygulamada ilk adımda **Yatay moda geç** tuşu da vardır. Süreli oyunun süresi kart kapanınca
 başlar. Düelloda geri sayım sunucuda işlediği için kart lobide çıkar (yön kilidi orada konmaz); odada turun başlatma
-isteğinden önce çıkar. Görüldüğü cihazda hatırlanır; bir daha yalnızca tanıtımdaki **Telefonda** ekranında görülür.
+isteğinden önce çıkar. Görüldüğü cihazda hatırlanır, bir daha çıkmaz.
 Hareket azaltma açıksa animasyonların son karesi durağan gösterilir.
 
 ### Sağlamlık
@@ -575,8 +585,8 @@ Uygulamaya özgü davranışlar:
   Swift paketleriyle çözülmediği için uygulamanın içinde. Dönen kimlik belirteci Supabase'de `signInWithIdToken` ile
   oturuma çevrilir; bu yüzden Supabase'de Services ID ya da altı ayda bir yenilenen gizli anahtar gerekmez. Apple adı
   yalnızca ilk girişte verir, o zaman `full_name` olarak yazılır; ad hiç yoksa sıralamada e-posta (çoğu zaman Apple'ın
-  gizli adresi) görünmesin diye misafirlerdeki gibi bir takma ad verilir. Düğme giriş penceresinde (`AuthPanel`) ve
-  tanıtımın son ekranında (`Guide`) çıkar; web'de ve Android'de görünmez. Profilde hesap türü oturumdaki
+  gizli adresi) görünmesin diye misafirlerdeki gibi bir takma ad verilir. Düğme giriş penceresinde (`AuthPanel`)
+  çıkar; web'de ve Android'de görünmez. Profilde hesap türü oturumdaki
   `app_metadata.provider`'dan okunur.
 
 iOS projesindeki mağaza ayarları: takım `358VBZ4XZK` (otomatik imzalama), Sign in with Apple yetkisi
@@ -624,7 +634,7 @@ app/
     intro/              Giriş ekranının parçaları: ana ekran (ModeGrid), ortak adım 2 düzeni (SetupParts), Oyna/Antrenman
                         ayarı (SoloSetup: soru biçimi seçicisi StylePicker + gruplanmış mod listesi ModeList), Düello ve Oda
                         ayarları (ModeTiles karoları), oyunların ve grupların renk ve simgeleri (games.tsx)
-    MapDemo.tsx         Haritada soru-cevap döngüsü: adım 2'deki canlı önizleme ve tanıtımın harita demosu
+    MapDemo.tsx         Haritada soru-cevap döngüsü: adım 2'deki canlı önizleme
     AuthPanel.tsx       Günün meydan okumasından önceki giriş adımı (Google / misafir)
     GameTopBar.tsx      Oyun sırasındaki üst bar (soru, bayrak, puan, süre)
     GameMap.tsx         Tıklanabilir harita, yakınlaştırma tuşları; şıklı soruda (isMarking) işaretli yeri boyar ve oraya odaklanır

@@ -16,7 +16,6 @@ import { DailyDock, ModeGrid } from "./intro/ModeGrid";
 import { RoomSetup } from "./intro/RoomSetup";
 import { SoloSetup } from "./intro/SoloSetup";
 import { messages } from "@/lib/i18n";
-import { isAppleSignInAvailable, startAppleSignIn } from "@/lib/auth";
 import { joinPathFor } from "@/lib/join-code";
 import { choiceLabel, GAME_DURATION_SECONDS, type GameMode, type PlayChoice, type Player } from "@/lib/game";
 import { setGuideSeen, setVersusMap, useGuideSeen, useWorldScope, type IntroGame } from "@/lib/intro-preferences";
@@ -331,26 +330,10 @@ export function IntroScreen({
 
       {isGuideOpen && (
         <Guide
-          canSignIn={!player && supabaseConfigured}
           onClose={closeGuide}
-          onGoogleSignIn={() => {
+          onPlay={() => {
             closeGuide();
-            onGoogleSignIn();
-          }}
-          onAppleSignIn={
-            isAppleSignInAvailable()
-              ? () => {
-                  closeGuide();
-                  // Başarılıysa sayfa yeniden yüklenir; olmazsa giriş penceresi açılır, orada yeniden denenebilir.
-                  void startAppleSignIn().then((error) => {
-                    if (error) setIsSignInOpen(true);
-                  });
-                }
-              : undefined
-          }
-          onGuestSignIn={() => {
-            closeGuide();
-            setIsSignInOpen(true);
+            selectGame("ranked");
           }}
         />
       )}

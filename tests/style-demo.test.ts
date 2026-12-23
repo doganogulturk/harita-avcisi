@@ -4,18 +4,20 @@ import { applyLocale, LOCALES } from "@/lib/i18n";
 import { neighborIds } from "@/lib/neighbors";
 import { isPackId, packPlaces, PACK_IDS } from "@/lib/packs";
 import { provinces } from "@/lib/turkish-plates";
+import { countries } from "@/lib/world-countries";
 import { DEMO_PLACES, type DemoMap, demoOptionName, demoScenes } from "@/lib/style-demo";
 
-/** Haritada olan yerler: paketin bölümleri ya da 81 il. */
+/** Haritada olan yerler: paketin bölümleri, 81 il ya da dünyanın ülkeleri. */
 function placeIds(map: DemoMap): Set<string> {
+  if (map === "world") return new Set(countries.map((country) => country.code));
   return new Set(isPackId(map) ? packPlaces(map).map((place) => place.id) : provinces.map((province) => String(province.plate)));
 }
 
 describe("soru biçimi demosu", () => {
   afterEach(() => applyLocale("tr"));
 
-  it("Türkiye ve her paket için sahnesi var", () => {
-    expect(Object.keys(DEMO_PLACES).sort()).toEqual(["turkey", ...PACK_IDS].sort());
+  it("Türkiye, dünya ve her paket için sahnesi var", () => {
+    expect(Object.keys(DEMO_PLACES).sort()).toEqual(["turkey", "world", ...PACK_IDS].sort());
   });
 
   it.each(Object.keys(DEMO_PLACES) as DemoMap[])("%s: yerler haritada, şıklarda tek doğru cevap", (map) => {
@@ -32,6 +34,10 @@ describe("soru biçimi demosu", () => {
     const placed = new Set(scenes.complete.steps[0].placed);
     expect(scenes.complete.options?.some((id) => placed.has(id))).toBe(false);
     expect(placed.size).toBeGreaterThan(0);
+    expect(neighborIds(map, DEMO_PLACES[map].complete.piece)).toContain(DEMO_PLACES[map].complete.other);
+    // Tanıtımda oyuncunun bulduğu yerler: beş ayrı yer, hepsi haritada.
+    expect(new Set(DEMO_PLACES[map].quiz).size).toBe(5);
+    for (const id of DEMO_PLACES[map].quiz) expect(ids.has(id), `${map} ${id}`).toBe(true);
     const { subject, answer, options } = DEMO_PLACES[map].neighbors;
     const neighbors = new Set(neighborIds(map, subject));
     expect(options.filter((id) => neighbors.has(id))).toEqual([answer]);

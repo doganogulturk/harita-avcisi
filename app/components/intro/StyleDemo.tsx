@@ -3,12 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { LOCATION_SELECTOR, locationIdOf, locationName, normalizeLocationId } from "@/lib/game";
 import { useMapMarkup } from "@/lib/hooks/useMapMarkup";
-import { messages } from "@/lib/i18n";
 import { type AnswerStyle } from "@/lib/intro-preferences";
 import { neighborIds } from "@/lib/neighbors";
-import { isPackId } from "@/lib/packs";
-import { type DemoMap, type DemoScene, type DemoStep, demoOptionName, demoScenes } from "@/lib/style-demo";
-
+import { type DemoMap, type DemoStep, demoOptionName, demoQuestion, demoScenes } from "@/lib/style-demo";
 
 /** Sahne bu kadar kez oynar, sonra son adımda durur: ayar ekranında sürekli dönen bir şey göz yorar. */
 const LOOPS = 3;
@@ -38,19 +35,6 @@ function useSceneStep(steps: DemoStep[]): DemoStep {
   }, [state, steps]);
 
   return steps[state.index];
-}
-
-/**
- * Sorunun yazısı: dokunmada "Ankara nerede?", şıklıda "Bu hangi il?"; cevapta "✓ Konya". Komşulukta soru ("Hangisi Kayseri ile
- * komşudur?") cevaptan sonra da kalır: cevap şıkta ve haritada yeşil yanar, soru satırı sahnenin sonuna kadar neyin sorulduğunu söyler.
- */
-function questionText(map: DemoMap, style: AnswerStyle, scene: DemoScene, isRevealed: boolean): string {
-  const { demo, game, packs, provinces } = messages();
-  if (style === "complete" && !isRevealed) return isPackId(map) ? packs[map].puzzle.whichName : provinces.whichName;
-  if (style === "neighbors") return demo.neighborQuestion(locationName(map, scene.subject ?? ""));
-  if (isRevealed) return `✓ ${locationName(map, scene.answer)}`;
-  if (style === "tap") return demo.where(locationName(map, scene.answer));
-  return isPackId(map) ? packs[map].marked.name : game.markedPrompt.turkey;
 }
 
 /** İllerin kutularının birleşimi, kenar payıyla: sahnenin haritası bu görünüme yakınlaşır. */
@@ -146,7 +130,7 @@ export function StyleDemo({ map, style, hint }: { map: DemoMap; style: AnswerSty
             isPillRevealed ? "bg-emerald-500 text-white" : "bg-cyan-50 text-cyan-800"
           }`}
         >
-          {questionText(map, style, scene, isRevealed)}
+          {demoQuestion(map, style, scene, isRevealed)}
         </p>
         {scene.options && (
           <div aria-hidden="true" className="grid grid-cols-2 gap-1 lg:grid-cols-4 lg:gap-2">

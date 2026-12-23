@@ -1,10 +1,14 @@
-import { locationName } from "@/lib/game";
+import { locationName, type GameMode } from "@/lib/game";
+import { messages } from "@/lib/i18n";
 import type { AnswerStyle } from "@/lib/intro-preferences";
 import { neighborIds } from "@/lib/neighbors";
-import type { PackId } from "@/lib/packs";
+import { isPackId } from "@/lib/packs";
 
-/** Demonun haritası: Oyna ve Antrenman'da gösterilen ülke (Türkiye ya da ev ülkesinin paketi). */
-export type DemoMap = "turkey" | PackId;
+/**
+ * Demonun haritası: Oyna ve Antrenman'da gösterilen ülke (Türkiye ya da ev ülkesinin paketi). Dünya yalnızca tanıtımda (Guide),
+ * ev ülkesi bilinmeyen oyuncuya gösterilir.
+ */
+export type DemoMap = GameMode;
 
 /**
  * Bir sahnenin adımı. Her adım haritanın ve şıkların o anki hâlini tarif eder; adımlar sırayla oynar.
@@ -30,37 +34,105 @@ export type DemoStep = {
 export type DemoScene = { answer: string; subject?: string; options?: string[]; focus: string[]; steps: DemoStep[] };
 
 /**
- * Her ülkenin sahnelerindeki yerler. Tanınan, küçük haritada da görünecek kadar büyük yerler seçildi. Komşuluk şıklarında
- * yalnız cevap konunun komşusudur (tests/style-demo.test.ts denetler). Şıklar dar telefonda kesilmesin diye kısa adlar.
+ * Her ülkenin sahnelerindeki yerler. Ölçü tanınırlık: o ülkede herkesin yerini bildiği yerler (İstanbul, Kaliforniya, Bavyera);
+ * oyuncu tanıtımda bilmediği bir yerle karşılaşıp zor bir oyun sanmasın. Komşuluk şıklarında yalnız cevap konunun komşusudur
+ * (tests/style-demo.test.ts denetler). Şıklar dar telefonda kesilmesin diye kısa adlar.
  */
 type DemoPlaces = {
+  /** Tanıtımın ilk ekranında oyuncunun kendisinin bulduğu yerler, sırayla. İlki en bilineni. */
+  quiz: string[];
   /** Dokunma: bu yer sorulur, parmak ona gider. */
   tap: string;
   /** Şıklı: işaretli yer ve dört şık; `focus` yoksa yerin kendisi ve komşuları. */
   choose: { answer: string; options: string[]; focus?: string[] };
   /** Komşuluk: konu, cevap (konunun komşusu) ve dört şık. */
   neighbors: { subject: string; answer: string; options: string[] };
+  /** Tamamlama: boş duran iki komşu parça; `piece` yerine oturur, `other` ikinci şıktır. */
+  complete: { piece: string; other: string };
 };
 
 export const DEMO_PLACES: Record<DemoMap, DemoPlaces> = {
-  // Ankara; Konya (Aksaray ve Karaman'la); Kayseri'nin komşusu Sivas.
-  turkey: { tap: "6", choose: { answer: "42", options: ["68", "42", "70", "51"], focus: ["42", "68", "70"] }, neighbors: { subject: "38", answer: "58", options: ["42", "58", "44", "6"] } },
-  // Kaliforniya; Colorado; Teksas'ın komşusu Oklahoma.
-  us: { tap: "ca", choose: { answer: "co", options: ["ks", "co", "ut", "ne"] }, neighbors: { subject: "tx", answer: "ok", options: ["ks", "ok", "co", "ia"] } },
-  // Gironde; Indre; Rhône'un komşusu Isère.
-  fr: { tap: "33", choose: { answer: "36", options: ["18", "36", "23", "03"] }, neighbors: { subject: "69", answer: "38", options: ["38", "07", "73", "26"] } },
-  // Bavyera; Hessen; Thüringen'in komşusu Saksonya.
-  de: { tap: "by", choose: { answer: "he", options: ["be", "he", "by", "sn"] }, neighbors: { subject: "th", answer: "sn", options: ["be", "sn", "hh", "sl"] } },
-  // Roma; Floransa; Milano'nun komşusu Bergamo.
-  it: { tap: "rm", choose: { answer: "fi", options: ["si", "fi", "bo", "ar"] }, neighbors: { subject: "mi", answer: "bg", options: ["to", "bg", "ge", "vr"] } },
-  // Madrid; Toledo; Cuenca'nın komşusu Valensiya.
-  es: { tap: "m", choose: { answer: "to", options: ["av", "to", "cu", "ba"] }, neighbors: { subject: "cu", answer: "v", options: ["sg", "v", "j", "ba"] } },
-  // Jalisco; Zacatecas; México eyaletinin komşusu Puebla.
-  mx: { tap: "jal", choose: { answer: "zac", options: ["dur", "zac", "nay", "jal"] }, neighbors: { subject: "mex", answer: "pue", options: ["ver", "pue", "oax", "gua"] } },
-  // Kyoto (Tokyo'nun sınırı güneydeki adaları da kapsıyor, harita çok uzaklaşırdı); Nagano; Osaka'nın komşusu Hyōgo.
-  jp: { tap: "26", choose: { answer: "20", options: ["16", "20", "21", "15"] }, neighbors: { subject: "27", answer: "28", options: ["24", "28", "33", "25"] } },
-  // São Paulo; Bahia; Goiás'ın komşusu Bahia.
-  br: { tap: "sp", choose: { answer: "ba", options: ["pi", "ba", "go", "ma"] }, neighbors: { subject: "go", answer: "ba", options: ["pa", "ba", "sp", "pr"] } },
+  // İstanbul; İzmir; Antalya; Ankara'nın komşusu Konya; Adana (Mersin'le).
+  turkey: {
+    quiz: ["34", "35", "7", "6", "61"],
+    tap: "35",
+    choose: { answer: "7", options: ["48", "7", "33", "1"] },
+    neighbors: { subject: "6", answer: "42", options: ["16", "42", "35", "61"] },
+    complete: { piece: "1", other: "33" },
+  },
+  // Kaliforniya; Teksas; Florida; Kaliforniya'nın komşusu Nevada; Kolorado (Utah'la).
+  us: {
+    quiz: ["ca", "tx", "fl", "ny", "nv"],
+    tap: "tx",
+    choose: { answer: "fl", options: ["tx", "fl", "ny", "nv"] },
+    neighbors: { subject: "ca", answer: "nv", options: ["fl", "nv", "tx", "ny"] },
+    complete: { piece: "co", other: "ut" },
+  },
+  // Finistère (Paris haritada dokunulamayacak kadar küçük); Nord; Vendée; Gironde'un komşusu Landes; Savoie (Isère'le).
+  fr: {
+    quiz: ["29", "33", "59", "83", "73"],
+    tap: "59",
+    choose: { answer: "85", options: ["24", "85", "83", "73"] },
+    neighbors: { subject: "33", answer: "40", options: ["59", "40", "73", "83"] },
+    complete: { piece: "73", other: "38" },
+  },
+  // Bavyera; Hamburg; Saksonya; Bavyera'nın komşusu Hessen; Hessen (Bavyera'yla).
+  de: {
+    quiz: ["by", "hh", "sn", "he", "be"],
+    tap: "hh",
+    choose: { answer: "sn", options: ["be", "sn", "hh", "by"] },
+    neighbors: { subject: "by", answer: "he", options: ["hb", "he", "hh", "be"] },
+    complete: { piece: "he", other: "by" },
+  },
+  // Roma; Napoli; Palermo; Floransa'nın komşusu Pisa; Venedik (Padova'yla).
+  it: {
+    quiz: ["rm", "to", "pa", "na", "ve"],
+    tap: "na",
+    choose: { answer: "pa", options: ["ba", "pa", "to", "ge"] },
+    neighbors: { subject: "fi", answer: "pi", options: ["to", "pi", "na", "ba"] },
+    complete: { piece: "ve", other: "pd" },
+  },
+  // Madrid; Barselona; Sevilla; Madrid'in komşusu Toledo; Granada (Málaga'yla).
+  es: {
+    quiz: ["m", "b", "se", "v", "z"],
+    tap: "b",
+    choose: { answer: "se", options: ["mu", "se", "ma", "z"] },
+    neighbors: { subject: "m", answer: "to", options: ["b", "to", "se", "v"] },
+    complete: { piece: "gr", other: "ma" },
+  },
+  // Yucatán; Jalisco; Chihuahua; Quintana Roo'nun (Cancún) komşusu Yucatán; Oaxaca (Puebla'yla).
+  mx: {
+    quiz: ["yuc", "jal", "ver", "chh", "oax"],
+    tap: "jal",
+    choose: { answer: "chh", options: ["son", "chh", "sin", "oax"] },
+    neighbors: { subject: "roo", answer: "yuc", options: ["jal", "yuc", "son", "ver"] },
+    complete: { piece: "oax", other: "pue" },
+  },
+  // São Paulo; Amazonas; Bahia; São Paulo'nun komşusu Paraná; Ceará (Piauí'yle).
+  br: {
+    quiz: ["sp", "am", "ba", "mg", "rj"],
+    tap: "am",
+    choose: { answer: "ba", options: ["pa", "ba", "ce", "am"] },
+    neighbors: { subject: "sp", answer: "pr", options: ["ba", "pr", "am", "ce"] },
+    complete: { piece: "ce", other: "pi" },
+  },
+  // Hokkaido (Tokyo'nun sınırı güneydeki adaları da kapsıyor, harita çok uzaklaşırdı); Kyoto; Hiroshima; Osaka'nın komşusu
+  // Nara; Shizuoka (Aichi'yle).
+  jp: {
+    quiz: ["01", "26", "27", "34", "42"],
+    tap: "26",
+    choose: { answer: "34", options: ["40", "34", "42", "27"] },
+    neighbors: { subject: "27", answer: "29", options: ["40", "29", "47", "01"] },
+    complete: { piece: "22", other: "23" },
+  },
+  // İtalya; Hindistan; Brezilya; İspanya'nın komşusu Portekiz; Mısır (Libya'yla).
+  world: {
+    quiz: ["it", "br", "au", "jp", "eg"],
+    tap: "in",
+    choose: { answer: "br", options: ["pe", "br", "mx", "cl"] },
+    neighbors: { subject: "es", answer: "pt", options: ["it", "pt", "eg", "jp"] },
+    complete: { piece: "eg", other: "ly" },
+  },
 };
 
 /**
@@ -71,18 +143,24 @@ export function demoOptionName(name: string): string {
   return name.replace(/(?<=..)[州県]$/, "");
 }
 
-/** Tamamlama sahnesinde boş kalan ikinci parça: yerin en kısa adlı komşusu (şık dar telefona sığsın). */
-function completeOther(map: DemoMap, place: string): string {
-  return [...neighborIds(map, place)].sort((a, b) => locationName(map, a).length - locationName(map, b).length || a.localeCompare(b))[0];
+/**
+ * Sorunun yazısı: dokunmada "Ankara nerede?", şıklıda "Bu hangi il?"; cevapta "✓ Konya". Komşulukta soru ("Hangisi Ankara ile
+ * komşudur?") cevaptan sonra da kalır: cevap şıkta ve haritada yeşil yanar, soru satırı sahnenin sonuna kadar neyin sorulduğunu söyler.
+ */
+export function demoQuestion(map: DemoMap, style: AnswerStyle, scene: DemoScene, isRevealed: boolean): string {
+  const { countries, demo, game, packs, provinces } = messages();
+  if (style === "complete" && !isRevealed) return isPackId(map) ? packs[map].puzzle.whichName : map === "world" ? countries.whichName : provinces.whichName;
+  if (style === "neighbors") return demo.neighborQuestion(locationName(map, scene.subject ?? ""));
+  if (isRevealed) return `✓ ${locationName(map, scene.answer)}`;
+  if (style === "tap") return demo.where(locationName(map, scene.answer));
+  return isPackId(map) ? packs[map].marked.name : game.markedPrompt[map];
 }
 
 /** Ülkenin dört sahnesi; adımlar her ülkede aynıdır. */
 export function demoScenes(map: DemoMap): Record<AnswerStyle, DemoScene> {
-  const { tap, choose, neighbors } = DEMO_PLACES[map];
-  // Tamamlamanın yeri şıklı sahnenin yeridir: adı şıkka sığacak kadar kısa seçildi.
-  const piece = choose.answer;
+  const { tap, choose, neighbors, complete } = DEMO_PLACES[map];
+  const { piece, other } = complete;
   const around = neighborIds(map, piece);
-  const other = completeOther(map, piece);
   const placed = around.filter((id) => id !== other);
   return {
     // Yer sorulur, parmak haritada ona gider ve dokunur, yer yeşil yanar.

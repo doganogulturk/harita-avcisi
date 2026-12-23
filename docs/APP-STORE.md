@@ -199,11 +199,16 @@ Derlenmiş site (out/) yerelde sunularak Chrome'da (puppeteer-core) çekildi. S�
 yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına bir şey yazılmadı. App Store Connect'te
 "iPhone" ve "iPad 13" display" bölümlerine, Türkçe ve İngilizce sayfalara ayrı ayrı yüklenir.
 
-## Sürüm 2.1.0 (yapı 12): düello ve odada dokuz ülke
+## Sürüm 2.1.0 (yapı 12): düello ve odada dokuz ülke, yeni açılış tanıtımı
 
-Hazır, yüklenmedi. Supabase geçişi 23 Aralık 2026'da canlıda çalıştırıldı. Sıra: main (site) → 2.0.1 yayına girince
-yapı 12. Sürüm notları `lib/versions.ts`'teki 2.1.0 maddeleri. 2.0.1'in mağaza ölçümü karışmasın diye mağaza
-metinleri ve görüntüler aynı kalır.
+Supabase geçişi 23 Aralık 2026'da canlıda çalıştırıldı. 2.0.1 22 Aralık'ta yayına girdi. 2.0.1'in mağaza ölçümü
+karışmasın diye mağaza metinleri ve görüntüler aynı kalır.
+
+**23 Aralık 2026**: yapı 12 komut satırından yüklendi (`xcodebuild -exportArchive`; arşiv
+`release/HaritaAvcisi-2.1.0-12.xcarchive`), TestFlight'ta iç test grubunda. App Store Connect'te 2.1.0 açıldı: on dilin
+sürüm notları `lib/versions.ts`'ten girildi, yapı 12 seçildi, App Review notunun yenilik bölümü 2.1.0'a göre yazıldı,
+yayın otomatik; 14.29'da **incelemeye gönderildi** ("Waiting for Review"). Sürüm notu alanı artık önceki sürümün
+metniyle dolu geliyor; her dilde silinip yenisi yazılmalı.
 
 ## Sürüm 2.0.1 (yapı 11): bulunabilirlik
 

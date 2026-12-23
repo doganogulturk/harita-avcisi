@@ -12,7 +12,7 @@ import { continentLocationIds, isContinentScope, type WorldScope } from "@/lib/w
 
 /**
  * Haritada oyunun kendisini gösteren kısa döngü: soru çıkar, bir an sonra doğru yer yeşil yanar, sonraki soruya geçilir.
- * "Nasıl oynanır?" tanıtımı ve giriş ekranının ikinci adımındaki önizleme kullanır.
+ * Giriş ekranının ikinci adımındaki önizleme kullanır.
  */
 export type DemoQuestion = { mode: GameMode; id: string; prompt: QuestionPrompt };
 

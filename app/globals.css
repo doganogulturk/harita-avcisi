@@ -2,6 +2,8 @@
 
 /* Yatay telefon gibi alçak ekranlar: giriş ekranı boşlukları sıkılaştırılır. */
 @custom-variant short (@media (max-height: 30rem));
+/* Kısa dikey telefon (iPhone SE ve küçükleri): tanıtımda haritaya yer kalsın diye çevresi sıkışır. */
+@custom-variant low (@media (orientation: portrait) and (max-height: 42rem));
 /* Dikey tutulan telefon; tabletler (en küçüğü iPad mini, 744 px) dışarıda: onlarda harita dikeyde de yeterince büyük
    ve iPad'de çoklu pencere yüzünden ekran yataya kilitlenemiyor. lib/orientation.ts'teki PORTRAIT_QUERY ile aynı. */
 @custom-variant portrait-phone (@media (orientation: portrait) and (max-width: 40rem));
@@ -1212,5 +1214,178 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .live-chip {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * İlk açılıştaki tanıtım (app/components/intro/Guide.tsx ve intro/guide): üç oynanabilir ekran. Dikeyde alt alta; yatayda
+ * (yatay telefon, iPad, masaüstü) harita solda bütün yüksekliği kaplar, metin ve tuşlar sağda ortalanır.
+ * --------------------------------------------------------------------------------------------------------------- */
+.guide-slide {
+  display: grid;
+  grid-template:
+    "text" auto
+    "visual" minmax(0, 1fr)
+    "choices" auto
+    "footer" auto / minmax(0, 1fr);
+}
+
+@media (orientation: landscape) and (max-height: 30rem), (orientation: landscape) and (min-width: 48rem) {
+  .guide-slide {
+    grid-template:
+      "visual text" minmax(auto, 1fr)
+      "visual choices" auto
+      "visual footer" minmax(auto, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .guide-slide > :first-child {
+    align-self: end;
+  }
+  .guide-slide > :last-child {
+    align-self: start;
+  }
+}
+
+/* Tamamlama sahnesinde yerine oturmuş parçalar, düelloda senin ve rakibin bulduğu ülkeler. */
+.map g.guide-placed path,
+.map .guide-placed {
+  fill: #6ee7b7;
+  stroke: #0f766e;
+}
+
+.map .guide-mine {
+  fill: #0891b2;
+  stroke: #164e63;
+}
+
+.map .guide-theirs {
+  fill: #f97316;
+  stroke: #9a3412;
+}
+
+/* Düello kodu yazılırken arkadaki dünya haritası silik durur. */
+.guide-lobby .map {
+  opacity: 0.2;
+}
+
+@keyframes guide-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes guide-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes guide-shake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+@keyframes guide-tap {
+  0%,
+  100% {
+    transform: translate(10px, 14px);
+  }
+  45%,
+  60% {
+    transform: translate(0, 0) scale(0.9);
+  }
+}
+
+@keyframes guide-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes guide-plus {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -20px) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -90px);
+  }
+}
+
+@keyframes guide-confetti {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) rotate(var(--turn));
+  }
+}
+
+@keyframes guide-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.guide-pop {
+  animation: guide-pop 380ms ease backwards;
+}
+.guide-rise {
+  animation: guide-rise 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+.guide-shake {
+  animation: guide-shake 420ms ease;
+}
+.guide-tap {
+  animation: guide-tap 1.3s ease-in-out infinite;
+}
+.guide-ring {
+  animation: guide-ring 800ms ease-out both;
+}
+.guide-plus {
+  animation: guide-plus 1.1s ease-out both;
+}
+.guide-confetti {
+  animation: guide-confetti 1s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+.guide-fill {
+  transform-origin: left;
+  animation: guide-fill linear backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-pop,
+  .guide-rise,
+  .guide-shake,
+  .guide-tap,
+  .guide-fill {
+    animation: none;
+  }
+  .guide-burst {
+    display: none;
   }
 }
