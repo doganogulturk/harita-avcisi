@@ -56,9 +56,9 @@ create table if not exists do_harita_avcisi.game_rounds (
 create index if not exists game_rounds_user_id_started_at_idx
 on do_harita_avcisi.game_rounds (user_id, started_at);
 
--- Turun soruları, sırayla (start_ranked_round seçer). finish_round cevapları bunlarla karşılaştırır; tarayıcı kendi
--- sorularını seçip uydurulmuş bir sonuç gönderemez. Eski uygulamaların start_round ile açtığı turlarda ve oda turlarında
--- (sorular room_questions'ta) boştur.
+-- Turun soruları, sırayla (start_ranked_round seçer, oda turunda room_questions'tan gelir). finish_round cevapları
+-- bunlarla karşılaştırır; tarayıcı kendi sorularını seçip uydurulmuş bir sonuç gönderemez. Eski uygulamaların start_round
+-- ile açtığı turlarda boştur.
 alter table do_harita_avcisi.game_rounds add column if not exists questions text[];
 
 -- Günlük meydan okuma turlarında meydan okumanın günü (Türkiye saatiyle); diğer turlarda boş. Sonuç da günü taşır:
@@ -92,7 +92,7 @@ begin
 
   -- Plaka ve isim Türkiye'de; isim (Normal / Zor), bayrak ve başkent dünyada sorulur. Ülke paketinde isim, varsa kod
   -- (ABD/Brezilya eyalet kısaltması, Fransa département numarası, İtalya il kısaltması) ve varsa merkez (eyalet başkenti,
-  -- préfecture); lib/packs'teki hasCodes / hasSeats ile aynı. Paket turu yalnızca start_ranked_round ile açılır.
+  -- préfecture); lib/packs'teki hasCodes / hasSeats ile aynı. Paket turu yalnızca start_ranked_round ya da odada açılır.
   if not (
     (p_game_mode = 'turkey' and p_variant in ('normal', 'plates'))
     or (p_game_mode = 'world' and p_variant in ('normal', 'hard', 'flags', 'capitals'))
@@ -244,8 +244,8 @@ begin
     raise exception 'Geçersiz sonuç.';
   end if;
 
-  -- Ülke paketlerinin turları yeni yoldan (start_ranked_round) açılır; soruları sunucuda seçilmemiş paket turu kaydedilmez.
-  -- Seçilen yer de paketin bölümlerinden biri olmalı.
+  -- Ülke paketlerinin turları yeni yoldan (start_ranked_round, start_room_round) açılır; soruları sunucuda seçilmemiş paket
+  -- turu kaydedilmez. Seçilen yer de paketin bölümlerinden biri olmalı.
   if v_round.game_mode not in ('turkey', 'world') and (
     v_round.questions is null
     or exists (
@@ -634,8 +634,8 @@ create table if not exists do_harita_avcisi.duels (
   code text not null unique,
   -- Rövanşlar aynı seriye bağlanır; seri skoru bu kimlik üzerinden sayılır.
   series_id uuid not null,
-  game_mode text not null check (game_mode in ('turkey', 'world')),
-  variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals')),
+  game_mode text not null check (game_mode in ('turkey', 'world', 'us', 'fr', 'de', 'it', 'es', 'mx', 'jp', 'br')),
+  variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals', 'codes')),
   rule text not null check (rule in ('snatch', 'shared')),
   host_id uuid not null references auth.users(id) on delete cascade,
   host_name text not null,
@@ -695,8 +695,8 @@ revoke all on do_harita_avcisi.duel_answers from anon, authenticated;
 -- duel_pool:başla (scripts/generate-duel-pools.mjs üretir; elle düzenlemeyin)
 -- Düello sorularının seçildiği havuzlar. Türkiye'de 81 il (plaka), dünyada lib/world-countries.ts'teki
 -- Normal havuzu (58 ülke) ya da tamamı (179 ülke); Bayrak düellosu tamamından, Başkent düellosu
--- lib/world-capitals.ts'te başkenti olan 174 ülkeden sorulur. Ülke paketlerinde (yalnızca yarış turu) her
--- türde paketin bütün bölümleri (us 50, de 16, fr 96, it 110, es 50, mx 32, br 27, jp 47).
+-- lib/world-capitals.ts'te başkenti olan 174 ülkeden sorulur. Ülke paketlerinde her türde
+-- paketin bütün bölümleri (us 50, de 16, fr 96, it 110, es 50, mx 32, br 27, jp 47).
 create or replace function do_harita_avcisi.duel_pool(p_game_mode text, p_variant text)
 returns text[]
 language sql
@@ -828,6 +828,7 @@ begin
 end;
 $$;
 
+/* Düello ve odada seçilebilen harita ve türler; ülke paketlerinde start_round'daki kuralın aynısı (lib/packs hasCodes / hasSeats). */
 create or replace function do_harita_avcisi.duel_check_settings(p_game_mode text, p_variant text, p_rule text)
 returns void
 language plpgsql
@@ -838,6 +839,10 @@ begin
   if not (
     (p_game_mode = 'turkey' and p_variant in ('normal', 'plates'))
     or (p_game_mode = 'world' and p_variant in ('normal', 'hard', 'flags', 'capitals'))
+    or (p_game_mode in ('us', 'fr', 'br') and p_variant in ('normal', 'codes', 'capitals'))
+    or (p_game_mode = 'it' and p_variant in ('normal', 'codes'))
+    or (p_game_mode in ('de', 'mx', 'jp') and p_variant in ('normal', 'capitals'))
+    or (p_game_mode = 'es' and p_variant = 'normal')
   ) or p_rule not in ('snatch', 'shared') then
     raise exception 'Geçersiz düello ayarı.';
   end if;
@@ -1298,8 +1303,8 @@ create table if not exists do_harita_avcisi.rooms (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   name text not null check (char_length(name) between 1 and 30),
-  game_mode text not null check (game_mode in ('turkey', 'world')),
-  variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals')),
+  game_mode text not null check (game_mode in ('turkey', 'world', 'us', 'fr', 'de', 'it', 'es', 'mx', 'jp', 'br')),
+  variant text not null check (variant in ('normal', 'hard', 'flags', 'plates', 'capitals', 'codes')),
   round_count smallint not null check (round_count in (1, 3, 5)),
   duration_minutes smallint not null check (duration_minutes in (15, 30, 60)),
   max_players smallint not null check (max_players between 2 and 50),
@@ -1571,16 +1576,20 @@ begin
     raise exception 'Başlatmak için en az 2 oyuncu gerekir.';
   end if;
 
-  insert into do_harita_avcisi.room_questions (room_id, round_no, position, location_id)
-  select v_room.id, ((ordinal - 1) / c_questions + 1)::smallint, ((ordinal - 1) % c_questions)::smallint, location_id
-  from (
-    select location_id, row_number() over () as ordinal
+  -- Her tur, odada en az sorulmuş yerlerden rastgele kurulur: havuz yettiği sürece hiçbir yer tekrar etmez; küçük
+  -- ülkelerde (Almanya 16, Brezilya 27 bölüm) bir yer ancak hepsi sorulduktan sonra yeniden gelir, aynı turda iki kez gelmez.
+  for v_round in 1..v_room.round_count loop
+    insert into do_harita_avcisi.room_questions (room_id, round_no, position, location_id)
+    select v_room.id, v_round, (row_number() over (order by random()) - 1)::smallint, location_id
     from (
-      select location_id from unnest(do_harita_avcisi.duel_pool(v_room.game_mode, v_room.variant)) as location_id
-      order by random()
-      limit c_questions * v_room.round_count
-    ) as picked
-  ) as numbered;
+      select pool.location_id
+      from unnest(do_harita_avcisi.duel_pool(v_room.game_mode, v_room.variant)) as pool(location_id)
+      left join do_harita_avcisi.room_questions asked on asked.room_id = v_room.id and asked.location_id = pool.location_id
+      group by pool.location_id
+      order by count(asked.position), random()
+      limit c_questions
+    ) as picked;
+  end loop;
 
   update do_harita_avcisi.rooms set started_at = now(), ends_at = now() + make_interval(mins => v_room.duration_minutes)
   where id = v_room.id;
@@ -1602,6 +1611,7 @@ declare
   v_user_id uuid := auth.uid();
   v_room do_harita_avcisi.rooms := do_harita_avcisi.room_by_code(p_code);
   v_round_id uuid;
+  v_questions text[];
 begin
   if not exists (select 1 from do_harita_avcisi.room_players where room_id = v_room.id and user_id = v_user_id) then
     raise exception 'Bu odanın oyuncusu değilsin.';
@@ -1616,18 +1626,16 @@ begin
     raise exception 'Turlar sırayla ve birer kez oynanır.';
   end if;
 
-  insert into do_harita_avcisi.game_rounds (user_id, game_mode, variant, room_id, room_round)
-  values (v_user_id, v_room.game_mode, v_room.variant, v_room.id, p_round)
+  select array_agg(location_id order by position) into v_questions
+  from do_harita_avcisi.room_questions
+  where room_id = v_room.id and round_no = p_round;
+
+  -- Sorular turla birlikte de saklanır: finish_round, soruları sunucuda seçilmemiş ülke paketi turunu kaydetmez.
+  insert into do_harita_avcisi.game_rounds (user_id, game_mode, variant, room_id, room_round, questions)
+  values (v_user_id, v_room.game_mode, v_room.variant, v_room.id, p_round, v_questions)
   returning id into v_round_id;
 
-  return jsonb_build_object(
-    'round_id', v_round_id,
-    'questions', (
-      select jsonb_agg(location_id order by position)
-      from do_harita_avcisi.room_questions
-      where room_id = v_room.id and round_no = p_round
-    )
-  );
+  return jsonb_build_object('round_id', v_round_id, 'questions', to_jsonb(v_questions));
 end;
 $$;
 

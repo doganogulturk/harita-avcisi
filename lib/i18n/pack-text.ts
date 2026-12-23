@@ -29,6 +29,8 @@ export function trPackText(forms: PackTextForms & { place: TrNoun; code?: TrWord
   return {
     country: forms.country,
     mapLabel: forms.mapLabel,
+    /** Bölümün adı, tekil: düello ve oda etiketi ("ABD · Eyalet"). */
+    place: capitalize(place.noun),
     /** Kodun ve merkezin adı: tur etiketi ("ABD · Kısaltma", "Fransa · Merkez"). */
     code: capitalize(code.word),
     seat: capitalize(seat.word),
@@ -97,6 +99,7 @@ export function enPackText(forms: PackTextForms & { place: EnNoun; code?: EnWord
   return {
     country: forms.country,
     mapLabel: forms.mapLabel,
+    place: capitalize(place.noun),
     code: code.plural,
     seat: seat.plural,
     tiles: { name: capitalize(place.plural), code: code.plural, capital: seat.plural },

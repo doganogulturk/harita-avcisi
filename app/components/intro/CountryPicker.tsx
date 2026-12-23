@@ -6,22 +6,23 @@ import { flagUrl } from "@/lib/game";
 import { type HomeCountry } from "@/lib/home-country";
 import { messages } from "@/lib/i18n";
 import { PACK_IDS, PACKS } from "@/lib/packs";
-
-type Country = Exclude<HomeCountry, "none">;
+import { type Country } from "@/lib/versus-map";
 
 /** Seçilebilen ülkeler: Türkiye ve paketler, her biri bayrağıyla. */
 export const COUNTRY_OPTIONS: { id: Country; flag: string }[] = [{ id: "turkey", flag: "tr" }, ...PACK_IDS.map((pack) => ({ id: pack, flag: PACKS[pack].flag }))];
 
 /**
- * Oyna ve Antrenman'daki ülke bölümünün başlığı, aynı zamanda ülke seçici: "🇺🇸 ABD ▾". Dokununca ülkeler açılır;
- * seçilen ülke ev ülkesi olur ve hatırlanır. Ev ülkesi yoksa ("none") başlık "Bir ülke seç" der, altında önerilen ülkenin
- * modları durur.
+ * Ülke bölümünün başlığı, aynı zamanda ülke seçici: "🇺🇸 ABD ▾". Dokununca ülkeler açılır. Oyna ve Antrenman'da seçilen
+ * ülke ev ülkesi olur ve hatırlanır; düello, oda ve rövanşta yalnızca o oyunun haritasıdır (lib/versus-map.ts). Ülke
+ * bilinmiyorsa (`home` "none") başlık "Bir ülke seç" der, altında önerilen ülkenin modları durur. `tone` "light": düello ve
+ * odanın beyaz kartı, küçük başlık.
  */
-export function CountryPicker({ home, shown, onPick }: { home: HomeCountry; shown: Country; onPick: (country: Country) => void }) {
+export function CountryPicker({ home, shown, onPick, tone = "dark" }: { home: HomeCountry; shown: Country; onPick: (country: Country) => void; tone?: "dark" | "light" }) {
   const { setup } = messages();
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const flag = COUNTRY_OPTIONS.find((option) => option.id === shown)?.flag ?? "tr";
+  const isLight = tone === "light";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,7 +46,9 @@ export function CountryPicker({ home, shown, onPick }: { home: HomeCountry; show
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={setup.changeCountry}
-        className="hit-area -ml-1 flex min-w-0 items-center gap-2 rounded-lg px-1 font-display text-lg font-bold text-inherit transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none short:text-base lg:text-2xl"
+        className={`hit-area -ml-1 flex min-w-0 items-center rounded-lg px-1 font-display font-bold transition focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none ${
+          isLight ? "gap-1.5 text-base text-slate-900 hover:bg-slate-100 short:text-sm lg:text-lg" : "gap-2 text-lg text-inherit hover:bg-white/10 short:text-base lg:text-2xl"
+        }`}
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
@@ -53,7 +56,7 @@ export function CountryPicker({ home, shown, onPick }: { home: HomeCountry; show
           <span className="truncate">{setup.pickCountry}</span>
         ) : (
           <>
-            <Image alt="" className="h-4 w-auto rounded-[2px] lg:h-5" height={20} src={flagUrl(flag)} unoptimized width={30} />
+            <Image alt="" className={`w-auto rounded-[2px] ${isLight ? "h-3.5 ring-1 ring-slate-200 lg:h-4" : "h-4 lg:h-5"}`} height={20} src={flagUrl(flag)} unoptimized width={30} />
             <span className="truncate">{setup.maps[shown]}</span>
           </>
         )}
@@ -61,7 +64,7 @@ export function CountryPicker({ home, shown, onPick }: { home: HomeCountry; show
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <span aria-hidden="true" className="h-px flex-1 bg-white/15" />
+      <span aria-hidden="true" className={`h-px flex-1 ${isLight ? "bg-slate-200" : "bg-white/15"}`} />
 
       {isOpen && (
         <div className="absolute top-full left-0 z-20 mt-1.5 max-h-[min(24rem,50dvh)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/20" role="menu">

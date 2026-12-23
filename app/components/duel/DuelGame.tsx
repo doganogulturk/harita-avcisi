@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { GameMap } from "../GameMap";
-import { PlateBadge } from "../GameTopBar";
+import { CodeBadge, PlateBadge } from "../GameTopBar";
 import { useMapMarkup } from "@/lib/hooks/useMapMarkup";
 import {
   DUEL_QUESTION_MS,
@@ -18,9 +18,9 @@ import {
   type DuelPlayer,
   type DuelState,
 } from "@/lib/duel";
-import { flagUrl, isCapitalChoice, isFlagChoice, isPlateChoice, normalizeLocationId, questionName } from "@/lib/game";
+import { flagUrl, isFlagChoice, isPlateChoice, normalizeLocationId, questionName } from "@/lib/game";
 import { messages } from "@/lib/i18n";
-import { capitalOf } from "@/lib/world-capitals";
+import { capitalQuestionText, codeQuestionText, locationCode, questionCapital } from "@/lib/mode-text";
 import { DuelAvatar, TONE_TEXT, type DuelTone } from "./DuelParts";
 import { provinceCity } from "@/lib/province-names";
 
@@ -165,6 +165,9 @@ export function DuelGame({ state, serverNow, onAnswer, onExit }: DuelGameProps) 
   const isEnded = endedAt !== null;
   const location = state.questions.find((item) => item.position === position)?.location;
   const question = location ? questionForLocation(mode, location) : undefined;
+  // Başkent (dünyada ülkenin, pakette bölümün merkezi) ve kod turunda sorunun gösterdiği; diğer turlarda yok.
+  const capital = questionCapital(choice, question);
+  const code = location ? locationCode(choice, location) : undefined;
 
   const mine = answerOf(state, position, me.id);
   const theirs = answerOf(state, position, opponent.id);
@@ -208,15 +211,15 @@ export function DuelGame({ state, serverNow, onAnswer, onExit }: DuelGameProps) 
             />
             {isEnded && <span className="truncate font-display text-xl font-bold text-cyan-700 lg:text-2xl">{questionName(question)}</span>}
           </>
-        ) : isCapitalChoice(choice) && "code" in question && capitalOf(question.code) ? (
+        ) : capital ? (
           <>
             <span aria-hidden="true" className="shrink-0 text-xl lg:text-2xl">
               🏛️
             </span>
             <h1 className="min-w-0 truncate font-display text-2xl font-bold text-cyan-700 lg:text-3xl">
-              <span className="sr-only">{messages().game.capitalBefore}</span>
-              {capitalOf(question.code)}
-              <span className="sr-only">{messages().game.capitalAfter}</span>
+              <span className="sr-only">{capitalQuestionText(mode).before}</span>
+              {capital}
+              <span className="sr-only">{capitalQuestionText(mode).after}</span>
             </h1>
             {isEnded && <span className="shrink-0 truncate font-display text-xl font-bold text-slate-500 lg:text-2xl">· {questionName(question)}</span>}
           </>
@@ -225,6 +228,12 @@ export function DuelGame({ state, serverNow, onAnswer, onExit }: DuelGameProps) 
             <h1 className="sr-only">{messages().game.plateQuestion}</h1>
             <PlateBadge key={question.plate} plate={question.plate} />
             {isEnded && <span className="truncate font-display text-xl font-bold text-cyan-700 lg:text-2xl">{provinceCity(question.plate)}</span>}
+          </>
+        ) : code ? (
+          <>
+            <h1 className="sr-only">{codeQuestionText(mode)}</h1>
+            <CodeBadge code={code} key={code} />
+            {isEnded && <span className="truncate font-display text-xl font-bold text-cyan-700 lg:text-2xl">{questionName(question)}</span>}
           </>
         ) : (
           <h1 className="truncate font-display text-2xl font-bold text-cyan-700 lg:text-3xl">{questionName(question)}</h1>

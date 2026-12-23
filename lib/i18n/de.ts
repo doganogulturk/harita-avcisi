@@ -19,6 +19,7 @@ function dePackText(forms: { country: string; mapLabel: string; place: DeNoun; c
   return {
     country: forms.country,
     mapLabel: forms.mapLabel,
+    place: place.noun,
     code: code.plural,
     seat: seat.plural,
     tiles: { name: place.plural, code: code.plural, capital: seat.plural },

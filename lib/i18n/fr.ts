@@ -25,6 +25,7 @@ function frPackText(forms: { country: string; mapLabel: string; place: FrNoun; c
   return {
     country: forms.country,
     mapLabel: forms.mapLabel,
+    place: `${place.noun.charAt(0).toUpperCase()}${place.noun.slice(1)}`,
     code: code.plural,
     seat: seat.plural,
     tiles: { name: place.plural, code: code.plural, capital: seat.plural },

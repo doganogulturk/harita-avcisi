@@ -5,14 +5,15 @@ import { BOARDS, packChoice, turkeyChoice, worldChoice, type BoardId, type GameM
 import { setHomeCountry, useHomeCountry } from "@/lib/home-country";
 import { isPackId, packPlaces } from "@/lib/packs";
 import { messages } from "@/lib/i18n";
-import { setIntroMap, setPlayKind, setQuestionPrompt, setTurkeyPrompt, setWorldScope, useAnswerStyle, usePlayKind } from "@/lib/intro-preferences";
+import { setPlayKind, setQuestionPrompt, setTurkeyPrompt, setWorldScope, useAnswerStyle, usePlayKind } from "@/lib/intro-preferences";
 import { provinces } from "@/lib/turkish-plates";
+import { SUGGESTED_COUNTRY } from "@/lib/versus-map";
 import { capitalOf } from "@/lib/world-capitals";
 import { neighborPool } from "@/lib/neighbors";
 import { countryPuzzleRows, type PuzzleRow, worldPuzzleRows } from "@/lib/puzzle-rows";
 import { CONTINENTS, countries, countriesIn, isContinentScope, scopeCountryCount, scopeLocationIds, type WorldScope } from "@/lib/world-countries";
 import { CountryPicker } from "./CountryPicker";
-import { SectionTitle } from "./SetupParts";
+import { boardIdsOf, SectionTitle, sectionColumns } from "./SetupParts";
 import { type ModeBoard } from "./ModeTiles";
 import { ModeList, PuzzleList } from "./ModeList";
 import { StyleGlyph, StylePicker } from "./StylePicker";
@@ -33,20 +34,6 @@ function questionCount(scope: WorldScope, prompt: WorldPrompt, isNeighbors: bool
 const WORLD_PROMPT: Partial<Record<BoardId, WorldPrompt>> = { "world-hard": "name", "world-flags": "flag", "world-capitals": "capital" };
 
 const WORLD_BOARDS: BoardId[] = ["world-hard", "world-flags", "world-capitals"];
-
-/** Bir ülkenin modları: Türkiye'de İller ve Plakalar, pakette bölümler, kodlar ve merkezler (lib/game.ts BOARDS). */
-function countryBoards(country: GameMode): BoardId[] {
-  return BOARDS.filter((board) => board.mode === country).map((board) => board.id);
-}
-
-/** Yan yana iki bölümün sütunları: iki satırlık Türkiye dar, üç satırlık bölümler eşit. */
-function columnsFor(home: string, countryRows: number): string {
-  if (countryRows === 3) return "short:grid-cols-2 lg:grid-cols-2";
-  return home === "none" ? "short:grid-cols-[3fr_2fr] lg:grid-cols-[3fr_2fr]" : "short:grid-cols-[2fr_3fr] lg:grid-cols-[2fr_3fr]";
-}
-
-/** Ev ülkesi yokken ülke bölümünün önerdiği ülke. */
-const SUGGESTED_COUNTRY = "us";
 
 type SoloSetupProps = {
   scope: WorldScope;
@@ -96,8 +83,6 @@ export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps)
       onPlay(withStyle(packChoice(kind, board.mode, board.variant === "codes" ? "code" : board.variant === "capitals" ? "capital" : "name")));
       return;
     }
-    // Düello ve oda yalnızca Türkiye ve Dünya'yı bilir; ortak harita seçimine paketler yazılmaz.
-    setIntroMap(board.mode);
     const worldPrompt = WORLD_PROMPT[board.id];
     if (worldPrompt) {
       setQuestionPrompt(worldPrompt);
@@ -136,7 +121,7 @@ export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps)
     <ModeList
       countFor={countFor}
       disabledReasonFor={disabledReasonFor}
-      ids={countryBoards(country)}
+      ids={boardIdsOf(country)}
       key="country"
       map={country}
       onPick={pick}
@@ -195,7 +180,7 @@ export function SoloSetup({ scope, readyModes, onBack, onPlay }: SoloSetupProps)
 
       {/* Ülke ve Dünya, her biri tek renkli (Türkiye kırmızı, paketler mor, Dünya mavi) gruplanmış bir liste: solda modun görseli,
           ortada adı, sağda Başla. Alçak ve geniş ekranda iki bölüm yan yana; sütunlar satır sayısıyla orantılı. */}
-      <div className={`grid shrink-0 gap-5 short:gap-4 lg:gap-8 ${columnsFor(home, countryRows ? countryRows.length : countryBoards(country).length)}`}>
+      <div className={`grid shrink-0 gap-5 short:gap-4 lg:gap-8 ${sectionColumns(home === "none", countryRows ? countryRows.length : boardIdsOf(country).length)}`}>
         {home !== "none" && countrySection}
 
         {isComplete ? (

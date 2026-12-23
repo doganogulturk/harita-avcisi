@@ -1,6 +1,6 @@
 import { currentLocale, messages } from "@/lib/i18n";
 import { choiceForBoard, formatPlate, questionName, type BoardVariant, type GameMode, type PlayChoice, type Question } from "@/lib/game";
-import { isPackId, packPlaceCode, packPlaces, packPlaceSeat } from "@/lib/packs";
+import { isPackId, PACK_IDS, packPlaceCode, packPlaces, packPlaceSeat, PACKS, type PackId } from "@/lib/packs";
 import { provinces } from "@/lib/turkish-plates";
 import { capitalOf } from "@/lib/world-capitals";
 import { countries, countryName } from "@/lib/world-countries";
@@ -24,8 +24,18 @@ export const DUEL_RULES: Record<DuelRule, { icon: string; readonly label: string
   shared: { icon: "🎯", get label() { return messages().duelRules.shared.label; }, get summary() { return messages().duelRules.shared.summary; } },
 };
 
-/** Düelloda seçilebilen modlar; her biri genel sıralamadaki bir tura karşılık gelir. Adları arayüz dilindedir. */
-export const DUEL_MODES: { mode: GameMode; readonly title: string; options: { variant: BoardVariant; readonly label: string }[] }[] = [
+type DuelModeGroup = { mode: GameMode; readonly title: string; options: { variant: BoardVariant; readonly label: string }[] };
+
+/** Ülke paketinin düello ve oda modları: bölümler, varsa kodlar ve merkezler. Sunucu aynı kuralı duel_check_settings'te denetler. */
+function packModes(pack: PackId): DuelModeGroup {
+  const options: DuelModeGroup["options"] = [{ variant: "normal", get label() { return messages().packs[pack].place; } }];
+  if (PACKS[pack].hasCodes) options.push({ variant: "codes", get label() { return messages().packs[pack].code; } });
+  if (PACKS[pack].hasSeats) options.push({ variant: "capitals", get label() { return messages().packs[pack].seat; } });
+  return { mode: pack, get title() { return messages().packs[pack].country; }, options };
+}
+
+/** Düello ve odada seçilebilen modlar; her biri Oyna'daki bir tura karşılık gelir. Adları arayüz dilindedir. */
+export const DUEL_MODES: DuelModeGroup[] = [
   {
     mode: "turkey",
     get title() { return messages().boards.turkey; },
@@ -43,6 +53,7 @@ export const DUEL_MODES: { mode: GameMode; readonly title: string; options: { va
       { variant: "capitals", get label() { return messages().boards.capitals; } },
     ],
   },
+  ...PACK_IDS.map(packModes),
 ];
 
 export type DuelSettings = { mode: GameMode; variant: BoardVariant; rule: DuelRule };

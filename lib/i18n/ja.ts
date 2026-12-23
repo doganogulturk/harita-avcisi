@@ -15,6 +15,7 @@ function jaPackText(forms: { country: string; mapLabel: string; place: JaNoun; c
   return {
     country: forms.country,
     mapLabel: forms.mapLabel,
+    place: noun,
     code,
     seat,
     tiles: { name: `${noun}名`, code, capital: seat },

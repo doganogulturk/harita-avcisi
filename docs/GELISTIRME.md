@@ -55,8 +55,8 @@ menüsü yalnızca ana ekranın başlığındadır: mod ve kurulum ekranlarında
 düello ve oda lobisinde ve profilde sol üstteki ev tuşu (`HomeButton`) ana menüye döner. Yasal sayfalar logolu
 başlığını korur.
 
-İkinci adımda harita ve soru tipi ayrı ayrı seçilmez: beş mod tek seçimdir: **İller**, **Plakalar** (Türkiye), **Ülkeler**,
-**Bayraklar**, **Başkentler** (Dünya). Oyna ve Antrenman bunları gruplanmış listeyle (`intro/ModeList.tsx`), Düello ve Oda renkli
+İkinci adımda harita ve soru tipi ayrı ayrı seçilmez, mod tek seçimdir: **İller**, **Plakalar** (Türkiye) ya da seçilen
+ülkenin modları (Eyaletler, Kısaltmalar, Başkentler…), **Ülkeler**, **Bayraklar**, **Başkentler** (Dünya). Oyna ve Antrenman bunları gruplanmış listeyle (`intro/ModeList.tsx`), Düello ve Oda renkli
 küçük karolarla (`intro/ModeTiles.tsx`) gösterir.
 
 **Oyna ve Antrenman** (`intro/SoloSetup.tsx`): üstte **←** tuşu ve oyunun adı; altında **"Nasıl oynamak istersin?"** soru biçimi
@@ -87,8 +87,11 @@ seçicisi (`intro/StylePicker.tsx`); altında **Türkiye** ve **Dünya** listele
   Amerika, Asya, Avrupa); yan yana olunca dar ekranda taşıp yatay kayıyordu, şimdi sarmalanır ve hiçbir seçenek gizlenmez (360-412 pikselde tek
   satır, 320'de iki satır). Ülkeler ve Bayraklar'ın sayısı seçilen kıtaya göre değişir.
 
-**Düello ve Oda** (`intro/SetupParts.tsx`, `SetupShell`): solda üstte **←** ve oyunun adı, altında aynı beş mod küçük
-karolar olarak (seçili olan parlak, diğerleri soluk) ve bu seçimle dönen canlı önizleme: haritada soru çıkar ("🏛️ Kanberra
+**Düello ve Oda** (`intro/SetupParts.tsx`, `SetupShell`): solda üstte **←** ve oyunun adı, altında Oyna'daki gibi iki bölüm:
+açılır menülü ülke ("🇺🇸 ABD ▾") ve Dünya. Modlar küçük karolardır (seçili olan parlak, diğerleri soluk); adlar karoya
+sığana kadar birlikte küçülür. Menüden ülke seçilince o ülke hemen haritanın kendisi olur. Ekran ilk kez oyuncunun ev
+ülkesiyle açılır (yoksa Dünya); sonra son seçim hatırlanır, düello ve odada ortaktır ve ev ülkesini değiştirmez
+(`lib/versus-map.ts`). Altta bu seçimle dönen canlı önizleme: haritada soru çıkar ("🏛️ Kanberra
 hangi ülke?"), bir saniye sonra doğru yer yeşil yanar, sonraki soruya geçilir. Önizleme, küçük haritada da görünsün diye
 büyük ve tanınır yerlerden sorar; hareket azaltma açıksa durur. "Nasıl oynanır?" demosuyla aynı bileşendir
 (`MapDemo.tsx`). Soru tipinin ne demek olduğu ("Başkent gelir, ülkesini bul") haritanın sol alt köşesinde kısa bir not
@@ -96,7 +99,7 @@ olarak durur.
 
 Önizleme haritası oyun haritası gibi denizde kum rengidir. Sağdaki panelin en üstünde oyunun renginde büyük, basılabilir
 eylem tuşu (**Düelloyu kur**, **Odayı kur**), altında **Ayarlar**: düelloda kural, odada ad, tur sayısı, süre ve kişi
-sınırı. Alçak (yatay telefon) ekranda beş mod karosu tek satırdır, görselleri gizlenir; ayarların etiketi solda, seçici
+sınırı. Alçak (yatay telefon) ekranda iki bölüm yan yanadır, karoların görselleri gizlenir; ayarların etiketi solda, seçici
 sağda olur. Dikey telefonda harita kartı ekranın boş kalan yerini alır. Başlıktaki logo
 her adımdan ilk adıma döner. İkinci adım tarayıcı geçmişine bir kayıt olarak eklenir (adres değişmez); telefonda geri
 hareketi siteden çıkmaz, oyun seçimine döner. Tüm seçimler tarayıcıda hatırlanır.
@@ -309,7 +312,7 @@ sürenin dolmasını beklemek gerekmez. Bırakılan turun skoru kaydedilmez.
 ### Düello
 
 İki oyuncu aynı sorularla aynı anda yarışır. Giriş ekranında **Arkadaşlarımla** kartında **Düello** seçilince ikinci adımda
-harita ve mod (Türkiye: Şehir, Plaka · Dünya: Ülke, Bayrak, Başkent) ile kural seçilir, düello kurulunca
+harita ve mod (Türkiye: Şehir, Plaka · sekiz ülke: Eyalet / İl, varsa Kısaltma ve Başkent · Dünya: Ülke, Bayrak, Başkent) ile kural seçilir, düello kurulunca
 `/duello?kod=<kod>` sayfasına geçilir. Kod ya da bağlantı rakibe gönderilir; rakip bağlantıyı açar (ya da Arkadaşlarımla kartındaki
 kod alanına kodu yazar), giriş yapar (misafir de olur) ve lobiye katılır. İkisi de **Hazırım** deyince 3 saniyelik geri
 sayımla başlar.
@@ -340,7 +343,8 @@ Oda `/oda?kod=<kod>` sayfasındadır; kod ya da bağlantı gruba gönderilir, ko
   işlemeye başlar. Başlatılmayan oda 24 saat sonra kapanır. Oda başladıktan sonra bağlantıyı açan katılamaz ama
   sıralamayı izleyebilir.
 - **Turlar:** her tur normal bir turdur (10 soru, 120 saniye; her cevaptan sonra 3 saniye gösterim); her turun soruları odadaki herkes için aynıdır
-  ve tur başlayana kadar gizlidir. Turlar sırayla, oda süresi içinde istenen anda ve birer kez oynanır. Başlatılıp
+  ve tur başlayana kadar gizlidir. Bir yer aynı turda iki kez sorulmaz; beş turun 50 sorusundan az yeri olan ülkede
+  (Almanya 16, Brezilya 27, Meksika 32, Japonya 47) bütün yerler sorulduktan sonra yeniden gelir. Turlar sırayla, oda süresi içinde istenen anda ve birer kez oynanır. Başlatılıp
   bırakılan tur "yarım" sayılır: 0 puan, 120 saniye.
 - **Oda sıralaması:** tur tur puanlar, toplam puan ve toplam süre canlı güncellenir; toplam puana, eşitlikte toplam
   süreye göre dizilir. Dikey telefonda tablo sıra, oyuncu ve puandan oluşur (süre puanın altında); tur tur puanlar
@@ -641,7 +645,8 @@ app/
   oda/page.tsx          Oda sayfası; kodu sorgu dizgisinden (?kod=) okuyup RoomScreen'i çizer
 lib/
   game.ts               Ortak tipler, tur seçimi (PlayChoice), sıralama tanımları (BOARDS)
-  intro-preferences.ts  Giriş ekranı seçimlerini (son oyun, harita, kapsam, soru tipi, düello ayarları) tarayıcıda saklar
+  intro-preferences.ts  Giriş ekranı seçimlerini (son oyun, düello ve odanın haritası, kapsam, soru tipi, düello ayarları) tarayıcıda saklar
+  versus-map.ts         Düello ve odada seçili harita; ülke bölümünde hangi ülkenin durduğu
   hooks/
     usePlayer.ts        Supabase oturumu
     useMapMarkup.ts     SVG haritayı indirip önbelleğe alır ve tıklanabilir yapar

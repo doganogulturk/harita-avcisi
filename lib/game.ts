@@ -186,7 +186,7 @@ function packBoards(pack: PackId): { id: BoardId; readonly label: string; mode: 
   return boards;
 }
 
-/** Yalnızca Türkiye ve Dünya sıralamaları: günün meydan okuması, düello ve oda ülke paketlerini henüz bilmez. */
+/** Yalnızca Türkiye ve Dünya sıralamaları: günün meydan okuması ülke paketlerini bilmez. */
 export const CLASSIC_BOARDS = BOARDS.filter((board) => board.mode === "turkey" || board.mode === "world");
 
 /** Her sıralamanın girişleri; günün meydan okumasının sıralamaları (lib/daily.ts) bu biçimi kullanır. */

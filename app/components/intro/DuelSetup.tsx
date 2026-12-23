@@ -17,12 +17,12 @@ import { BACK_PRIORITY, useBackHandler } from "@/lib/hooks/useBackHandler";
 
 /** Harita ve moddan mod karosunun kimliği (dünyada adla sorulan mod "hard"). */
 export function boardIdOf(map: GameMode, variant: BoardVariant): BoardId {
-  return BOARDS.find((board) => board.mode === map && board.variant === variant)?.id ?? (map === "turkey" ? "turkey" : "world-hard");
+  return BOARDS.find((board) => board.mode === map && board.variant === variant)?.id ?? (map === "world" ? "world-hard" : map);
 }
 
 /** Önizlemede sorulan soru tipi: modun soruda gösterdiği şey. */
-export function previewPromptFor(variant: BoardVariant): QuestionPrompt {
-  return duelChoice("world", variant).prompt ?? "name";
+export function previewPromptFor(map: GameMode, variant: BoardVariant): QuestionPrompt {
+  return duelChoice(map, variant).prompt ?? "name";
 }
 
 type DuelSetupProps = {
@@ -92,7 +92,7 @@ export function DuelSetup({ map, player, supabaseConfigured, onMapChange, onBack
         onMapChange(board.mode);
         setDuelSettingsKey(`${board.mode}|${board.variant}|${rule}` as DuelSettingsKey);
       }}
-      previewPrompt={previewPromptFor(variant)}
+      previewPrompt={previewPromptFor(map, variant)}
     >
       {/* Alçak ekranda kurallar yan yana, açıklamaları gizli; seçili kuralın açıklaması altta not olarak kalır. Sütun
           dar kalırsa (yatay telefon) kuralın adı iki satıra sarılır. */}

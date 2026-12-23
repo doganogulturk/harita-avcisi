@@ -21,6 +21,7 @@ function ptPackText(forms: { country: string; mapLabel: string; place: PtNoun; c
   return {
     country: forms.country,
     mapLabel: forms.mapLabel,
+    place: upper(place.noun),
     code: code.plural,
     seat: seat.plural,
     tiles: { name: place.plural, code: code.plural, capital: seat.plural },

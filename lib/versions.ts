@@ -21,6 +21,52 @@ export function versionText(entry: Version, locale: Locale) {
  */
 export const VERSIONS: Version[] = [
   {
+    version: "2.1.0",
+    date: { tr: "Aralık 2026", en: "December 2026", de: "Dezember 2026", fr: "Décembre 2026", it: "Dicembre 2026", es: "Diciembre de 2026", pt: "Dezembro de 2026", ja: "2026年12月" },
+    notes: {
+      tr: [
+        "Düello ve Oda artık dokuz ülkenin haritasıyla da oynanır: eyaletler, iller, kısaltmalar, numaralar ve başkentler.",
+        "Düello ve oda kurarken ülke menüden seçilir; ekran kendi ülkenle açılır ve son seçimini hatırlar.",
+        "Düzeltme: Dünya'yı oynadıktan sonra ülken Türkiye'ye dönmüyor.",
+      ],
+      en: [
+        "Duels and rooms now work with the maps of all nine countries: states, provinces, abbreviations, numbers and capitals.",
+        "Pick the country from a menu when you set up a duel or room; it opens with your own country and remembers your last choice.",
+        "Fixed: your country no longer switches to Turkey after you play the World map.",
+      ],
+      de: [
+        "Duelle und Räume gibt es jetzt mit den Karten aller neun Länder: Bundesstaaten, Provinzen, Abkürzungen, Nummern und Hauptstädte.",
+        "Das Land wählst du beim Erstellen im Menü; es öffnet mit deinem eigenen Land und merkt sich deine letzte Wahl.",
+        "Behoben: Nach einer Runde auf der Weltkarte springt dein Land nicht mehr auf Türkei.",
+      ],
+      fr: [
+        "Les duels et les salons se jouent maintenant sur les cartes des neuf pays : États, départements, abréviations, numéros et capitales.",
+        "Choisis le pays dans un menu en créant un duel ou un salon ; ton pays s'affiche d'abord et ton dernier choix est gardé.",
+        "Corrigé : ton pays ne passe plus à la Turquie après une partie sur la carte du monde.",
+      ],
+      it: [
+        "Duelli e stanze ora si giocano con le mappe di tutti e nove i paesi: stati, province, sigle, numeri e capoluoghi.",
+        "Scegli il paese da un menu quando crei un duello o una stanza; si apre con il tuo paese e ricorda l'ultima scelta.",
+        "Corretto: il tuo paese non diventa più Turchia dopo una partita sulla mappa del mondo.",
+      ],
+      es: [
+        "Los duelos y las salas ahora se juegan con los mapas de los nueve países: estados, provincias, abreviaturas, números y capitales.",
+        "Elige el país en un menú al crear un duelo o una sala; se abre con tu país y recuerda tu última elección.",
+        "Corregido: tu país ya no cambia a Turquía después de jugar en el mapa del mundo.",
+      ],
+      pt: [
+        "Duelos e salas agora funcionam com os mapas dos nove países: estados, províncias, siglas, números e capitais.",
+        "Escolha o país em um menu ao criar um duelo ou uma sala; ele abre com o seu país e lembra a sua última escolha.",
+        "Corrigido: seu país não muda mais para a Turquia depois de jogar no mapa-múndi.",
+      ],
+      ja: [
+        "対戦とルームが9か国すべての地図で遊べるようになりました:州、県、略号、番号、州都や県庁所在地。",
+        "対戦やルームを作るときにメニューから国を選べます。最初は自分の国が表示され、前回の選択を記憶します。",
+        "修正:世界地図で遊んだあとに自分の国がトルコに変わらなくなりました。",
+      ],
+    },
+  },
+  {
     version: "2.0.1",
     date: { tr: "Aralık 2026", en: "December 2026", de: "Dezember 2026", fr: "Décembre 2026", it: "Dicembre 2026", es: "Diciembre de 2026", pt: "Dezembro de 2026", ja: "2026年12月" },
     notes: {

@@ -97,7 +97,7 @@ export function RoomSetup({ map, player, supabaseConfigured, onMapChange, onBack
         onMapChange(board.mode);
         update({ variant: board.variant });
       }}
-      previewPrompt={previewPromptFor(variant)}
+      previewPrompt={previewPromptFor(map, variant)}
       note={setup.room.note}
       onAction={() => (player ? void create() : validationError ? setError(validationError) : setIsAuthStep(true))}
       onBack={onBack}

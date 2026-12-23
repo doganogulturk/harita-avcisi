@@ -19,7 +19,8 @@ import { messages } from "@/lib/i18n";
 import { isAppleSignInAvailable, startAppleSignIn } from "@/lib/auth";
 import { joinPathFor } from "@/lib/join-code";
 import { choiceLabel, GAME_DURATION_SECONDS, type GameMode, type PlayChoice, type Player } from "@/lib/game";
-import { setGuideSeen, setIntroMap, useGuideSeen, useIntroMap, useWorldScope, type IntroGame } from "@/lib/intro-preferences";
+import { setGuideSeen, setVersusMap, useGuideSeen, useWorldScope, type IntroGame } from "@/lib/intro-preferences";
+import { useVersusMap } from "@/lib/versus-map";
 
 type IntroScreenProps = {
   player: Player | null;
@@ -100,7 +101,7 @@ export function IntroScreen({
   startGame = null,
 }: IntroScreenProps) {
   const router = useRouter();
-  const map = useIntroMap();
+  const versusMap = useVersusMap();
   const storedScope = useWorldScope();
   // Menünün açıldığı adım ilk çizimde donar; sonradan gelen prop değişikliği adımı değiştirmez.
   const [openedAtGame] = useState(startGame);
@@ -257,7 +258,7 @@ export function IntroScreen({
 
     if (selectedGame === "duel" || selectedGame === "room") {
       const Setup = selectedGame === "duel" ? DuelSetup : RoomSetup;
-      return <Setup map={map} onBack={goBack} onMapChange={setIntroMap} player={player} supabaseConfigured={supabaseConfigured} />;
+      return <Setup map={versusMap} onBack={goBack} onMapChange={setVersusMap} player={player} supabaseConfigured={supabaseConfigured} />;
     }
 
     if (selectedGame) {

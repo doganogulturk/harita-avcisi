@@ -16,8 +16,9 @@ Ana ekranda iki yol var:
   - **Düello:** Bir arkadaşına kod gönder, aynı sorulara aynı anda cevap verin.
   - **Oda:** Bir grupla birkaç tur boyunca yarışın, oda sıralamasında kim önde görün.
 
-Her oyunda Türkiye (il adı ya da plaka) veya Dünya (ülke adı, bayrak ya da başkent) haritası seçilebilir. Her gün bu
-beş mod için ayrıca bir **günün meydan okuması** var; herkese açık tek sıralama odur (genel bir sıralama yok).
+Her oyunda Dünya (ülke adı, bayrak ya da başkent) ve dokuz ülkenin haritası seçilebilir: Türkiye (il adı ya da plaka), ABD,
+Almanya, Fransa, İtalya, İspanya, Meksika, Brezilya ve Japonya (bölüm adı, bazılarında kod ve başkent). Türkiye'nin ve
+Dünya'nın beş modu için ayrıca her gün bir **günün meydan okuması** var; herkese açık tek sıralama odur (genel bir sıralama yok).
 
 ## Öne çıkanlar
 

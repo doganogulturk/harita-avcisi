@@ -199,6 +199,12 @@ Derlenmiş site (out/) yerelde sunularak Chrome'da (puppeteer-core) çekildi. S�
 yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına bir şey yazılmadı. App Store Connect'te
 "iPhone" ve "iPad 13" display" bölümlerine, Türkçe ve İngilizce sayfalara ayrı ayrı yüklenir.
 
+## Sürüm 2.1.0 (yapı 12): düello ve odada dokuz ülke
+
+Hazır, yüklenmedi. Sıra: Supabase geçişi (`supabase/2026-12-oda-duello-ulkeleri.sql`) → main (site) → 2.0.1 yayına
+girince yapı 12. Sürüm notları `lib/versions.ts`'teki 2.1.0 maddeleri. 2.0.1'in mağaza ölçümü karışmasın diye mağaza
+metinleri ve görüntüler aynı kalır.
+
 ## Sürüm 2.0.1 (yapı 11): bulunabilirlik
 
 2.0.0 18 Aralık 2026'da yayına girdi. 22 Aralık ölçümü: Türkiye'de 21 aramadan yalnız "harita avcısı"nda 1. sıradayız,

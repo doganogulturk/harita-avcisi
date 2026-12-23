@@ -3,12 +3,14 @@
 import { messages } from "@/lib/i18n";
 import Image from "next/image";
 import { useState } from "react";
-import { DUEL_MODES, DUEL_RULES, type DuelRule, type DuelSettings } from "@/lib/duel";
-import { flagUrl, type BoardVariant, type GameMode } from "@/lib/game";
+import { DUEL_MODES, DUEL_RULES, variantFor, type DuelRule, type DuelSettings } from "@/lib/duel";
+import { type BoardVariant, type GameMode } from "@/lib/game";
 import { kaydet } from "@/lib/olcum";
 import { type PaylasimYeri } from "@/lib/olcum-olaylar";
 import { shareLink, useCanShare } from "@/lib/share";
 import { shareUrl } from "@/lib/site";
+import { useShownCountry } from "@/lib/versus-map";
+import { CountryPicker } from "../intro/CountryPicker";
 
 /** Düelloda oyuncunun kendisi hep mavi, rakibi hep turuncu. */
 export type DuelTone = "me" | "opponent";
@@ -52,10 +54,7 @@ export function GlowHeading({ children }: { children: React.ReactNode }) {
 export const SHIMMER_BUTTON =
   "shimmer flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-700 px-6 py-3.5 font-display text-xl font-bold text-white shadow-lg shadow-cyan-600/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/40 active:translate-y-0 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-cyan-200 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60";
 
-function GroupIcon({ mode }: { mode: GameMode }) {
-  if (mode === "turkey") {
-    return <Image alt="" className="h-4 w-auto rounded-[2px] shadow-sm" height={16} src={flagUrl("tr")} unoptimized width={21} />;
-  }
+function WorldIcon() {
   return (
     <svg aria-hidden="true" className="h-4 w-4 text-cyan-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9" />
@@ -64,23 +63,32 @@ function GroupIcon({ mode }: { mode: GameMode }) {
   );
 }
 
-/** Harita ve mod seçimi (Türkiye: Şehir, Plaka · Dünya: Ülke, Bayrak): düello ve oda kurarken. */
+/**
+ * Harita ve mod seçimi, başka modla rövanş isterken: açılır menülü ülke (Türkiye: Şehir, Plaka · ABD: Eyalet, Kısaltma…) ve
+ * Dünya. Menüden ülke seçilince o ülkenin aynı türü, yoksa ilk modu seçilir.
+ */
 export function ModePicker({ mode, variant, onChange }: { mode: GameMode; variant: BoardVariant; onChange: (mode: GameMode, variant: BoardVariant) => void }) {
+  const { known, shown, isWorldFirst } = useShownCountry(mode);
+  const groups = (isWorldFirst ? ["world", shown] : [shown, "world"]).flatMap((id) => DUEL_MODES.filter((group) => group.mode === id));
   return (
     <div>
       <p className="mb-2 text-sm font-bold text-slate-900">{messages().duel.mapAndMode}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        {DUEL_MODES.map((group) => {
+        {groups.map((group) => {
           const isGroupSelected = mode === group.mode;
           return (
             <div
               className={`rounded-2xl border-2 p-4 transition ${isGroupSelected ? "border-cyan-500 bg-cyan-50/60" : "border-slate-200"}`}
-              key={group.mode}
+              key={group.mode === "world" ? "world" : "country"}
             >
-              <p className={`flex items-center gap-2 font-display text-xl font-bold ${isGroupSelected ? "text-slate-900" : "text-slate-500"}`}>
-                <GroupIcon mode={group.mode} /> {group.title}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup">
+              {group.mode === "world" ? (
+                <p className={`flex items-center gap-1.5 font-display text-base font-bold short:text-sm lg:text-lg ${isGroupSelected ? "text-slate-900" : "text-slate-500"}`}>
+                  <WorldIcon /> {group.title}
+                </p>
+              ) : (
+                <CountryPicker home={known} onPick={(country) => onChange(country, variantFor(country, variant))} shown={shown} tone="light" />
+              )}
+              <div aria-label={group.title} className="mt-3 flex flex-wrap gap-2" role="radiogroup">
                 {group.options.map((option) => {
                   const isSelected = isGroupSelected && variant === option.variant;
                   return (

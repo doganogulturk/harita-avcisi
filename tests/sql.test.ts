@@ -437,11 +437,10 @@ describe("ülke paketi: ABD", () => {
     expect(await rejects(`select ${S}.finish_round($1, 50000, $2)`, [id, answersFor(questions, 10)])).toMatch("Geçersiz sonuç");
   });
 
-  it("geçersiz tür, günlük meydan okuma ve düello ABD'yi kabul etmez", async () => {
+  it("geçersiz tür ve günlük meydan okuma ABD'yi kabul etmez", async () => {
     await as(A);
     expect(await rejects(`select ${S}.start_ranked_round('us', 'plates')`)).toMatch("Geçersiz tur");
     expect(await rejects(`select ${S}.start_daily_round('us', 'normal')`)).toMatch("Geçersiz meydan okuma");
-    expect(await rejects(`select ${S}.duel_check_settings('us', 'normal', 'snatch')`)).toMatch("Geçersiz düello ayarı");
   });
 
   it("zayıf yerler ABD'de de çalışır", async () => {
@@ -493,9 +492,114 @@ describe("ülke paketleri: yedi yeni ülke", () => {
     expect(await rejects(`select ${S}.finish_round($1, 50000, $2)`, [r.round_id, JSON.stringify(answers)])).toMatch("Geçersiz sonuç");
   });
 
-  it("günlük meydan okuma ve düello yeni ülkeleri kabul etmez", async () => {
+  it("günlük meydan okuma yeni ülkeleri kabul etmez", async () => {
     await as(A);
-    expect(await rejects(`select ${S}.start_daily_round('fr', 'normal')`)).toMatch("Geçersiz meydan okuma");
-    expect(await rejects(`select ${S}.duel_check_settings('jp', 'normal', 'snatch')`)).toMatch("Geçersiz düello ayarı");
+    for (const pack of PACK_IDS) expect(await rejects(`select ${S}.start_daily_round($1, 'normal')`, [pack])).toMatch("Geçersiz meydan okuma");
+  });
+});
+
+describe("ülke paketleri: düello ve oda", () => {
+  const variantsOf = (pack: (typeof PACK_IDS)[number]) => ["normal", ...(PACKS[pack].hasCodes ? ["codes"] : []), ...(PACKS[pack].hasSeats ? ["capitals"] : [])];
+  const placeIds = (pack: (typeof PACK_IDS)[number]) => packPlaces(pack).map((place) => place.id);
+
+  /** İki oyuncuyla kurulmuş ve başlatılmış oda; kodu döner. Oda sahibi A'dır. */
+  const startedRoom = async (mode: string, variant: string, rounds: number) => {
+    // Bir oyuncunun en fazla üç açık odası olabilir; önceki testlerin odaları kapatılır.
+    await db.exec(`update ${S}.rooms set started_at = now() - interval '2 hours', ends_at = now() - interval '1 hour'`);
+    await as(A);
+    const [{ code }] = await rows<{ code: string }>(`select ${S}.create_room('Test', $1, $2, $3, 30, 10) as code`, [mode, variant, rounds]);
+    await as(B);
+    await db.query(`select ${S}.join_room($1)`, [code]);
+    await as(A);
+    await db.query(`select ${S}.start_room($1)`, [code]);
+    return code;
+  };
+  const roomRounds = async (code: string) => {
+    const questions = await rows<{ round_no: number; location_id: string }>(
+      `select round_no, location_id from ${S}.room_questions where room_id = (select id from ${S}.rooms where code = $1) order by round_no, position`,
+      [code],
+    );
+    return Object.values(Object.groupBy(questions, (question) => question.round_no)).map((round) => round!.map((question) => question.location_id));
+  };
+
+  it("düello ve oda her ülkenin modlarını kabul eder, olmayan modu reddeder", async () => {
+    await as(A);
+    for (const pack of PACK_IDS) {
+      for (const variant of ["normal", "hard", "flags", "plates", "codes", "capitals"]) {
+        await db.exec(`update ${S}.rooms set started_at = now() - interval '2 hours', ends_at = now() - interval '1 hour'`);
+        const duel = await rejects(`select ${S}.create_duel($1, $2, 'snatch')`, [pack, variant]);
+        const room = await rejects(`select ${S}.create_room('Test', $1, $2, 1, 15, 2)`, [pack, variant]);
+        const expected = variantsOf(pack).includes(variant) ? null : "Geçersiz düello ayarı.";
+        expect([duel, room], `${pack} ${variant}`).toEqual([expected, expected]);
+      }
+    }
+  });
+
+  it("ülke düellosu baştan sona oynanır, rövanş başka ülkeyle kurulabilir", async () => {
+    await as(A);
+    const [{ code }] = await rows<{ code: string }>(`select ${S}.create_duel('fr', 'codes', 'snatch') as code`);
+    await as(B);
+    await db.query(`select ${S}.join_duel($1)`, [code]);
+    await db.query(`select ${S}.duel_ready($1, true)`, [code]);
+    await as(A);
+    await db.query(`select ${S}.duel_ready($1, true)`, [code]);
+    const [duel] = await rows<{ id: string }>(`select id from ${S}.duels where code = $1`, [code]);
+    const questions = (await rows<{ location_id: string }>(`select location_id from ${S}.duel_questions where duel_id = $1 order by position`, [duel.id])).map((row) => row.location_id);
+    expect(new Set(questions).size).toBe(10);
+    expect(questions.every((id) => placeIds("fr").includes(id))).toBe(true);
+    for (const [position, location] of questions.entries()) {
+      // Geri sayım beklenmez: soru iki saniye önce açılmış sayılır, cevaptan sonra gösterim süresi geçmiş sayılır.
+      await db.query(`update ${S}.duels set question_started_at = now() - interval '2 seconds' where id = $1`, [duel.id]);
+      await db.query(`select ${S}.duel_answer($1, $2, $3)`, [code, position, location]);
+      await db.query(`update ${S}.duels set question_ended_at = now() - interval '10 seconds' where id = $1`, [duel.id]);
+      await db.query(`select ${S}.duel_tick($1)`, [code]);
+    }
+    const [finished] = await rows<{ status: string; host_score: number; winner_id: string }>(`select status, host_score, winner_id from ${S}.duels where id = $1`, [duel.id]);
+    expect(finished).toEqual({ status: "finished", host_score: 10, winner_id: A });
+    const [{ code: rematch }] = await rows<{ code: string }>(`select ${S}.duel_rematch($1, 'jp', 'capitals', 'shared') as code`, [code]);
+    const [next] = await rows<{ game_mode: string; variant: string }>(`select game_mode, variant from ${S}.duels where code = $1`, [rematch]);
+    expect(next).toEqual({ game_mode: "jp", variant: "capitals" });
+  });
+
+  it("küçük ülkede her turun 10 sorusu olur; bir yer ancak hepsi sorulduktan sonra yeniden gelir", async () => {
+    for (const pack of ["de", "br", "mx", "jp", "fr"] as const) {
+      const rounds = await roomRounds(await startedRoom(pack, "normal", 5));
+      expect(rounds).toHaveLength(5);
+      const asked = new Map(placeIds(pack).map((id) => [id, 0]));
+      for (const round of rounds) {
+        expect(round, pack).toHaveLength(10);
+        expect(new Set(round).size, pack).toBe(10);
+        for (const id of round) asked.set(id, asked.get(id)! + 1);
+        const counts = [...asked.values()];
+        expect(Math.max(...counts) - Math.min(...counts), pack).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("Türkiye ve Dünya odasında yerler yine hiç tekrar etmez", async () => {
+    for (const [mode, variant] of [["turkey", "plates"], ["world", "hard"]]) {
+      const questions = (await roomRounds(await startedRoom(mode, variant, 5))).flat();
+      expect(questions).toHaveLength(50);
+      expect(new Set(questions).size).toBe(50);
+    }
+  });
+
+  it("ülke odasındaki turun sonucu kaydedilir ve oda sıralamasına girer; ülkenin dışından cevap reddedilir", async () => {
+    const code = await startedRoom("de", "capitals", 3);
+    const rounds = await roomRounds(code);
+    for (const [index, questions] of rounds.entries()) {
+      const [{ r }] = await rows<{ r: Started }>(`select ${S}.start_room_round($1, $2) as r`, [code, index + 1]);
+      expect(r.questions).toEqual(questions);
+      await ageRound(r.round_id);
+      const outside = JSON.parse(answersFor(questions, 10)) as { location: string; selected: string }[];
+      outside[2].selected = "zz";
+      expect(await rejects(`select ${S}.finish_round($1, 50000, $2)`, [r.round_id, JSON.stringify(outside)])).toBe("Geçersiz sonuç.");
+      await db.query(`select ${S}.finish_round($1, 50000, $2)`, [r.round_id, answersFor(questions, 8 - index)]);
+    }
+    const results = await rows<{ game_mode: string; variant: string; score: number }>(
+      `select game_mode, variant, score from ${S}.game_results where room_id = (select id from ${S}.rooms where code = $1) order by room_round`,
+      [code],
+    );
+    expect(results).toEqual([8, 7, 6].map((score) => ({ game_mode: "de", variant: "capitals", score })));
   });
 });

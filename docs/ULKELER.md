@@ -168,6 +168,22 @@ Sürüm 2.0.0 oldu: sürüm notları sekiz dilde (`lib/versions.ts`); mağaza sa
 dilinde girildi (docs/APP-STORE.md, "Sürüm 2.0.0"). Yapı 10 yüklendi, TestFlight'ta; 18 Aralık 2026'da incelemeye gönderildi ve yayına girdi.
 Siteye 2.0.1 ile, 22 Aralık 2026'da main'e alınarak çıktı.
 
+### Düello ve oda (23 Aralık 2026)
+
+Sekiz ülke düello ve odada da oynanır; modlar Oyna'daki gibi (adlar, varsa kodlar ve merkezler). Günün meydan okuması
+bilerek Türkiye ve Dünya'da kaldı: 18 yeni günlük sıralama az oyuncuyu çok listeye böler. İleride istenirse biçimi
+"Günün ülkesi" olsun: her gün tek ülke, sırayla döner. Şıklı, Komşuluk ve Tamamla düello ve odada yok; yeni rozet de yok.
+
+- **Sunucu:** `duels` ve `rooms` kısıtları, `duel_check_settings`, `start_room` (küçük ülkede yer ancak hepsi sorulunca
+  tekrar gelir) ve `start_room_round` (turun soruları `game_rounds`'a yazılır, yoksa `finish_round` paket turunu
+  reddeder). Tek seferlik geçiş `supabase/2026-12-oda-duello-ulkeleri.sql`, PGlite'ta eski şemaya karşı denendi.
+  **Siteden önce** çalıştırılır, sonra silinir.
+- **Eski uygulamalar:** 2.0.x ülke odasına ve düellosuna katılabilir; mod adı "fr · normal" gibi görünür ve kod / merkez
+  düellosunda soru olarak yerin adı çıkar. 1.8 ve öncesinde ülke haritası yoktur. Davet bağlantısı tarayıcıda açıldığı
+  için bu yalnız kodu eski uygulamaya yazanda olur.
+- **Ev ülkesi düzeltmesi:** Oyna, Türkiye ya da Dünya turunda eski harita kaydını (`intro-map`) da yazıyordu; ülkesini
+  menüden seçmemiş oyuncu sonraki açılışta "eski sürümden gelen" sayılıp Türkiye'ye düşüyordu. Artık yazılmıyor.
+
 ## Çalışma biçimi
 
 `ulkeler` dalında; bütün paketler ve diller bitince main'e. Supabase geçişi canlıda (18 Aralık 2026): eski uygulama

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { type GameMode, type PlayKind, type TurkeyPrompt, type WorldPrompt } from "@/lib/game";
+import { BOARDS, GAME_MODES, type GameMode, type PlayKind, type TurkeyPrompt, type WorldPrompt } from "@/lib/game";
 import { type WorldScope } from "@/lib/world-countries";
 
 /**
@@ -52,7 +52,6 @@ function createPreference<T extends string>(key: string, isValid: (value: string
 export type IntroGame = "ranked" | "practice" | "friends" | "duel" | "room";
 export type IntroGroup = "solo" | "friends";
 
-const MAPS: GameMode[] = ["turkey", "world"];
 const WORLD_PROMPTS: WorldPrompt[] = ["name", "flag", "capital"];
 const TURKEY_PROMPTS: TurkeyPrompt[] = ["name", "plate"];
 // Eski sürümlerin kaydettiği "normal" ve "hard" geçersiz sayılır ve "all"a düşer; kıta seçimleri korunur.
@@ -83,11 +82,15 @@ export const [usePlayKind, setPlayKind] = createPreference<PlayKind>(
   "ranked",
 );
 
-/** İkinci adımdaki Türkiye / Dünya seçimi dört oyunda ortaktır. */
-export const [useIntroMap, setIntroMap] = createPreference<GameMode>(
-  "harita-avcisi:intro-map",
-  (value): value is GameMode => (MAPS as string[]).includes(value),
-  "turkey",
+/**
+ * Düello ve odada son seçilen harita, ikisinde ortak; "" ise henüz seçilmedi (lib/versus-map.ts ev ülkesiyle açar).
+ * 2.0 ve öncesinin "harita-avcisi:intro-map" anahtarı yeniden kullanılmaz: lib/home-country.ts o kaydı görünce oyuncuyu
+ * eski sayıp ev ülkesini Türkiye yapar.
+ */
+export const [useStoredVersusMap, setVersusMap] = createPreference<GameMode | "">(
+  "harita-avcisi:versus-map",
+  (value): value is GameMode => (GAME_MODES as string[]).includes(value),
+  "",
 );
 
 export const [useWorldScope, setWorldScope] = createPreference<WorldScope>(
@@ -110,11 +113,9 @@ export const [useTurkeyPrompt, setTurkeyPrompt] = createPreference<TurkeyPrompt>
 );
 
 /** Son kurulan düellonun ayarları ("turkey|normal|snatch"); düello kurulumu bunlarla açılır. */
-export type DuelSettingsKey = `${"turkey" | "world"}|${string}|${"snatch" | "shared"}`;
-const DUEL_SETTINGS: string[] = ["turkey|normal", "turkey|plates", "world|normal", "world|hard", "world|flags", "world|capitals"].flatMap((mode) => [
-  `${mode}|snatch`,
-  `${mode}|shared`,
-]);
+export type DuelSettingsKey = `${GameMode}|${string}|${"snatch" | "shared"}`;
+// "world|normal": kaldırılan mod; eski kaydın kuralı kaybolmasın (mod lib/duel.ts variantFor'da güncellenir).
+const DUEL_SETTINGS: string[] = [...BOARDS.map((board) => `${board.mode}|${board.variant}`), "world|normal"].flatMap((mode) => [`${mode}|snatch`, `${mode}|shared`]);
 
 export const [useDuelSettingsKey, setDuelSettingsKey] = createPreference<DuelSettingsKey>(
   "harita-avcisi:duel-settings",

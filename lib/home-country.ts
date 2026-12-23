@@ -13,7 +13,7 @@ import { isPackId, type PackId } from "@/lib/packs";
 export type HomeCountry = "turkey" | PackId | "none";
 
 const KEY = "harita-avcisi:home-country";
-/** Eski sürümlerin hatırladığı harita; kaydı olan oyuncu Türkiye'yle başlamış demektir. */
+/** Eski sürümlerin hatırladığı harita; kaydı olan oyuncu Türkiye'yle başlamış demektir. Artık hiçbir ekran buraya yazmaz. */
 const LEGACY_MAP_KEY = "harita-avcisi:intro-map";
 
 export function isHomeCountry(value: unknown): value is HomeCountry {

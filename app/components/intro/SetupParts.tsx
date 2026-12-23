@@ -3,9 +3,13 @@
 import Image from "next/image";
 import { createContext, useContext } from "react";
 import { SetupPreviewMap } from "../MapDemo";
+import { variantFor } from "@/lib/duel";
 import { BOARDS, flagUrl, type BoardId, type GameMode, type QuestionPrompt } from "@/lib/game";
 import { messages } from "@/lib/i18n";
+import { isPackId } from "@/lib/packs";
+import { type Country, useShownCountry } from "@/lib/versus-map";
 import { type WorldScope } from "@/lib/world-countries";
+import { CountryPicker } from "./CountryPicker";
 import { GameIcon, type GameInfo } from "./games";
 import { ModeTiles, type ModeBoard } from "./ModeTiles";
 import { type IntroGame } from "@/lib/intro-preferences";
@@ -21,16 +25,18 @@ const START_BUTTON: Record<IntroGame, { color: string; edge: string }> = {
 
 /**
  * Bölüm başlığı: Türk bayrağı ya da dünya simgesi ve haritanın adı, yanında ince bir çizgi. Oyna ve Antrenman'ın mod
- * ekranı koyu zeminde ("dark"), günün meydan okuması sayfası açık zeminde ("light") kullanır.
+ * ekranı koyu zeminde ("dark"), günün meydan okuması sayfası açık zeminde ("light") kullanır; `isSmall` düello ve oda
+ * kartında, ülke seçicinin açık hâliyle (CountryPicker) aynı boydadır.
  */
-export function SectionTitle({ map, tone = "dark" }: { map: GameMode; tone?: "dark" | "light" }) {
+export function SectionTitle({ map, tone = "dark", isSmall = false }: { map: GameMode; tone?: "dark" | "light"; isSmall?: boolean }) {
   const isLight = tone === "light";
+  const size = isSmall ? "gap-1.5 text-base short:text-sm lg:text-lg" : "gap-2 text-lg short:text-base lg:text-2xl";
   return (
-    <h3 className={`flex items-center gap-2 font-display text-lg font-bold short:text-base lg:text-2xl ${isLight ? "text-slate-900" : "text-white"}`}>
+    <h3 className={`flex items-center font-display font-bold ${size} ${isLight ? "text-slate-900" : "text-white"}`}>
       {map === "turkey" ? (
         <Image alt="" className="h-4 w-auto rounded-[2px] lg:h-5" height={20} src={flagUrl("tr")} unoptimized width={30} />
       ) : (
-        <svg aria-hidden="true" className={`h-5 w-5 lg:h-6 lg:w-6 ${isLight ? "text-cyan-600" : "text-cyan-300"}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <svg aria-hidden="true" className={`${isSmall ? "h-4 w-4 lg:h-5 lg:w-5" : "h-5 w-5 lg:h-6 lg:w-6"} ${isLight ? "text-cyan-600" : "text-cyan-300"}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9" />
           <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
         </svg>
@@ -41,13 +47,61 @@ export function SectionTitle({ map, tone = "dark" }: { map: GameMode; tone?: "da
   );
 }
 
+/** Bir haritanın modları: Türkiye'de İller ve Plakalar, pakette bölümler, kodlar ve merkezler (lib/game.ts BOARDS). */
+export function boardIdsOf(map: GameMode): BoardId[] {
+  return BOARDS.filter((board) => board.mode === map).map((board) => board.id);
+}
+
+/** Ülke ve Dünya bölümlerinin yan yana sütunları (alçak ve geniş ekran): iki satırlık ülke dar, üç satırlık eşit. */
+export function sectionColumns(isWorldFirst: boolean, countryRows: number): string {
+  if (countryRows === 3) return "short:grid-cols-2 lg:grid-cols-2";
+  return isWorldFirst ? "short:grid-cols-[3fr_2fr] lg:grid-cols-[3fr_2fr]" : "short:grid-cols-[2fr_3fr] lg:grid-cols-[2fr_3fr]";
+}
+
+/**
+ * Düello ve odanın mod seçimi, Oyna ekranındaki düzende: açılır menülü ülke bölümü ve Dünya. Menüden seçilen ülke hemen
+ * haritanın kendisi olur (önizleme ona geçer); o ülkede de olan tür korunur, yoksa ülkenin ilk modu seçilir.
+ */
+function VersusModes({ board, map, onPick }: { board: BoardId; map: GameMode; onPick: (board: ModeBoard) => void }) {
+  const { known, shown, isWorldFirst } = useShownCountry(map);
+  const countryIds = boardIdsOf(shown);
+  const pickCountry = (country: Country) => {
+    const current = BOARDS.find((candidate) => candidate.id === board)?.variant ?? "normal";
+    const variant = variantFor(country, current);
+    const next = BOARDS.find((candidate) => candidate.mode === country && candidate.variant === variant);
+    if (next) onPick(next);
+  };
+  const country = (
+    <div className="flex min-w-0 flex-col gap-1.5 short:gap-1" key="country">
+      <CountryPicker home={known} onPick={pickCountry} shown={shown} tone="light" />
+      <ModeTiles ids={countryIds} isCompact label={messages().setup.maps[shown]} onPick={onPick} selected={board} />
+    </div>
+  );
+  return (
+    <div className={`grid gap-2.5 short:gap-x-3 lg:gap-x-4 ${sectionColumns(isWorldFirst, countryIds.length)}`}>
+      {!isWorldFirst && country}
+      <div className="flex min-w-0 flex-col gap-1.5 short:gap-1" key="world">
+        <SectionTitle isSmall map="world" tone="light" />
+        <ModeTiles ids={boardIdsOf("world")} isCompact label={messages().setup.maps.world} onPick={onPick} selected={board} />
+      </div>
+      {isWorldFirst && country}
+    </div>
+  );
+}
+
+/** Soru tipinin ne demek olduğu, önizleme haritasının köşesinde: "Plaka gelir, o ili bul". */
+function modeNote(map: GameMode, prompt: QuestionPrompt): string {
+  const notes: Partial<Record<QuestionPrompt, string>> = isPackId(map) ? messages().packs[map].notes : messages().setup.notes[map];
+  return notes[prompt] ?? "";
+}
+
 /** Seçili seçeneğin rengi oyunun rengini izler; SetupShell içindeki seçiciler buradan okur. */
 const SelectedClass = createContext("border-cyan-600 bg-cyan-600 text-white");
 
 type SetupShellProps = {
-  /** Oyun (Yarış, Antrenman, Düello, Oda); başlık, simge, renkler ve künye ondan gelir. */
+  /** Oyun (Düello ya da Oda); başlık, simge, renkler ve künye ondan gelir. */
   game: GameInfo;
-  /** Seçili mod (harita ve soru tipi birlikte: İller, Plakalar, Ülkeler, Bayraklar, Başkentler). */
+  /** Seçili mod (harita ve soru tipi birlikte: İller, Plakalar, Ülkeler, ABD'nin Kısaltmalar'ı…). */
   board: BoardId;
   onBoardChange: (board: ModeBoard) => void;
   /** Önizlemede sorulan soru tipi ve vurgulanan kapsam (kıta seçilmedikçe vurgu yok). */
@@ -64,8 +118,8 @@ type SetupShellProps = {
 };
 
 /**
- * Adım 2, dört oyunda aynı düzen. Solda üstte geri tuşu ve oyunun adı (ana ekranda seçilen Yarış, Antrenman, Düello ya da
- * Oda); altında harita (Türkiye | Dünya) ve soru tipi; en altta bu seçimlerle dönen canlı önizleme. Sağda oyunun kendi
+ * Adım 2, Düello ve Oda'da aynı düzen. Solda üstte geri tuşu ve oyunun adı; altında ülke ve Dünya bölümleri, her birinde
+ * modların karoları; en altta bu seçimle dönen canlı önizleme. Sağda oyunun kendi
  * ayarları ve panelin sağ üst köşesinde eylem sekmesi. Önizleme her seçimin sonucunu hemen gösterir.
  */
 export function SetupShell({
@@ -111,17 +165,22 @@ export function SetupShell({
             </div>
           </div>
 
-          {/* Harita ve soru tipi tek seçimde: beş küçük mod karosu. */}
+          {/* Harita ve soru tipi tek seçimde: ülkenin ve Dünya'nın küçük mod karoları. */}
           <div className="shrink-0">
-            <ModeTiles isCompact onPick={onBoardChange} selected={board} />
+            <VersusModes board={board} map={map} onPick={onBoardChange} />
           </div>
 
           {/* Harita dar ekranlarda üstte kalır; ezilmemesi için kendi asgari yüksekliği var. Soru tipinin ne demek olduğu
-              haritanın sol alt köşesinde (denizde) kısa bir not olarak durur. */}
-          <div className="map-sea relative flex min-h-[10rem] flex-1 items-center justify-center overflow-hidden rounded-2xl p-2 short:min-h-[6rem] side:min-h-0">
+              haritanın sol alt köşesinde (denizde) kısa bir not olarak durur. Ülke paketleri Türkiye ve Dünya gibi yatay
+              değildir; dikey telefonda not Almanya'nın güneyini örtmesin diye altta ona bir şerit ayrılır. */}
+          <div
+            className={`map-sea relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl p-2 short:min-h-[6rem] side:min-h-0 ${
+              isPackId(map) ? "min-h-[11.5rem] portrait-phone:[--note-band:1.5rem]" : "min-h-[10rem]"
+            }`}
+          >
             <SetupPreviewMap mode={map} prompt={previewPrompt} scope={previewScope} />
             <p className="pointer-events-none absolute bottom-2 left-2 max-w-[85%] rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 shadow-sm lg:px-3 lg:py-1 lg:text-sm">
-              {(messages().setup.notes[map as "turkey" | "world"] as Partial<Record<QuestionPrompt, string>> | undefined)?.[previewPrompt] ?? ""}
+              {modeNote(map, previewPrompt)}
             </p>
           </div>
         </div>
