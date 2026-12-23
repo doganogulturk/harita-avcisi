@@ -96,7 +96,7 @@ export function ModeTiles({ onPick, ids, label, gridClass, countFor, selected, d
   const { setup } = messages();
   const boards = BOARDS.filter((board) => ids.includes(board.id));
   // Küçük karoda ad kesilmesin ("Abbreviations", "Bundesstaaten"): grubun en uzun adı sığana kadar hepsi birlikte küçülür.
-  const compactNameSize = `max(0.625rem, min(0.875rem, 100cqi / ${Math.max(...boards.map((board) => textWidth(setup.tiles[board.id]))).toFixed(2)}))`;
+  const compactNameSize = `max(0.5625rem, min(0.875rem, 100cqi / ${Math.max(...boards.map((board) => textWidth(setup.tiles[board.id]))).toFixed(2)}))`;
   return (
     <div
       aria-label={label ?? setup.pickModeFor}
@@ -123,7 +123,7 @@ export function ModeTiles({ onPick, ids, label, gridClass, countFor, selected, d
 
         if (isCompact) {
           return (
-            <button key={board.id} {...buttonProps} className={`${common} press-sm flex-col items-start justify-end gap-0.5 rounded-xl px-2 py-1.5 max-[22.5rem]:px-1.5`}>
+            <button key={board.id} {...buttonProps} className={`${common} press-sm flex-col items-start justify-end gap-0.5 rounded-xl px-2 py-1.5 max-[22.5rem]:px-1`}>
               {/* Alçak ekranda karolar daralır; görsel haritanın yerini yemesin. */}
               <span aria-hidden="true" className="flex h-4 items-center short:hidden">
                 <TileVisual id={board.id} isCompact />

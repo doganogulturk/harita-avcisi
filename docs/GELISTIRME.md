@@ -99,8 +99,10 @@ olarak durur.
 
 Önizleme haritası oyun haritası gibi denizde kum rengidir. Sağdaki panelin en üstünde oyunun renginde büyük, basılabilir
 eylem tuşu (**Düelloyu kur**, **Odayı kur**), altında **Ayarlar**: düelloda kural, odada ad, tur sayısı, süre ve kişi
-sınırı. Alçak (yatay telefon) ekranda iki bölüm yan yanadır, karoların görselleri gizlenir; ayarların etiketi solda, seçici
-sağda olur. Dikey telefonda harita kartı ekranın boş kalan yerini alır. Başlıktaki logo
+sınırı. Ülke ve Dünya bölümleri alt altadır, yalnız geniş ekranda (xl) yan yana gelir: yatay telefonda yan yana dururken
+karo adları kesiliyordu ("Kısalt…"). Alçak (yatay telefon) ekranda karoların görselleri gizlenir, önizleme haritası sol
+alttaki not örtmesin diye sağa yaslanır; ayarların etiketi solda, seçici sağda olur. Dikey telefonda harita kartı ekranın
+boş kalan yerini alır. Başlıktaki logo
 her adımdan ilk adıma döner. İkinci adım tarayıcı geçmişine bir kayıt olarak eklenir (adres değişmez); telefonda geri
 hareketi siteden çıkmaz, oyun seçimine döner. Tüm seçimler tarayıcıda hatırlanır.
 

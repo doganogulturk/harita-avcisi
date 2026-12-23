@@ -78,7 +78,9 @@ function VersusModes({ board, map, onPick }: { board: BoardId; map: GameMode; on
     </div>
   );
   return (
-    <div className={`grid gap-2.5 short:gap-x-3 lg:gap-x-4 ${sectionColumns(isWorldFirst, countryIds.length)}`}>
+    // Bölümler her ekranda alt alta: yan yana dururken yatay telefonda ve küçük iPad'de altı karo tek satıra düşüyor, adlar
+    // kesiliyordu ("Kısalt…"). Yalnızca kartın yeterince genişlediği ekranda (xl) yan yana gelirler.
+    <div className="grid gap-2.5 short:gap-1.5 xl:grid-cols-2 xl:gap-x-4">
       {!isWorldFirst && country}
       <div className="flex min-w-0 flex-col gap-1.5 short:gap-1" key="world">
         <SectionTitle isSmall map="world" tone="light" />

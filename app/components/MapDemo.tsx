@@ -162,7 +162,7 @@ export function SetupPreviewMap({ mode, scope, prompt }: { mode: GameMode; scope
 
   return (
     <div aria-hidden="true" className="relative h-full w-full [container-type:size]">
-      {question && <DemoPill className="text-sm lg:text-lg" isRevealed={isRevealed} question={question} style={{ top: pillTop }} />}
+      {question && <DemoPill className="text-sm short:right-0 short:left-auto short:translate-x-0 lg:text-lg" isRevealed={isRevealed} question={question} style={{ top: pillTop }} />}
       <div
         className="map-preview absolute inset-x-0 bottom-[var(--note-band,0px)]"
         dangerouslySetInnerHTML={{ __html: mapMarkup }}

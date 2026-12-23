@@ -455,6 +455,15 @@ body {
   height: 100%;
 }
 
+/* Alçak ekranda (yatay telefon) harita sağa yaslanır: ortada dururken sol alttaki not güneyini örtüyordu (Bavyera). */
+@media (max-height: 30rem) {
+  .map-preview svg {
+    width: auto;
+    max-width: 100%;
+    margin-left: auto;
+  }
+}
+
 .map-preview [data-country-code],
 .map-preview [data-loc],
 .map-preview g[data-plakakodu] path,
