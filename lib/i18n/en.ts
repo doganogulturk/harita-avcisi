@@ -25,7 +25,7 @@ const EN_PACKS: Record<PackId, PackText> = {
 /** İngilizce metinler; yapısı tr.ts ile aynı olmak zorundadır. */
 export const en: Messages = {
   brand: {
-    name: "Harita Avcısı",
+    name: "Map Hunter",
     subtitle: "Map Hunter",
   },
   common: {
@@ -426,7 +426,7 @@ export const en: Messages = {
     dailyEmpty: "Nobody has finished this challenge today yet.",
     dailyLeaderboard: "Today's leaderboard",
     shareRanked: (label: string, score: number, total: number, time: string) =>
-      `I scored ${score}/${total} in a ${label} round on Harita Avcısı in ${time}. Can you beat it?`,
+      `I scored ${score}/${total} in a ${label} round on Map Hunter in ${time}. Can you beat it?`,
   },
   review: {
     show: "Show questions",
@@ -655,7 +655,7 @@ export const en: Messages = {
     imReady: "I'm ready",
     lobbyNote: "When you're both ready, a 3-second countdown starts.",
     code: "Duel code",
-    shareText: "Duel me on Harita Avcısı!",
+    shareText: "Duel me on Map Hunter!",
     mapAndMode: "Map and mode",
     rule: "Rule",
     copied: "✓ Copied",
@@ -737,7 +737,7 @@ export const en: Messages = {
     roundLabel: (name, round, total) => `${name} · Round ${round}/${total}`,
   },
   guide: {
-    dialog: "Harita Avcısı introduction",
+    dialog: "Map Hunter introduction",
     skip: "Skip",
     next: "Next",
     slide: "screen",
@@ -779,7 +779,7 @@ export const en: Messages = {
     duelCreateFailed: "Couldn't create the duel.",
   },
   legal: {
-    homeAria: "Harita Avcısı home",
+    homeAria: "Map Hunter home",
     backToGame: "← Back to the game",
     updated: (date) => `Last updated: ${date}`,
     nav: "Legal pages",
@@ -801,19 +801,19 @@ export const en: Messages = {
     deleting: "Deleting…",
   },
   pageTitles: {
-    "/": "Harita Avcısı · Map Hunter",
-    "/profil": "Profile · Harita Avcısı",
-    "/profil/istatistikler": "Stats · Harita Avcısı",
-    "/hakkinda": "About · Harita Avcısı",
-    "/ulkeler": "Countries · Harita Avcısı",
-    "/iller": "Provinces · Harita Avcısı",
-    "/ilceler": "Districts · Harita Avcısı",
-    "/bolgeler": "Fill the map · Harita Avcısı",
-    "/duello": "Duel · Harita Avcısı",
-    "/oda": "Room · Harita Avcısı",
-    "/gizlilik": "Privacy Policy · Harita Avcısı",
-    "/kullanim-kosullari": "Terms of Use · Harita Avcısı",
-    "/hesap-silme": "Account deletion · Harita Avcısı",
-    "/kvkk": "KVKK notice · Harita Avcısı",
+    "/": "Map Hunter · Harita Avcısı",
+    "/profil": "Profile · Map Hunter",
+    "/profil/istatistikler": "Stats · Map Hunter",
+    "/hakkinda": "About · Map Hunter",
+    "/ulkeler": "Countries · Map Hunter",
+    "/iller": "Provinces · Map Hunter",
+    "/ilceler": "Districts · Map Hunter",
+    "/bolgeler": "Fill the map · Map Hunter",
+    "/duello": "Duel · Map Hunter",
+    "/oda": "Room · Map Hunter",
+    "/gizlilik": "Privacy Policy · Map Hunter",
+    "/kullanim-kosullari": "Terms of Use · Map Hunter",
+    "/hesap-silme": "Account deletion · Map Hunter",
+    "/kvkk": "KVKK notice · Map Hunter",
   },
 };

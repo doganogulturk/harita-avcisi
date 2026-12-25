@@ -199,6 +199,12 @@ Derlenmiş site (out/) yerelde sunularak Chrome'da (puppeteer-core) çekildi. S�
 yanıtlandı; gerçek oyuncuların adı ve fotoğrafı yok, canlı veritabanına bir şey yazılmadı. App Store Connect'te
 "iPhone" ve "iPad 13" display" bölümlerine, Türkçe ve İngilizce sayfalara ayrı ayrı yüklenir.
 
+## Sürüm 2.1.1 (yapı 13): Diğer uygulamalarım, paylaşımda Map Hunter
+
+**25 Aralık 2026:** yapı 13 komut satırından TestFlight'a yüklendi (`xcodebuild -exportArchive`) ve aynı gün 14.58'de incelemeye gönderildi (on dilde not, otomatik yayın, görüntüler aynı). Profil'e "Diğer uygulamalarım" ve paylaşım metinlerinde dile uyan ad (Türkçe
+dışında Map Hunter). Sürüm notları sekiz dilde `lib/versions.ts`'te. Mağaza metinleri ve görüntüler aynı kalır.
+App Review notuna: bölüm yalnızca aynı geliştiricinin App Store sayfalarına gider.
+
 ## Sürüm 2.1.0 (yapı 12): düello ve odada dokuz ülke, yeni açılış tanıtımı
 
 Supabase geçişi 23 Aralık 2026'da canlıda çalıştırıldı. 2.0.1 22 Aralık'ta yayına girdi. 2.0.1'in mağaza ölçümü

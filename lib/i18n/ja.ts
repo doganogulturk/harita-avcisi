@@ -77,7 +77,7 @@ const JA_PACKS: Record<PackId, PackText> = {
 /** Japonca metinler; yapısı tr.ts ile aynı olmak zorundadır. */
 export const ja: Messages = {
   brand: {
-    name: "Harita Avcısı",
+    name: "Map Hunter",
     subtitle: "Map Hunter",
   },
   common: {

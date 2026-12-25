@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CLASSIC_BOARDS, boardVariantFor, choiceForBoard, emptyLeaderboards, formatTime, QUESTIONS_PER_ROUND, type BoardId, type LeaderboardEntry, type Leaderboards, type PlayChoice, type Player } from "@/lib/game";
 import { type RankedRound } from "@/lib/hooks/useRoundSave";
-import { localeTag } from "@/lib/i18n";
+import { localeTag, messages } from "@/lib/i18n";
 import { getSupabaseClient } from "@/lib/supabase";
 
 /**
@@ -60,7 +60,7 @@ export function boardOf(item: { game_mode: string; variant: string }): BoardId |
 export function dailyShareText(boardId: BoardId, answers: boolean[], score: number, durationMs: number, now = Date.now()): string {
   const label = CLASSIC_BOARDS.find((board) => board.id === boardId)?.label ?? "";
   const squares = answers.map((isCorrect) => (isCorrect ? "🟩" : "🟥")).join("");
-  return `Harita Avcısı · ${dailyDateLabel(now)} · ${label}\n${squares} ${score}/${QUESTIONS_PER_ROUND} · ${formatTime(Math.round(durationMs / 1000))}\n`;
+  return `${messages().brand.name} · ${dailyDateLabel(now)} · ${label}\n${squares} ${score}/${QUESTIONS_PER_ROUND} · ${formatTime(Math.round(durationMs / 1000))}\n`;
 }
 
 export type DailyStart = RankedRound | "played" | null;

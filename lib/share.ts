@@ -3,6 +3,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Share } from "@capacitor/share";
 import { useSyncExternalStore } from "react";
+import { messages } from "@/lib/i18n";
 
 const noSubscription = () => () => {};
 const isShareAvailable = () => Capacitor.isNativePlatform() || typeof navigator.share === "function";
@@ -18,7 +19,7 @@ export function useCanShare() {
 
 /** Paylaşma menüsünü açar. Kullanıcı menüyü kapatırsa ya da paylaşma olmazsa sessizce biter. */
 export async function shareLink({ text, url }: { text: string; url: string }) {
-  const title = "Harita Avcısı";
+  const title = messages().brand.name;
   try {
     if (Capacitor.isNativePlatform()) await Share.share({ title, text, url, dialogTitle: title });
     else await navigator.share({ title, text, url });

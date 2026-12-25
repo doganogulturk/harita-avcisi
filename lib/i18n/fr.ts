@@ -117,7 +117,7 @@ const decimal = (value: number) => value.toFixed(1).replace(".", ",");
 /** Fransızca metinler; yapısı tr.ts ile aynı olmak zorundadır. */
 export const fr: Messages = {
   brand: {
-    name: "Harita Avcısı",
+    name: "Map Hunter",
     subtitle: "Map Hunter",
   },
   common: {

@@ -21,6 +21,44 @@ export function versionText(entry: Version, locale: Locale) {
  */
 export const VERSIONS: Version[] = [
   {
+    version: "2.1.1",
+    date: { tr: "Aralık 2026", en: "December 2026", de: "Dezember 2026", fr: "Décembre 2026", it: "Dicembre 2026", es: "Diciembre de 2026", pt: "Dezembro de 2026", ja: "2026年12月" },
+    notes: {
+      tr: [
+        "Paylaşım metinlerinde oyunun adı artık oyunun dilinde: Türkçede Harita Avcısı, diğer dillerde Map Hunter.",
+        "Profil'in altında “Diğer uygulamalarım”: aynı geliştiriciden dört ücretsiz uygulama.",
+      ],
+      en: [
+        "Shared scores and invites now use the game's name in your language: Harita Avcısı in Turkish, Map Hunter in every other language.",
+        "“More apps by me” at the bottom of your profile: more free apps from the same developer.",
+      ],
+      de: [
+        "Geteilte Ergebnisse nennen das Spiel jetzt in deiner Sprache: Harita Avcısı auf Türkisch, Map Hunter in allen anderen Sprachen.",
+        "„Meine anderen Apps“ unten im Profil: weitere kostenlose Apps vom selben Entwickler.",
+      ],
+      fr: [
+        "Les scores partagés utilisent maintenant le nom du jeu dans ta langue : Harita Avcısı en turc, Map Hunter dans les autres langues.",
+        "« Mes autres applis » en bas de ton profil : d'autres applis gratuites du même développeur.",
+      ],
+      it: [
+        "I punteggi condivisi ora usano il nome del gioco nella tua lingua: Harita Avcısı in turco, Map Hunter nelle altre lingue.",
+        "“Le mie altre app” in fondo al profilo: altre app gratuite dello stesso sviluppatore.",
+      ],
+      es: [
+        "Las puntuaciones compartidas ahora usan el nombre del juego en tu idioma: Harita Avcısı en turco, Map Hunter en los demás idiomas.",
+        "«Mis otras apps» al final de tu perfil: más apps gratuitas del mismo desarrollador.",
+      ],
+      pt: [
+        "As pontuações compartilhadas agora usam o nome do jogo no seu idioma: Harita Avcısı em turco, Map Hunter nos outros idiomas.",
+        "“Meus outros apps” no fim do seu perfil: mais apps gratuitos do mesmo desenvolvedor.",
+      ],
+      ja: [
+        "共有するスコアのゲーム名が言語に合わせて表示されます:トルコ語では「Harita Avcısı」、その他の言語では「Map Hunter」。",
+        "プロフィールの一番下に「ほかのアプリ」を追加:同じ開発者の無料アプリを紹介しています。",
+      ],
+    },
+  },
+  {
     version: "2.1.0",
     date: { tr: "Aralık 2026", en: "December 2026", de: "Dezember 2026", fr: "Décembre 2026", it: "Dicembre 2026", es: "Diciembre de 2026", pt: "Dezembro de 2026", ja: "2026年12月" },
     notes: {

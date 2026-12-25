@@ -35,6 +35,7 @@ const TR_PACKS: Record<PackId, PackText> = {
  */
 export const tr = {
   brand: {
+    /** Uygulamanın o dildeki adı (paylaşım metinleri); logoda her dilde "Harita Avcısı" yazar. */
     name: "Harita Avcısı",
     /** Logonun altındaki küçük ad; Türkçede yok. */
     subtitle: "",

@@ -103,7 +103,7 @@ const decimal = (value: number) => value.toFixed(1).replace(".", ",");
 /** Portekizce (Brezilya) metinler; yapısı tr.ts ile aynı olmak zorundadır. */
 export const pt: Messages = {
   brand: {
-    name: "Harita Avcısı",
+    name: "Map Hunter",
     subtitle: "Map Hunter",
   },
   common: {

@@ -517,8 +517,8 @@ kurulur (`LocaleRoot`); bu yüzden bileşenler ve saf fonksiyonlar metni doğrud
   (`LegalPage` dile göre birini gösterir). KVKK metninin İngilizcesi bilgi amaçlı çeviridir: aydınlatma yükümlülüğü
   Türkçe metinle yerine getirilir; İngilizce sayfanın üstünde esas metnin Türkçe olduğunu söyleyen not ve Türkçeye
   geçiş bağlantısı durur.
-- **Logo ve başlık:** marka "Harita Avcısı" kalır; İngilizcede logonun altında küçük "Map Hunter" yazar. Sekmedeki sayfa
-  başlığı da dile uyar.
+- **Logo ve başlık:** logoda marka "Harita Avcısı" kalır; Türkçe dışında altında küçük "Map Hunter" yazar. Sekmedeki sayfa
+  başlığı ve paylaşım metinleri dile uyar: Türkçede Harita Avcısı, diğer dillerde Map Hunter (`brand.name`).
 
 ### Paylaşım
 

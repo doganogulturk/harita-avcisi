@@ -92,7 +92,7 @@ describe("dil değişimi", () => {
     expect(BADGES.find((badge) => badge.id === "perfect_capitals")?.title).toBe("10/10 in Capitals");
     expect(BADGE_GROUPS[0].title).toBe("Day streak");
     expect(en.result.shareRanked("World", 9, 10, "00:48")).toBe(
-      "I scored 9/10 in a World round on Harita Avcısı in 00:48. Can you beat it?",
+      "I scored 9/10 in a World round on Map Hunter in 00:48. Can you beat it?",
     );
   });
 });
