@@ -9,6 +9,7 @@ import { DarkSystemBars } from "../NativeSystemBars";
 import { LEGAL_PAGES } from "../legal/LegalPage";
 import { PlayerAvatar } from "../PlayerBadge";
 import { SignInDialog } from "../SignInDialog";
+import { OtherApps } from "./OtherApps";
 import { Chevron, LegalFooter, PROFILE_CARD, PROFILE_EYEBROW } from "./PageParts";
 import { useBadges } from "@/lib/badges";
 import { setHapticsEnabled, useHapticsEnabled, useHapticsSupported } from "@/lib/haptics";
@@ -104,7 +105,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat(localeTag(), { day
 
 /**
  * Profil: kim olarak oynandığı (giriş yoksa giriş kartı), istatistiklerin özeti ve tamamının sayfası, dil, ses ve
- * titreşim ayarları, Nasıl oynanır ve Hakkında (sürüm geçmişi), çıkış; en altta küçük yasal bağlantılar. Hesap silme de orada:
+ * titreşim ayarları, Nasıl oynanır ve Hakkında (sürüm geçmişi), diğer uygulamalarım, çıkış; en altta küçük yasal bağlantılar. Hesap silme de orada:
  * menüde öne çıksa insanı silmeye yöneltirdi. Ana ekranın sağ üstündeki profil tuşu buraya getirir; girişsiz de açılır.
  */
 export function ProfileHub() {
@@ -226,6 +227,8 @@ export function ProfileHub() {
               <Chevron />
             </Link>
           </nav>
+
+          <OtherApps />
 
           {player && (
             <button

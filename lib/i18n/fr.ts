@@ -633,6 +633,18 @@ export const fr: Messages = {
     aboutNote: (version: string) => `Version ${version} · historique`,
     legal: "Pages légales",
   },
+  otherApps: {
+    title: "Mes autres applis",
+    note: "Toutes gratuites et sans publicité.",
+    openStore: (name) => `${name} : ouvrir dans l'App Store`,
+    apps: {
+      sence: { name: "Sence", tagline: "Quiz d'estimation" },
+      siralama: { name: "Blind Ranking", tagline: "Classe tout, un jeu par jour" },
+      mangala: { name: "Mangala", tagline: "Jeu de société turc à deux" },
+      ringful: { name: "Ringful", tagline: "Objectifs du jour et de l'année" },
+    },
+    scenes: { where: "Tu le mets où ?", sushi: "Sushi", pizza: "Pizza", water: "Eau", glasses: "verres", workout: "Sport" },
+  },
   about: {
     title: "À propos",
     back: "Profil",

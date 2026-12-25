@@ -626,6 +626,18 @@ export const it: Messages = {
     aboutNote: (version: string) => `Versione ${version} · cronologia`,
     legal: "Note legali",
   },
+  otherApps: {
+    title: "Le mie altre app",
+    note: "Tutte gratuite e senza pubblicità.",
+    openStore: (name) => `${name}: apri nell'App Store`,
+    apps: {
+      sence: { name: "Sence", tagline: "Quiz di stime" },
+      siralama: { name: "Blind Ranking", tagline: "Crea classifiche e gioca" },
+      mangala: { name: "Mangala", tagline: "Gioco da tavolo turco per due" },
+      ringful: { name: "Ringful", tagline: "Obiettivi del giorno e dell'anno" },
+    },
+    scenes: { where: "Dove lo metti?", sushi: "Sushi", pizza: "Pizza", water: "Acqua", glasses: "bicchieri", workout: "Allenamento" },
+  },
   about: {
     title: "Informazioni",
     back: "Profilo",

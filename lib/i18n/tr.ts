@@ -564,6 +564,19 @@ export const tr = {
     aboutNote: (version: string) => `Sürüm ${version} · sürüm geçmişi`,
     legal: "Yasal sayfalar",
   },
+  /** Profil'deki "Diğer uygulamalarım" (lib/other-apps.ts). `scenes`: sahnelerin içindeki sözcükler, o uygulamalardaki gibi. */
+  otherApps: {
+    title: "Diğer uygulamalarım",
+    note: "Hepsi ücretsiz, hiçbirinde reklam yok.",
+    openStore: (name: string) => `${name}: App Store'da aç`,
+    apps: {
+      sence: { name: "Sence", tagline: "Tahminli bilgi yarışması" },
+      siralama: { name: "Sıralama Defteri", tagline: "Kör sıralama ve listeler" },
+      mangala: { name: "Mangala", tagline: "Türk zeka ve strateji oyunu" },
+      ringful: { name: "Ringful", tagline: "Günlük ve yıllık hedef takibi" },
+    },
+    scenes: { where: "Nereye koyarsın?", sushi: "Suşi", pizza: "Pizza", water: "Su", glasses: "bardak", workout: "Spor" },
+  },
   about: {
     title: "Hakkında",
     back: "Profil",

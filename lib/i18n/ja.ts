@@ -593,6 +593,18 @@ export const ja: Messages = {
     aboutNote: (version: string) => `バージョン ${version}・バージョン履歴`,
     legal: "法的情報",
   },
+  otherApps: {
+    title: "ほかのアプリ",
+    note: "すべて無料、広告もありません。",
+    openStore: (name) => `${name}：App Storeで開く`,
+    apps: {
+      sence: { name: "Sence", tagline: "数字を当てるクイズ" },
+      siralama: { name: "Blind Ranking", tagline: "毎日遊べるランキングゲーム" },
+      mangala: { name: "Mangala", tagline: "トルコの伝統ボードゲーム" },
+      ringful: { name: "Ringful", tagline: "毎日と年間の目標管理" },
+    },
+    scenes: { where: "どこに置く？", sushi: "寿司", pizza: "ピザ", water: "水", glasses: "杯", workout: "運動" },
+  },
   about: {
     title: "このアプリについて",
     back: "プロフィール",

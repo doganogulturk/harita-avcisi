@@ -44,6 +44,8 @@ Dünya'nın beş modu için ayrıca her gün bir **günün meydan okuması** var
   modu en az 3 oyuncu bitirmiş olmalı).
 - **Profil:** Tur özeti, rozetler, düello galibiyet ve mağlubiyetleri (kiminle, hangi modda, ne zaman), her moddaki en
   iyi sonucun ve son turların. Profili yalnızca sen görürsün.
+- **Diğer uygulamalarım:** Profil'in altında geliştiricinin öbür uygulamaları: simgeye dokun ya da sahneyi kaydır, App Store
+  rozeti seçili olanı açar. Sence yalnızca Türkçe arayüzde, bölüm Android'de görünmez (`lib/other-apps.ts`).
 - **Şıklı soru biçimi:** Oyna ve Antrenman'da haritaya dokunmak yerine haritada sarı işaretli yeri dört şıktan bul; yanlış şıklar
   aynı bölgeden ya da kıtadan gelir. Her mod kendi gösterimini kullanır (ad, bayrak, başkent, plaka). Ayar ekranından seçilir.
 - **Komşuluk sorusu:** Oyna ve Antrenman'da, İller'de: haritada işaretli il için "X ile komşu olan hangisi?" sorusu, dört şık; kaydedilmez. Cevaptan sonra

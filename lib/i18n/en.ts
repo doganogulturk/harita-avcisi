@@ -538,6 +538,18 @@ export const en: Messages = {
     aboutNote: (version: string) => `Version ${version} · version history`,
     legal: "Legal pages",
   },
+  otherApps: {
+    title: "More apps by me",
+    note: "All free, no ads in any of them.",
+    openStore: (name) => `${name}: open in the App Store`,
+    apps: {
+      sence: { name: "Sence", tagline: "Guess-the-number quiz" },
+      siralama: { name: "Blind Ranking", tagline: "Rank anything, a game a day" },
+      mangala: { name: "Mangala", tagline: "Classic strategy board game" },
+      ringful: { name: "Ringful", tagline: "Daily and yearly goal tracker" },
+    },
+    scenes: { where: "Where does it go?", sushi: "Sushi", pizza: "Pizza", water: "Water", glasses: "glasses", workout: "Workout" },
+  },
   about: {
     title: "About",
     back: "Profile",
